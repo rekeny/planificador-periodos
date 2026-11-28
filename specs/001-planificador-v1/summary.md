@@ -1072,7 +1072,7 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 
 **Why.** It closes the MINOR finding of the Codex review of PR 29. The new test passed before any change (the code already did this); to prove it is strong, `replace` was changed to `push` by hand and the new case failed, then it was reverted.
 
-**To learn.** `replace` swaps the current screen, `push` adds one on top. A test that starts on the screen under test only sees an empty stack; to see the difference, the app must already have a screen below. `testRouter.push` cannot open an unknown address, so the real `router.push` inside `act` is used.
+**To learn.** `replace` swaps the current screen, `push` adds one on top. Both the cold-start case (`canGoBack()` is false after `replace`, true after `push`) and the running-app case can tell them apart; the running-app case adds coverage for an app that already has a screen below. `testRouter.push` cannot open an unknown address, so the real `router.push` inside `act` is used.
 
 **To check it.** `npx jest tests/app/not-found.test.tsx` (4 cases); `npm run verify`.
 
