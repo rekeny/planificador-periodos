@@ -1,7 +1,9 @@
 // F-SMALL-2: the screen of an address that matches no route (`+not-found`). Real src/app routes
 // run through renderRouter, with the doubles of teams-list.test.tsx. The texts are the ones the
 // developer approved on 2026-11-26.
+import { router } from "expo-router";
 import {
+  act,
   fireEvent,
   renderRouter,
   screen,
@@ -70,11 +72,34 @@ describe("not-found route", () => {
     expect(screen.getByRole("button", { name: BACK })).toBeTruthy();
   });
 
-  it("RF-073: «Volver a los equipos» replaces the route with the list of teams, with nothing to go back to", async () => {
+  it("RF-073: cold start, «Volver a los equipos» replaces the unknown address with the list of teams, with nothing to go back to", async () => {
     await openUnknownAddress();
     await fireEvent.press(await screen.findByRole("button", { name: BACK }));
     expect(await screen.findByText(es.teams.empty)).toBeTruthy();
     expect(screen).toHavePathname("/");
     expect(testRouter.canGoBack()).toBe(false);
+  });
+
+  // Characterisation of what `replace` does: it swaps only the unknown address, so the list of
+  // teams stays below it and the unknown address is not kept in the history. It does not claim
+  // that the history is empty. Limit of the testing-library router: `testRouter.push` asserts the
+  // pathname it lands on and the unknown address reports "/", so it cannot open it; the real
+  // `router.push` of expo-router, inside `act`, opens it over the list of teams instead.
+  it("RF-073: with the app already running, «Volver a los equipos» shows the list of teams and going back never shows the unknown screen again", async () => {
+    await renderRouter("./src/app", { initialUrl: "/" });
+    expect(await screen.findByText(es.teams.empty)).toBeTruthy();
+    await act(async () => {
+      router.push("/esta-direccion-no-existe");
+    });
+    expect(await screen.findByText(MESSAGE)).toBeTruthy();
+    await fireEvent.press(await screen.findByRole("button", { name: BACK }));
+    expect(await screen.findByText(es.teams.empty)).toBeTruthy();
+    expect(screen).toHavePathname("/");
+    expect(screen.queryByText(MESSAGE)).toBeNull();
+    // Whatever is left below, going back never lands on the unknown screen.
+    while (testRouter.canGoBack()) {
+      await act(() => testRouter.back());
+      expect(screen.queryByText(MESSAGE)).toBeNull();
+    }
   });
 });
