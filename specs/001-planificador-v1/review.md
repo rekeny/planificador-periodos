@@ -2069,3 +2069,23 @@ Small change `small-change-form-not-found-history-wording.md` (SMALL-7, branch `
 **Codex review of the fix** (`scripts/review.sh`, output in `codex-review.md`), at `104cb26`: **0 BLOCKING, 1 IMPORTANT, 1 MINOR.** The IMPORTANT finding is that this section had the targeted tests and the by-hand mutation but not the full `scripts/verify.sh` result (rule 13); Codex could not run Jest in its read-only sandbox. The MINOR finding is that the "To learn" text of `summary.md` said an existing screen below is needed to tell `replace` from `push`, while the cold-start case already tells them apart through `canGoBack()`, as the mutation report shows.
 
 **What was done.** MINOR: fixed, the "To learn" text now says both cases can detect `push` and the running-app case adds coverage for an app that already has a screen below. IMPORTANT: `npm run verify` on this branch before the review passed end to end (375 suites, 4,499 tests, Expo Doctor 20/20, mutation score 94.92, dependencies, secrets and static analysis); the full run that counts is the GitHub Actions `verify` of PR 35, which must be green before the merge. Security audit: not required (a comment and a test; no change in dependencies, data, navigation behaviour or configuration).
+
+## iOS Release checks on the simulator (2026-11-29)
+
+Done by the assistant on `main` at `6807fe4`, with a Release build (`npx expo run:ios --configuration Release`, with `LANG=en_US.UTF-8` because CocoaPods failed on the default locale) installed on the iPhone 17 simulator, iOS 27.2. No code or configuration changed. The build was made from the shared checkout of this session; the final step of `expo run:ios` (opening the dev-client URL) failed with `--no-bundler`, which is expected and does not affect the installed app.
+
+**SEC-T061-4 (deep link to a path with no route): CLOSED on the simulator.** With the app running, `xcrun simctl openurl <iPhone 17> planificadorperiodos://foo` showed the Spanish screen: header «Pantalla no encontrada» with a back button «Equipos», the text «Esta dirección no existe en la app.» and the button «Volver a los equipos». Pressing the button showed the list of teams (header «Equipos», «Alevín A», «Nuevo equipo», «Todos los partidos»). Not checked: a cold start from the link (app closed), a physical device, the iPad and Android. Observation, not a finding: after the button the header still shows a back button «Equipos», which means a screen of the list was already below in the stack (the app had been launched and the link opened over it); `replace` removed only the unknown screen, as the SMALL-7 wording says.
+
+**Dev-client residue in the production build (`docs/security.md`, "Before each release"): OPEN FINDING, F-SMALL-8.** `Info.plist` of the Release `.app` was read with `PlistBuddy`:
+
+| Item                               | Result                                                    |
+| ---------------------------------- | --------------------------------------------------------- |
+| `exp+planificador-periodos` scheme | **Present** in `CFBundleURLTypes` (the dev-client scheme) |
+| `NSLocalNetworkUsageDescription`   | Absent                                                    |
+| `NSBonjourServices`                | Absent                                                    |
+| `NSAllowsLocalNetworking`          | `true` (`NSAllowsArbitraryLoads` is `false`)              |
+| Dev launcher or dev menu files     | None found in the `.app` or in `Frameworks/`              |
+
+So the local-network and Bonjour keys are gone, but the `exp+` scheme is still in the build, and `NSAllowsLocalNetworking` is `true`; the release checklist asks for the residue to be gone. `expo-dev-client` is in `dependencies`, not in `devDependencies`. Not established: whether an EAS `production` build (not set up yet) removes the scheme, and whether `NSAllowsLocalNetworking` comes from `expo-dev-client` or from the React Native template. Both must be checked on the first EAS production build and, if they stay, a decision is needed (for example a config that drops `expo-dev-client` from the production profile). Nothing was changed.
+
+**Not done in this pass:** the Android 24-hour time dialog check (pending, last), and everything on a physical device.
