@@ -1087,3 +1087,11 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **To check it.** `xcrun simctl openurl booted planificadorperiodos://foo` with the app installed; `/usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes" <app>/Info.plist`.
 
 **Pending.** F-SMALL-8 decision; the Android 24-hour dialog check; physical-device checks.
+
+## Android 24-hour time dialog on the emulator (2026-11-29)
+
+**What was done.** A Release build of `main` was installed on the Android emulator and the time dialog was opened with the system clock at 12-hour. No code changed; the result is in `review.md`.
+
+**What it means.** The dialog is 24-hour (hours 0 to 23, no AM/PM) even when the device uses the 12-hour clock, so the fix of PR 33 works on the emulator. Not checked: the version before the fix, the saved time, a physical device.
+
+**To check it.** `adb shell settings put system time_12_24 12`, open a match, press «Añadir hora»; put it back with `adb shell settings put system time_12_24 24`.
