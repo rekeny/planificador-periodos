@@ -2092,7 +2092,7 @@ So the local-network and Bonjour keys are gone, but the `exp+` scheme is still i
 
 ## Android 24-hour time dialog on the emulator (2026-11-29)
 
-Done by the assistant on `main` at `8804222`, with a Release build (`npx expo run:android --variant release`) on the emulator `Medium_Phone_API_37.0` (Android 17, API 37). No code or configuration changed. It closes the check left open by PR 33 (F-SMALL-5, the Android time dialog must be 24-hour whatever the device clock).
+Done by the assistant on `main` at `8804222`, with a Release build (`npx expo run:android --variant release`) on the emulator `Medium_Phone_API_37.0` (API 37). No code or configuration changed. It closes the check left open by PR 33 (F-SMALL-5, the Android time dialog must be 24-hour whatever the device clock).
 
 **Result: PASSED.** With the system clock forced to 12-hour (`adb shell settings put system time_12_24 12`, read back as `12`), the match form «Nuevo partido» → «Añadir hora» opened the time dialog at 12:00 showing the 24-hour dial (outer ring 0 to 11, inner ring 12 to 23) and no AM/PM selector; the accessibility tree has hours «0 hours» to «23 hours» and no AM or PM node. The setting was put back to 24-hour afterwards.
 
