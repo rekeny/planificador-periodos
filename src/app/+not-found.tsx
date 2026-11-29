@@ -3,8 +3,9 @@ import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-// Expo Router shows this route for an address that matches no screen. `replace` leaves nothing
-// behind to go back to: the unknown address is not worth keeping in the history.
+// Expo Router shows this route for an address that matches no screen. `replace` swaps the unknown
+// address for the list of teams, so the unknown address is not kept in the history. Earlier
+// entries of the stack may remain.
 export default function NotFoundRoute(): ReactElement {
   const { t } = useTranslation();
   const router = useRouter();

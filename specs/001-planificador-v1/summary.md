@@ -1058,4 +1058,22 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 
 **To check it.** `npx jest tests/app/not-found.test.tsx`; read `review.md`, section «PR 29 (SMALL-2) Security and Codex review (2026-11-28)».
 
-**Pending.** OPEN minor: the comment at `src/app/+not-found.tsx:6` overstates what `replace` guarantees and the test at `tests/app/not-found.test.tsx:72` checks only the cold start; it needs its own small change form (reword the comment, qualify the test title, add a running-app case only if an empty history is intended). SEC-T061-4 stays open: the screen is covered by Jest, but it was not seen on a device or simulator.
+**Pending.** OPEN minor (closed by SMALL-7 below): the comment at `src/app/+not-found.tsx:6` overstates what `replace` guarantees and the test at `tests/app/not-found.test.tsx:72` checks only the cold start; it needs its own small change form (reword the comment, qualify the test title, add a running-app case only if an empty history is intended). SEC-T061-4 stays open: the screen is covered by Jest, but it was not seen on a device or simulator.
+
+### SMALL-7: the not-found screen says only what `replace` does (2026-11-28)
+
+**Before.** The comment of `src/app/+not-found.tsx` and the title of one test said that «Volver a los equipos» leaves "nothing to go back to". That is true only when the unknown address was the first screen; `router.replace("/")` replaces just the current screen. The test checked only that cold start.
+
+**After.** The comment says what `replace` does: the unknown address is replaced by the list of teams and is not kept in the history; earlier entries of the stack may remain. The old test is titled as the cold-start case and a new one starts on the list of teams, opens the unknown address, presses the button and checks that the list shows and that going back never shows the unknown screen.
+
+**What changes for the user.** Nothing: no code line changed.
+
+**Files.** `src/app/+not-found.tsx` (comment), `tests/app/not-found.test.tsx`, `review.md`, `summary.md`, the form `small-change-form-not-found-history-wording.md`.
+
+**Why.** It closes the MINOR finding of the Codex review of PR 29. The new test passed before any change (the code already did this); to prove it is strong, `replace` was changed to `push` by hand and the new case failed, then it was reverted.
+
+**To learn.** `replace` swaps the current screen, `push` adds one on top. Both the cold-start case (`canGoBack()` is false after `replace`, true after `push`) and the running-app case can tell them apart; the running-app case adds coverage for an app that already has a screen below. `testRouter.push` cannot open an unknown address, so the real `router.push` inside `act` is used.
+
+**To check it.** `npx jest tests/app/not-found.test.tsx` (4 cases); `npm run verify`.
+
+**Pending.** The Codex review of this branch has not run yet. SEC-T061-4 (open `planificadorperiodos://foo` on a device) stays open.
