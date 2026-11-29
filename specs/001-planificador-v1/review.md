@@ -2097,3 +2097,17 @@ Done by the assistant on `main` at `8804222`, with a Release build (`npx expo ru
 **Result: PASSED.** With the system clock forced to 12-hour (`adb shell settings put system time_12_24 12`, read back as `12`), the match form «Nuevo partido» → «Añadir hora» opened the time dialog at 12:00 showing the 24-hour dial (outer ring 0 to 11, inner ring 12 to 23) and no AM/PM selector; the accessibility tree has hours «0 hours» to «23 hours» and no AM or PM node. The setting was put back to 24-hour afterwards.
 
 **Not done:** the same check with the code before PR 33 (to see the 12-hour dialog fail), pressing «Aceptar» and the saved time, a physical Android device, and the Android tablet.
+
+## Codex review of SMALL-10 (2026-11-29)
+
+Command: `scripts/review.sh specs/001-planificador-v1 main`, at commit `66a4f2c`. Full output in `codex-review.md`. Verdict: request changes. **0 MINOR, 1 IMPORTANT, 1 BLOCKING.** Codex could not run Jest in its read-only sandbox, so the test result is not confirmed by the review.
+
+1. **BLOCKING — Returning to a duplicate match screen clears Undo.** `src/app/matches/[matchId]/index.tsx:67`. Opening `/matches/1` twice creates two grids sharing one session. After marking the upper grid and pressing Back, its cleanup calls `closeMatch()` because ownership is checked only by match ID. Undo history disappears although the coach remains inside the same match, violating RF-057. An executable probe against the installed router confirmed identical pushes create separate routes. Fix proposed by Codex: prevent duplicate same-match grids, or track route-instance ownership so returning to an existing grid preserves its session; add a regression covering duplicate open → mark → Back → Undo.
+
+2. **IMPORTANT — SMALL-10 lacks recorded completion and verification evidence.** `docs/security.md:46`. This line states that the local prebuild was checked, but `review.md` contains no SMALL-10 verification or generated-file results, and `summary.md` does not describe the implemented change. Fix proposed by Codex: record the full verification result and actual iOS/Android prebuild observations in `review.md`; add the implementation explanation and remaining release checks to `summary.md`.
+
+Codex checks by category: RF/E implementation, tests and scope — finding 1; constitution, layers, conventions and glossary — none; deleted, skipped or weakened tests — none (placeholder-test deletion was explicitly approved); security — none from static inspection; explanation and report accuracy — finding 2; simplicity, clarity and efficiency — none.
+
+Codex ran TypeScript, lint, traceability, focused/skipped-test checks and Gitleaks, all passing. Jest could not execute (read-only sandbox blocked cache writes). npm audit and OSV failed on DNS resolution; Semgrep failed during certificate initialization.
+
+**Pending:** the findings above are not fixed here. Phase 8 gate is not met while the BLOCKING finding is open.

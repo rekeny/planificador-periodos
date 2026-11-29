@@ -1,28 +1,32 @@
 # Codex review
 
-- Date: 2026-11-29 00:10
-- Branch: fix/not-found-history-wording against origin/main
-- Commit: 104cb26
+- Date: 2026-11-29 13:29
+- Branch: fix/production-dev-client-residue against main
+- Commit: 66a4f2c
 
-Reviewed `git diff origin/main...HEAD` at `104cb26`.
+Request changes: **1 BLOCKING, 1 IMPORTANT, no MINOR findings.** Reviewed `git diff main...HEAD`.
 
-1. **IMPORTANT — Missing full verification evidence.**  
-   [review.md:2065](specs/001-planificador-v1/review.md#L2065) records the targeted tests and manual mutation, but the SMALL-7 section contains no full `scripts/verify.sh` result. Earlier PR results do not cover the new test. AGENTS.md rule 13 requires this evidence.  
-   **Fix:** run full verification for this branch and record the command, commit, exit status and results.
+1. **BLOCKING — Returning to a duplicate match screen clears Undo.**  
+   [src/app/matches/[matchId]/index.tsx:67](/Users/fernandorequeninacher/code/planificador-periodos/.claude/worktrees/planificador-periodos-cont-57813b/src/app/matches/[matchId]/index.tsx:67)
 
-2. **MINOR — The learning explanation contradicts the recorded test results.**  
-   [summary.md:1075](specs/001-planificador-v1/summary.md#L1075) says an existing screen below is necessary to distinguish `replace` from `push`. The cold-start test already distinguishes them through `canGoBack()`, as the mutation report confirms.  
-   **Fix:** explain that the new case adds coverage for an already-running app; both cases can detect `push`.
+   Opening `/matches/1` twice creates two grids sharing one session. After marking the upper grid and pressing Back, its cleanup calls `closeMatch()` because ownership is checked only by match ID. Undo history disappears although the coach remains inside the same match, violating RF-057. An executable probe against the installed router confirmed identical pushes create separate routes.
 
-**BLOCKING: no findings.**
+   **Fix:** prevent duplicate same-match grids, or track route-instance ownership so returning to an existing grid preserves its session. Add a regression covering duplicate open → mark → Back → Undo.
 
-| Review category                                | Result                                                                                         |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Requirements, examples and scope               | No branch-introduced gaps found; RF/E identifier traceability passes.                          |
-| Constitution, layers, conventions and glossary | No additional findings.                                                                        |
-| Test integrity                                 | No tests deleted, skipped or weakened; previous assertions remain intact.                      |
-| Security                                       | No findings; executable application code, queries, dependencies and permissions are unchanged. |
-| Explanations and reports                       | Findings 1 and 2.                                                                              |
-| Simplicity and efficiency                      | No findings.                                                                                   |
+2. **IMPORTANT — SMALL-10 lacks recorded completion and verification evidence.**  
+   [docs/security.md:46](/Users/fernandorequeninacher/code/planificador-periodos/.claude/worktrees/planificador-periodos-cont-57813b/docs/security.md:46)
 
-TypeScript, ESLint, changed-file formatting, traceability, focused/skipped-test checks and diff whitespace checks passed. Jest could not execute tests because the read-only sandbox rejected its haste-map cache write, even with `--no-cache`. Full verification and documented device checks were not reconfirmed.
+   This line states that the local prebuild was checked, but `review.md` contains no SMALL-10 verification or generated-file results, and `summary.md` does not describe the implemented change.
+
+   **Fix:** record the full verification result and actual iOS/Android prebuild observations in `review.md`; add the implementation explanation and remaining release checks to `summary.md`.
+
+| Requested category                             | Result                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| RF/E implementation, tests and scope           | Finding 1                                                      |
+| Constitution, layers, conventions and glossary | No additional findings                                         |
+| Deleted, skipped or weakened tests             | No findings; placeholder-test deletion was explicitly approved |
+| Security                                       | No new findings from static inspection                         |
+| Explanation/report accuracy                    | Finding 2                                                      |
+| Simplicity, clarity and efficiency             | No findings                                                    |
+
+TypeScript, lint, traceability, focused/skipped-test checks and Gitleaks passed. Jest could not execute because the read-only sandbox blocked cache writes. npm audit and OSV failed on DNS resolution; Semgrep failed during certificate initialization. Full verification therefore remains unconfirmed.
