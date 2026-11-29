@@ -2150,3 +2150,22 @@ Read-only audit of commit `66a4f2c` by the Security role. **Blocking: none.** Wi
 ## Possible pre-existing finding, not part of SMALL-10 (2026-11-29)
 
 The Codex run against the stale base reported: opening `/matches/1` twice creates two grids that share one session; marking on the upper grid and pressing Back runs the cleanup of the first one, which calls `closeMatch()` because ownership is checked only by match ID, so the Undo history disappears while the coach is still in the same match (RF-057). Codex says an executable probe against the installed router confirmed that identical pushes create separate routes. It is **not verified here**: nobody reproduced it in the app, and whether a coach can reach two screens of the same match (the app has no link that does it, but a deep link or a double tap might) is not established. It needs its own investigation and, if real, its own change (it touches the match screen, so at least small, probably medium).
+
+## Codex review of SMALL-10, second run against origin/main (2026-11-29)
+
+Command: `scripts/review.sh specs/001-planificador-v1 origin/main`, at commit `31471b4`. The first run failed with a Codex usage limit, so there was no output then; this run completed. The reviewed diff is `git diff origin/main...HEAD`, which contains the four SMALL-10 files (`app.config.js`, `docs/security.md`, `tests/plugins/production-dev-client-residue.test.ts`, `tests/plugins/blocked-permissions-config.test.ts`) and the records under `specs/001-planificador-v1/` (the small-change form, `summary.md`, `review.md` and `codex-review.md`).
+
+**Findings by severity:** BLOCKING 0, IMPORTANT 0, MINOR 0. Codex wrote: "No new BLOCKING, IMPORTANT or MINOR findings."
+
+**Categories checked by Codex:** RF/E implementation, tests and scope (no branch-introduced gaps, traceability passes); constitution, layers, conventions and glossary (no findings); test integrity (no findings; existing coverage preserved by strict tests for the intentional configuration changes); security (no new network calls, logging, queries, dependencies or permissions); explanations and reports (accurately distinguish configuration checks from pending Release artifact checks); simplicity, clarity and efficiency (no findings).
+
+**Checks reported by Codex as passing:** TypeScript, ESLint, focused/skipped-test checks and formatting, excluding the active review output. Fourteen direct configuration assertions passed. Expo introspection confirmed the expected production and development schemes, ATS configuration and Android INTERNET handling.
+
+**Verification limits reported by Codex:**
+
+- Jest could not run because the read-only sandbox blocked its cache write.
+- Full verification stopped on formatting of the already-modified `codex-review.md`.
+- GitHub CI was unreachable from the review run.
+- Built Release artifacts remain unverified; the documented production-profile and artifact checks still apply (open item SEC-S10-1 above).
+
+**Verdict:** no blocking finding is open from this review. The earlier SEC-S10-1 release gate remains open as recorded in the Security audit above.
