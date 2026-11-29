@@ -27,12 +27,20 @@ const NOT_PRODUCTION = [
   "",
   "staging",
 ];
+// Drops what the production variant adds on purpose: INTERNET (T088) and, since SMALL-10, the
+// dev-client plugin entry and the iOS ATS override (tested in production-dev-client-residue.test.ts).
 const withoutBlocked = ({
   android,
+  ios,
+  plugins,
   ...rest
 }: ReturnType<typeof evaluateAppConfig>) => ({
   ...rest,
   android: { ...android, blockedPermissions: undefined },
+  ios: { ...ios, infoPlist: undefined },
+  plugins: (plugins ?? []).filter(
+    (plugin) => !(Array.isArray(plugin) && plugin[0] === "expo-dev-client"),
+  ),
 });
 
 describe("blocked Android permissions, app.json", () => {
