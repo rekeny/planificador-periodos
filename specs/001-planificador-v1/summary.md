@@ -1095,3 +1095,17 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **What it means.** The dialog is 24-hour (hours 0 to 23, no AM/PM) even when the device uses the 12-hour clock, so the fix of PR 33 works on the emulator. Not checked: the version before the fix, the saved time, a physical device.
 
 **To check it.** `adb shell settings put system time_12_24 12`, open a match, press «Añadir hora»; put it back with `adb shell settings put system time_12_24 24`.
+
+## SMALL-10: the production build drops the dev-client scheme and the local-network allowance (2026-11-29)
+
+**Before.** The Release build of `main` still held the `exp+planificador-periodos` URL scheme and `NSAllowsLocalNetworking = true` (F-SMALL-8).
+
+**What was done.** With `APP_VARIANT` exactly `production`, `app.config.js` configures the `expo-dev-client` plugin with `addGeneratedScheme: false` (keeping any props it already had) and replaces the iOS `NSAppTransportSecurity` with `{ NSAllowsArbitraryLoads: false }`. Every other variant is unchanged. A real `expo prebuild` of iOS and Android, with and without the variable, showed the scheme and the key gone and present as expected (table in `review.md`). Files: `app.config.js`, `docs/security.md`, `tests/plugins/production-dev-client-residue.test.ts` (new, 17 tests) and a helper of `blocked-permissions-config.test.ts`.
+
+**Decisions and why.** The fix is opt-in like the INTERNET block (SEC-D2-7): making it fail-closed would break `npm run ios` and `npm run android`. `expo-dev-client` stays a dependency: moving it to `devDependencies` would not stop EAS from installing it.
+
+**To learn.** An Expo config plugin can be configured from `app.config.js` by listing it with props; Expo applies a plugin once, and the first entry wins, which is why the explicit entry beats the automatic one. `ios.infoPlist` replaces a template key as a whole, it does not merge into it.
+
+**To check it.** `APP_VARIANT=production npx expo prebuild --platform ios --clean --no-install`, then `/usr/libexec/PlistBuddy -c "Print" ios/*/Info.plist` (no `exp+` scheme, no `NSAllowsLocalNetworking`); delete `ios/` afterwards and run `npx expo prebuild --clean` without the variable before using the dev client again.
+
+**Pending.** F-SMALL-8 and SEC-D2-7 stay open as one release gate: create `eas.json` with `APP_VARIANT=production` in every store profile and read the built `Info.plist` and manifest (also for the Bonjour keys, which only the build removes). A possible Undo problem with two screens of the same match, found by Codex outside this change, is not verified and not fixed.
