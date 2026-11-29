@@ -1077,3 +1077,13 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **To check it.** `npx jest tests/app/not-found.test.tsx` (4 cases); `npm run verify`.
 
 **Pending.** The Codex review of this branch has not run yet. SEC-T061-4 (open `planificadorperiodos://foo` on a device) stays open.
+
+## iOS Release checks on the simulator (2026-11-29)
+
+**What was done.** A Release build of `main` was installed on the iPhone 17 simulator and two pending checks were made. No code changed; the results are in `review.md`.
+
+**What it means.** (1) The deep link `planificadorperiodos://foo` shows the Spanish not-found screen and its button goes to the list of teams: SEC-T061-4 is closed on the simulator (not on a physical device, not from a cold start). (2) The Release `Info.plist` still holds the `exp+planificador-periodos` URL scheme and `NSAllowsLocalNetworking = true`; the local-network and Bonjour keys are gone. The release checklist asks for the dev-client residue to be gone, so this is an open finding (F-SMALL-8) to decide on the first EAS production build.
+
+**To check it.** `xcrun simctl openurl booted planificadorperiodos://foo` with the app installed; `/usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes" <app>/Info.plist`.
+
+**Pending.** F-SMALL-8 decision; the Android 24-hour dialog check; physical-device checks.
