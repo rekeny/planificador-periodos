@@ -93,6 +93,59 @@ describe("production build drops the dev-client residue, app.config.js", () => {
       }
     });
 
+    it("RF-011: an expo-dev-client entry with extra props keeps them and ends once with addGeneratedScheme false", () => {
+      const build = jest.requireActual<(c: { config: Expo }) => Expo>(
+        "../../app.config.js",
+      );
+      const before = process.env.APP_VARIANT;
+      process.env.APP_VARIANT = "production";
+      try {
+        const config = build({
+          config: {
+            ...readAppJsonExpo(),
+            plugins: [
+              "expo-router",
+              [DEV_CLIENT, { launchMode: "most-recent" }],
+              "expo-font",
+            ],
+          },
+        });
+
+        expect(config.plugins).toEqual([
+          "expo-router",
+          "expo-font",
+          [
+            DEV_CLIENT,
+            { launchMode: "most-recent", addGeneratedScheme: false },
+          ],
+        ]);
+      } finally {
+        if (before === undefined) delete process.env.APP_VARIANT;
+        else process.env.APP_VARIANT = before;
+      }
+    });
+
+    it("RF-011: an expo-dev-client entry that already says addGeneratedScheme true ends with it false", () => {
+      const build = jest.requireActual<(c: { config: Expo }) => Expo>(
+        "../../app.config.js",
+      );
+      const before = process.env.APP_VARIANT;
+      process.env.APP_VARIANT = "production";
+      try {
+        const config = build({
+          config: {
+            ...readAppJsonExpo(),
+            plugins: [[DEV_CLIENT, { addGeneratedScheme: true }]],
+          },
+        });
+
+        expect(entriesOf(config)).toEqual([DROP_SCHEME]);
+      } finally {
+        if (before === undefined) delete process.env.APP_VARIANT;
+        else process.env.APP_VARIANT = before;
+      }
+    });
+
     it("RF-011: a config that already has ios.infoPlist keeps its other keys and still gets the ATS override", () => {
       const build = jest.requireActual<(c: { config: Expo }) => Expo>(
         "../../app.config.js",
