@@ -1142,4 +1142,6 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 
 **To check it.** `npx jest tests/app/links-while-running`. In a build: mark a cell, open «Convocatoria», open `planificadorperiodos://matches/999` from outside: nothing changes, and «Deshacer» still works.
 
-**Pending.** `us4-warnings` does not pass and its changed steps at the end have not run (it already stops earlier, in steps this change does not touch). Android and a physical device not checked.
+**Pending.** `us4-warnings` does not pass and its changed steps at the end have not run (it already stops earlier, in steps this change does not touch). Android and a physical device not checked. Before publishing, the Security audit asks for two checks on Android: a link to another match with the app open, and a link that starts the app.
+
+**Review.** Codex (against `origin/main`) reported no findings; its read-only sandbox could not run Jest. The Security audit passed with no findings; its notes on app restarts come from reading code.
