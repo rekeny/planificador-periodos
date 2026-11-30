@@ -2203,3 +2203,30 @@ Form `small-change-form-duplicate-match-grid.md`, approved by Fernando on 2026-1
 - **Code** (Implementer): the change described in the form's "How". No existing test was changed.
 - **`npm run verify`** (Implementer, on the code of that commit): exit 0, "All checks passed". 378 suites and 4525 tests passed; coverage 98.85 % statements, 95.67 % branches, 98.89 % functions, 99.12 % lines; types, lint, format, no focused or skipped tests, traceability, database, Expo Doctor (20/20), npm audit, OSV-Scanner, gitleaks and Semgrep passed. Mutation testing skipped: `src/domain/` did not change.
 - **Not done:** the fix has not been run on a simulator or a device (it needs a new native build and disk is short). Android not checked.
+
+## Codex review of SMALL-11 (2026-11-30)
+
+- Command: `scripts/review.sh specs/001-planificador-v1 origin/main`
+- Branch: fix/duplicate-match-grid, commit 0159e83, diff `origin/main...HEAD`
+- Output: `specs/001-planificador-v1/codex-review.md` (Codex, 2026-11-30 10:48)
+
+Codex findings:
+
+- Blocking: none.
+- Important: none.
+- Minor: none.
+
+Codex result by category:
+
+| Category | Result |
+|---|---|
+| RF/E coverage and scope | No findings; traceability passes. |
+| Constitution, layers and conventions | No findings. |
+| Test integrity | No existing tests deleted or modified; new tests assert navigation, Undo and persisted marks. |
+| Security | No findings; no added network calls, logs, SQL, dependencies or permissions. |
+| Explanations and reports | No findings; SMALL-11 descriptions match the diff. |
+| Simplicity and efficiency | No findings; ownership counting is small and appropriately scoped. |
+
+Checks reported by Codex: typecheck, lint, formatting, traceability, focused/skipped-test checks and isolated ownership-registry checks passed.
+
+Codex note: Jest stopped before executing tests because the read-only sandbox denied a temporary cache write (`EPERM`). The full verification result reported by the Implementer was therefore not independently reproduced by Codex. Simulator/device verification of the fix remains pending.
