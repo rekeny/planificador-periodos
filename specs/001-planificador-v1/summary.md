@@ -1109,3 +1109,21 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **To check it.** `APP_VARIANT=production npx expo prebuild --platform ios --clean --no-install`, then `/usr/libexec/PlistBuddy -c "Print" ios/*/Info.plist` (no `exp+` scheme, no `NSAllowsLocalNetworking`); delete `ios/` afterwards and run `npx expo prebuild --clean` without the variable before using the dev client again.
 
 **Pending.** F-SMALL-8 and SEC-D2-7 stay open as one release gate: create `eas.json` with `APP_VARIANT=production` in every store profile and read the built `Info.plist` and manifest (also for the Bonjour keys, which only the build removes). A possible Undo problem with two screens of the same match, found by Codex outside this change, is not verified and not fixed.
+
+## SMALL-11: a second grid of the same match no longer loses Undo (2026-11-30)
+
+**Before.** Two quick taps on a match row stacked two grids of the same match. After a mark, Back stayed on the match with «Deshacer» disabled (F-SMALL-9, reproduced in Jest and in the app on the iOS simulator). A `planificadorperiodos://matches/<id>` link received over the call-up or the details did worse: after Back, that screen said the match was not found.
+
+**What was done.** The two match lists open the grid with `router.navigate`, so two taps give one grid. Each mounted grid registers itself in `src/state/match-screen-owners.ts`, and the session is closed only when the last grid of the match is removed. Files: `src/app/matches/index.tsx`, `src/app/teams/[teamId]/index.tsx`, `src/app/matches/[matchId]/index.tsx`, the new state file, two test files in `tests/app/` and `tests/support/duplicate-grid.ts`.
+
+**Decisions and why.** `dangerouslySingular` was discarded: with the link it moves the only grid above the call-up or the details, and the session still ends closed under them. A guard in each press handler would not cover the link. After the link, the extra grid stays in the stack, so the coach goes back through one screen more.
+
+**To learn.**
+
+- `router.push` always adds a screen; `router.navigate` does not add another one when the screen in front is already that route with those parameters.
+- A React effect's cleanup can use what its setup created: `const release = ownMatchScreen(store, id)` runs when the screen mounts, and the returned function calls `release()` when it is removed.
+- A `WeakMap` keyed by the store keeps one count per store without keeping the store alive.
+
+**To check it.** `npx jest tests/app/duplicate-grid`. On a new build: tap a match row twice quickly, mark a cell and press Back once; you must leave the match.
+
+**Pending.** The check on a simulator or device with the fix (iOS and Android).

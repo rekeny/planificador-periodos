@@ -2194,3 +2194,12 @@ The links were simulated by calling the listener that Expo Router registers thro
 - The test mark was removed afterwards.
 
 **Not checked:** Android, a physical device, the double tap on the team screen's row in the app, and how fast a finger must be. The app has no link, notification or shortcut that opens a match from outside.
+
+## Implementation and verification of SMALL-11 (2026-11-30)
+
+Form `small-change-form-duplicate-match-grid.md`, approved by Fernando on 2026-11-30 (chat). Code and tests in commit `34570eb`.
+
+- **Red tests first** (Test designer): 9 tests in `tests/app/duplicate-grid.rows.test.tsx` and `duplicate-grid.session.test.tsx`. Before the code, 6 failed on the intended assertion (two grids after the double press; `closeMatch` called; the not-found message under the call-up and the details) and 3 characterisation cases passed (leaving the last grid closes the session).
+- **Code** (Implementer): the change described in the form's "How". No existing test was changed.
+- **`npm run verify`** (Implementer, on the code of that commit): exit 0, "All checks passed". 378 suites and 4525 tests passed; coverage 98.85 % statements, 95.67 % branches, 98.89 % functions, 99.12 % lines; types, lint, format, no focused or skipped tests, traceability, database, Expo Doctor (20/20), npm audit, OSV-Scanner, gitleaks and Semgrep passed. Mutation testing skipped: `src/domain/` did not change.
+- **Not done:** the fix has not been run on a simulator or a device (it needs a new native build and disk is short). Android not checked.
