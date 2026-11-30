@@ -1,22 +1,22 @@
 # Codex review
 
-- Date: 2026-11-30 10:48
-- Branch: fix/duplicate-match-grid against origin/main
-- Commit: 0159e83
+- Date: 2026-11-30 22:12
+- Branch: fix/other-match-link against origin/main
+- Commit: 48498dd
 
-Reviewed `git diff origin/main...HEAD` at `0159e83`.
+Reviewed `git diff origin/main...HEAD` at `48498dd`.
 
-**No BLOCKING, IMPORTANT or MINOR findings introduced by this branch.**
+**BLOCKING: none. IMPORTANT: none. MINOR: none.**
 
-| Category                             | Result                                                                                        |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| RF/E coverage and scope              | No findings; traceability passes.                                                             |
-| Constitution, layers and conventions | No findings.                                                                                  |
-| Test integrity                       | No existing tests deleted or modified; new tests assert navigation, Undo and persisted marks. |
-| Security                             | No findings; no added network calls, logs, SQL, dependencies or permissions.                  |
-| Explanations and reports             | No findings; SMALL-11 descriptions match the diff.                                            |
-| Simplicity and efficiency            | No findings; ownership counting is small and appropriately scoped.                            |
+| Category                             | Result                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Requirements and scope               | No findings. SMALL-12 preserves RF-057; no unapproved functionality found.                                         |
+| Constitution, layers and conventions | No findings.                                                                                                       |
+| Tests                                | No deleted coverage or weakened behavioral assertions found; the US2 interruption case was moved and strengthened. |
+| Security                             | No new network calls, logging, SQL, dependencies or permissions.                                                   |
+| Explanations and reports             | Match the diff and disclose verification limits.                                                                   |
+| Simplicity and efficiency            | No findings. The implementation is appropriately small.                                                            |
 
-Typecheck, lint, formatting, traceability, focused/skipped-test checks and isolated ownership-registry checks passed.
+Typecheck, lint, formatting, traceability, focused/skipped-test detection and diff whitespace checks passed.
 
-Jest stopped before executing tests because the read-only sandbox denied a temporary cache write (`EPERM`). The reported full verification result was therefore not independently reproduced. Simulator/device verification of the fix remains pending.
+Jest could not execute because the read-only sandbox prevented creating its cache (`EPERM`). Full verification was therefore not independently reproduced. The recorded `us4-warnings` failure occurs before the changed steps, leaving those steps unverified in Maestro; Android and physical-device validation also remain pending.
