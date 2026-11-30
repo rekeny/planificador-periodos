@@ -2169,3 +2169,94 @@ Command: `scripts/review.sh specs/001-planificador-v1 origin/main`, at commit `3
 - Built Release artifacts remain unverified; the documented production-profile and artifact checks still apply (open item SEC-S10-1 above).
 
 **Verdict:** no blocking finding is open from this review. The earlier SEC-S10-1 release gate remains open as recorded in the Security audit above.
+
+## Investigation of F-SMALL-9: two grids of the same match (2026-11-30)
+
+It follows "Possible pre-existing finding, not part of SMALL-10". **The finding is real.** Done by the assistant at `ad6755c`; no code changed. The proposed fix is in `small-change-form-duplicate-match-grid.md`, waiting for approval.
+
+**Jest probes** (temporary file, deleted afterwards; real `src/app` routes with `renderRouter`, real session store on the in-memory database, expo-router 58.0.33):
+
+| Way in                                                          | Grids in the stack                | Result                                                                                                                                               |
+| --------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `router.push` of the open match, mark, Back                     | 2                                 | Same match shown; `closeMatch` once and `openMatch` again; history empty and «Deshacer» disabled; the mark stays saved                               |
+| Two presses on a row of «Todos los partidos», also in one `act` | 2                                 | Same as above once a mark is made                                                                                                                    |
+| Link to the open match, received on its grid                    | 1                                 | No duplicate                                                                                                                                         |
+| Link to the open match, received on its call-up or its details  | 2 (the new one above that screen) | After Back, the session is closed with the call-up or details in front; going back again reopens it with an empty history                            |
+| `router.navigate` twice, in sequence or in one `act`            | 1                                 | No duplicate                                                                                                                                         |
+| `dangerouslySingular` on the grid route (tried, then reverted)  | 1                                 | Fixes the double press; with the link on call-up or details the grid is moved above them and the session still ends closed with that screen in front |
+
+The links were simulated by calling the listener that Expo Router registers through `expo-linking`.
+
+**In the app**, on the iPhone 17 simulator (iOS 27.2) with the Release build already installed (built 2026-11-29 10:20; the grid screen has not changed since 2026-11-24). No native build.
+
+- Two taps in quick succession on the match row of «Todos los partidos» (sent by the simulator tool, not by a finger), a mark, Back: the grid of the same match stayed, with the mark and «Deshacer» disabled.
+- With the call-up open, `planificadorperiodos://matches/1` opened a second grid without any system question. Back showed the call-up screen with «No se ha encontrado: puede que se haya borrado.»
+- The test mark was removed afterwards.
+
+**Not checked:** Android, a physical device, the double tap on the team screen's row in the app, and how fast a finger must be. The app has no link, notification or shortcut that opens a match from outside.
+
+## Implementation and verification of SMALL-11 (2026-11-30)
+
+Form `small-change-form-duplicate-match-grid.md`, approved by Fernando on 2026-11-30 (chat). Code and tests in commit `34570eb`.
+
+- **Red tests first** (Test designer): 9 tests in `tests/app/duplicate-grid.rows.test.tsx` and `duplicate-grid.session.test.tsx`. Before the code, 6 failed on the intended assertion (two grids after the double press; `closeMatch` called; the not-found message under the call-up and the details) and 3 characterisation cases passed (leaving the last grid closes the session).
+- **Code** (Implementer): the change described in the form's "How". No existing test was changed.
+- **`npm run verify`** (Implementer, on the code of that commit): exit 0, "All checks passed". 378 suites and 4525 tests passed; coverage 98.85 % statements, 95.67 % branches, 98.89 % functions, 99.12 % lines; types, lint, format, no focused or skipped tests, traceability, database, Expo Doctor (20/20), npm audit, OSV-Scanner, gitleaks and Semgrep passed. Mutation testing skipped: `src/domain/` did not change.
+- **Not done:** the fix has not been run on a simulator or a device (it needs a new native build and disk is short). Android not checked.
+
+## Codex review of SMALL-11 (2026-11-30)
+
+- Command: `scripts/review.sh specs/001-planificador-v1 origin/main`
+- Branch: fix/duplicate-match-grid, commit 0159e83, diff `origin/main...HEAD`
+- Output: `specs/001-planificador-v1/codex-review.md` (Codex, 2026-11-30 10:48)
+
+Codex findings:
+
+- Blocking: none.
+- Important: none.
+- Minor: none.
+
+Codex result by category:
+
+| Category                             | Result                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| RF/E coverage and scope              | No findings; traceability passes.                                                             |
+| Constitution, layers and conventions | No findings.                                                                                  |
+| Test integrity                       | No existing tests deleted or modified; new tests assert navigation, Undo and persisted marks. |
+| Security                             | No findings; no added network calls, logs, SQL, dependencies or permissions.                  |
+| Explanations and reports             | No findings; SMALL-11 descriptions match the diff.                                            |
+| Simplicity and efficiency            | No findings; ownership counting is small and appropriately scoped.                            |
+
+Checks reported by Codex: typecheck, lint, formatting, traceability, focused/skipped-test checks and isolated ownership-registry checks passed.
+
+Codex note: Jest stopped before executing tests because the read-only sandbox denied a temporary cache write (`EPERM`). The full verification result reported by the Implementer was therefore not independently reproduced by Codex. Simulator/device verification of the fix remains pending.
+
+## Security audit of SMALL-11 (2026-11-30)
+
+Security role, `git diff origin/main...HEAD` at `135c396`. Audited because the change touches navigation. Reference: OWASP MASVS (mainly MASVS-PLATFORM, deep links) and `docs/security.md`.
+
+**Verdict:** no blocking or important finding, and SMALL-11 introduces no finding. One minor finding that already existed (SEC-S11-1).
+
+**"Audit of each change":**
+
+| Item                                        | Result                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dependencies, permissions, configuration    | No change to the package files, `app.json` (`allowBackup: false`, blocked permissions, backup plugin listed once, same scheme), `app.config.js`, `plugins/`, `scripts/`, `.github/` or `osv-scanner.toml`. The prebuild and native items were not re-run: none of their inputs changed.                                                                                                             |
+| Data, logs, network                         | No change in `src/data/` or `src/domain/`. No new query, write, storage, log, network call, rule-disabling comment or state middleware. `match-screen-owners.ts` keeps only match IDs and counts, in memory.                                                                                                                                                                                        |
+| Route parameters                            | The grid still reads `matchId` through `parseMatchId`, and a screen is counted only when the ID is not null. The two list rows build the route from the numeric ID of a stored match.                                                                                                                                                                                                               |
+| Writes and deletions on open                | None. `openMatch` only reads and `closeMatch` only clears memory. A link to a grid still writes and deletes nothing.                                                                                                                                                                                                                                                                                |
+| Leaving a deleted match or team             | `leave-deleted.ts` is unchanged and still removes the routes of what was deleted. When the delete removes two grids of the match, each releases its count and the last one closes the session.                                                                                                                                                                                                      |
+| Questions                                   | With the same match, the second grid does not reopen the session (as before), and only the focused grid shows a pending question. Opening another match still clears it. A question writes nothing.                                                                                                                                                                                                 |
+| `router.navigate`                           | In the installed expo-router 58.0.33, with a route of the same name in front it reuses that screen and changes its parameters. So a second press that arrives with the grid in front reuses it, also if it is on another row. By reading the code, when the parameters of a grid change, the cleanup releases the old ID before the new one is opened and counted, so the count follows the screen. |
+| `npm audit`, OSV-Scanner, gitleaks, Semgrep | Run again in this audit: all passed. `npm audit` shows no unapproved high or critical advisory; OSV-Scanner reports no issues after the approved exceptions in `osv-scanner.toml` (unchanged); gitleaks found no leaks; Semgrep exited 0.                                                                                                                                                           |
+
+**The deep link of "Investigation of F-SMALL-9".** For a second grid of the **same** match over its call-up or details, the change removes the effect: the session stays open and the screen below keeps showing the match. The link still opens a screen only; it triggers no write or deletion. `npx jest tests/app/duplicate-grid`: 2 suites and 9 tests passed. These tests stack the grid with `router.push`; they do not send a real link.
+
+**Findings:**
+
+- Blocking: none.
+- Important: none.
+- Minor:
+  - **SEC-S11-1 (already on `main`, not introduced or fixed by SMALL-11):** a `planificadorperiodos://matches/<other id>` link, with another match or an ID that does not exist, received over the call-up or the details of match A, opens a grid that takes over the shared session. After Back, that screen shows the not-found message, and going back to A's grid reopens it with an empty Undo history (against what RF-057 says). Saved marks and other stored data do not change, so the link has no destructive action on stored data; only the in-memory history is lost. The app publishes no such link. Found by reading `useOwnSession` and `match-session-store.ts`; not run in a test or in the app. Not blocking for SMALL-11, whose form covers only a second grid of the same match; whether to change it is the developer's decision.
+
+**Not checked:** a real link in a test or in the app after the change, a simulator or device run of the fix, Android, and built Release artifacts (no native build: disk is short). The open release gate of SEC-S10-1 is not affected.
