@@ -2169,3 +2169,28 @@ Command: `scripts/review.sh specs/001-planificador-v1 origin/main`, at commit `3
 - Built Release artifacts remain unverified; the documented production-profile and artifact checks still apply (open item SEC-S10-1 above).
 
 **Verdict:** no blocking finding is open from this review. The earlier SEC-S10-1 release gate remains open as recorded in the Security audit above.
+
+## Investigation of F-SMALL-9: two grids of the same match (2026-11-30)
+
+It follows "Possible pre-existing finding, not part of SMALL-10". **The finding is real.** Done by the assistant at `ad6755c`; no code changed. The proposed fix is in `small-change-form-duplicate-match-grid.md`, waiting for approval.
+
+**Jest probes** (temporary file, deleted afterwards; real `src/app` routes with `renderRouter`, real session store on the in-memory database, expo-router 58.0.33):
+
+| Way in                                                          | Grids in the stack                | Result                                                                                                                                               |
+| --------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `router.push` of the open match, mark, Back                     | 2                                 | Same match shown; `closeMatch` once and `openMatch` again; history empty and «Deshacer» disabled; the mark stays saved                               |
+| Two presses on a row of «Todos los partidos», also in one `act` | 2                                 | Same as above once a mark is made                                                                                                                    |
+| Link to the open match, received on its grid                    | 1                                 | No duplicate                                                                                                                                         |
+| Link to the open match, received on its call-up or its details  | 2 (the new one above that screen) | After Back, the session is closed with the call-up or details in front; going back again reopens it with an empty history                            |
+| `router.navigate` twice, in sequence or in one `act`            | 1                                 | No duplicate                                                                                                                                         |
+| `dangerouslySingular` on the grid route (tried, then reverted)  | 1                                 | Fixes the double press; with the link on call-up or details the grid is moved above them and the session still ends closed with that screen in front |
+
+The links were simulated by calling the listener that Expo Router registers through `expo-linking`.
+
+**In the app**, on the iPhone 17 simulator (iOS 27.2) with the Release build already installed (built 2026-11-29 10:20; the grid screen has not changed since 2026-11-24). No native build.
+
+- Two taps in quick succession on the match row of «Todos los partidos» (sent by the simulator tool, not by a finger), a mark, Back: the grid of the same match stayed, with the mark and «Deshacer» disabled.
+- With the call-up open, `planificadorperiodos://matches/1` opened a second grid without any system question. Back showed the call-up screen with «No se ha encontrado: puede que se haya borrado.»
+- The test mark was removed afterwards.
+
+**Not checked:** Android, a physical device, the double tap on the team screen's row in the app, and how fast a finger must be. The app has no link, notification or shortcut that opens a match from outside.
