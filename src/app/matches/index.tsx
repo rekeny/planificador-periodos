@@ -37,7 +37,7 @@ export default function AllMatchesScreen(): ReactElement {
       renderItem={({ item }) => (
         <MatchListItem
           item={item}
-          onPress={() => router.push(`/matches/${item.id}`)}
+          onPress={() => router.navigate(`/matches/${item.id}`)}
         />
       )}
     />

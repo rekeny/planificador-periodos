@@ -116,7 +116,7 @@ export default function TeamScreen(): ReactElement | null {
         renderItem={(info) =>
           renderTeamRow(
             info,
-            (matchId) => router.push(`/matches/${matchId}`),
+            (matchId) => router.navigate(`/matches/${matchId}`),
             (playerId) => router.push(`/teams/${id}/players/${playerId}`),
           )
         }

@@ -14,6 +14,7 @@ import {
 import { useStore } from "zustand";
 
 import { getMatchSessionStore } from "@/state/app-stores";
+import { ownMatchScreen } from "@/state/match-screen-owners";
 import type { MatchView } from "@/state/match-view";
 import { parseMatchId } from "@/state/route-params";
 import { TABLET_MIN_SHORT_SIDE, buttonsInHeader } from "@/ui/grid/grid-layout";
@@ -50,9 +51,10 @@ type Store = ReturnType<typeof getMatchSessionStore>;
 // The session is opened on focus (not while rendering, which updates another screen's store). The
 // screen stays mounted under another match route, which takes the session over, so it is
 // opened again, but only when it is not already open for this match: coming back from
-// the call-up or the new-player screen keeps the Undo history (RF-057, RF-058). Only popping this
-// screen closes the session, and only when it still belongs to it (a not-found or another match's
-// session is not this screen's to close).
+// the call-up or the new-player screen keeps the Undo history (RF-057, RF-058). Only popping the
+// last grid screen of this match closes the session, as another grid of it left in the stack means
+// the coach has not left the match, and only when the session still belongs to it (a not-found or
+// another match's session is not this screen's to close).
 function useOwnSession(id: number | null, store: Store): void {
   useFocusEffect(
     useCallback(() => {
@@ -61,13 +63,15 @@ function useOwnSession(id: number | null, store: Store): void {
       if (id !== null && !owned) openMatch(id);
     }, [id, store]),
   );
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    if (id === null) return;
+    const release = ownMatchScreen(store, id);
+    return () => {
+      const last = release();
       const { status, view, closeMatch } = store.getState();
-      if (status === "open" && view?.matchId === id) closeMatch();
-    },
-    [id, store],
-  );
+      if (last && status === "open" && view?.matchId === id) closeMatch();
+    };
+  }, [id, store]);
 }
 
 // The match screen: the grid with its buttons, the call-up entry and the warnings. It reads the
