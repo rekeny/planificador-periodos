@@ -40,3 +40,22 @@ New file in `tests/app/`, with the real routes and session store. Links are sent
 - A link that starts the app on a match opens its grid (passes before and after).
 
 **Simulator or device:** not possible without a new build; disk is short. Android has not been checked.
+
+## Extension (2026-11-30): the Maestro flows
+
+- **Approved by:** — <!-- name and date -->
+
+The form above missed that six flows in `e2e/` send `openLink` with the app running (11 links), which this change ignores (`review.md`, "SMALL-12: implementation and an impact the form missed"). Most were written when there was no match list.
+
+| Link today                                                          | Where                                                                        | New step                                                                                                                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reopen match 1 after `stopApp` and `launchApp`                      | `us3-interruption` (2), `us4-warnings`, `us5-subs`, `us5-undo-after-call-up` | «Todos los partidos», then the match row, as a coach would                                                                                                    |
+| Reopen match 1 after going back to the team                         | `us3-planning`                                                               | The match row on the team screen                                                                                                                              |
+| Match 1 shows not-found, to prove the half-filled form created none | `us2-match-and-call-up`                                                      | «Todos los partidos» shows its empty-list message                                                                                                             |
+| Not-found for `matches/99`, `matches/abc` and `matches/01`          | `us3-interruption`                                                           | The link **starts** the app: `stopApp`, then `openLink` with no `launchApp` before it                                                                         |
+| (new) the filter in the real app                                    | `us3-interruption`                                                           | With the app running on the list of teams, a link to `matches/1` leaves the list on screen. After the iOS question, if it is shown, the match must not appear |
+
+- **Tests of the flow text** (`tests/e2e/`): the cases of `us2-flow`, `us3-flow`, `us3-dialogs`, `us4-flow`, `us4-journeys`, `us5-flow` and `us5-menu` that require those links are rewritten to require the new steps, in the same order and with the same checks after them; `tests/support/` helpers as needed. None is deleted and no assertion about what the app shows is dropped. The rule "wait for the list of teams after each launch" stays. The rules "every link is followed by the iOS question" and "the planning flow never stops the app" stay as they are.
+- **Comments** that become false are corrected: the headers of the flows ("D2 has no match list") and `pushGrid` in `tests/support/duplicate-grid.ts`.
+- **Running them:** a Release build on the iOS simulator and on the Android emulator, and the six changed flows on both. The not-found cases that start the app from a link are the main risk (on Android a link sent while the app starts was lost once): if they do not work on a platform, the change stops and the problem is reported; no check is removed to make a flow pass. Running them also checks the fix itself, and SMALL-11 in a build.
+- **Level:** still small; no specified behaviour changes. The Codex review and the Security audit cover the whole of SMALL-12.
