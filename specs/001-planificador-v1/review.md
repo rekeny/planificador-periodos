@@ -2218,14 +2218,14 @@ Codex findings:
 
 Codex result by category:
 
-| Category | Result |
-|---|---|
-| RF/E coverage and scope | No findings; traceability passes. |
-| Constitution, layers and conventions | No findings. |
-| Test integrity | No existing tests deleted or modified; new tests assert navigation, Undo and persisted marks. |
-| Security | No findings; no added network calls, logs, SQL, dependencies or permissions. |
-| Explanations and reports | No findings; SMALL-11 descriptions match the diff. |
-| Simplicity and efficiency | No findings; ownership counting is small and appropriately scoped. |
+| Category                             | Result                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| RF/E coverage and scope              | No findings; traceability passes.                                                             |
+| Constitution, layers and conventions | No findings.                                                                                  |
+| Test integrity                       | No existing tests deleted or modified; new tests assert navigation, Undo and persisted marks. |
+| Security                             | No findings; no added network calls, logs, SQL, dependencies or permissions.                  |
+| Explanations and reports             | No findings; SMALL-11 descriptions match the diff.                                            |
+| Simplicity and efficiency            | No findings; ownership counting is small and appropriately scoped.                            |
 
 Checks reported by Codex: typecheck, lint, formatting, traceability, focused/skipped-test checks and isolated ownership-registry checks passed.
 
