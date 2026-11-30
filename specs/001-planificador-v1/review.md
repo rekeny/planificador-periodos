@@ -2280,3 +2280,9 @@ Security role, `git diff origin/main...HEAD` at `135c396`. Audited because the c
 **Probe of the proposed fix** (temporary `src/app/+native-intent.ts`, deleted): with `redirectSystemPath` returning `null` when `initial` is false, the link over the call-up changed nothing (same screen, one grid, history kept), and the app opened on `/matches/1` still showed that grid. Expo's guide: https://docs.expo.dev/router/advanced/native-intent/ . That a falsy value leaves the app where it is comes from the SDK reference, as summarised by the fetch tool, and from `link/linking.js` of the installed expo-router 58.0.33, which calls the listener only with a non-empty value.
 
 **Not checked:** Android, a physical device, and the fix in a build.
+
+## SMALL-12: implementation and an impact the form missed (2026-11-30)
+
+Code and tests in commit `8ea3a21` (local, not pushed). Red first: 10 of the 11 new tests failed because the app navigated on the link; the one about starting the app passed. `npm run verify` on that code (Implementer): exit 0, 379 suites and 4536 tests, every step passed, mutation testing skipped (no domain change).
+
+**Open: the Maestro flows.** The form did not see that the flows in `e2e/` send `openLink` after `launchApp`, with the app running. With this change those links are ignored, so `us2-match-and-call-up`, `us3-interruption`, `us3-planning`, `us4-warnings`, `us5-subs` and `us5-undo-after-call-up` should fail. This comes from reading the YAML and the router; Maestro was not run, and `npm run verify` does not run it. Some Jest tests in `tests/e2e/` fix the current shape of those flows. A helper comment in `tests/support/duplicate-grid.ts` (`pushGrid`, "as an incoming link does") would also become false. Codex review, Security audit and PR wait for the developer's decision.
