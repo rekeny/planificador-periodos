@@ -2260,3 +2260,23 @@ Security role, `git diff origin/main...HEAD` at `135c396`. Audited because the c
   - **SEC-S11-1 (already on `main`, not introduced or fixed by SMALL-11):** a `planificadorperiodos://matches/<other id>` link, with another match or an ID that does not exist, received over the call-up or the details of match A, opens a grid that takes over the shared session. After Back, that screen shows the not-found message, and going back to A's grid reopens it with an empty Undo history (against what RF-057 says). Saved marks and other stored data do not change, so the link has no destructive action on stored data; only the in-memory history is lost. The app publishes no such link. Found by reading `useOwnSession` and `match-session-store.ts`; not run in a test or in the app. Not blocking for SMALL-11, whose form covers only a second grid of the same match; whether to change it is the developer's decision.
 
 **Not checked:** a real link in a test or in the app after the change, a simulator or device run of the fix, Android, and built Release artifacts (no native build: disk is short). The open release gate of SEC-S10-1 is not affected.
+
+## Investigation of SEC-S11-1: a link to another match (2026-11-30)
+
+**The finding is real, and wider than recorded in the audit.** Done by the assistant on the code of SMALL-11 (`c17844e`); no code changed. The proposed fix is in `small-change-form-links-while-running.md`, waiting for approval.
+
+**Jest probe** (temporary file, deleted; real routes and session store; the links call the listener that Expo Router registers through `expo-linking`). With a mark made in match 1, a link to match 2 (real) and to match 999 (missing), received on the grid, the call-up, the new-player screen and the details of match 1: eight cases.
+
+- All eight stack a second grid. Back on the grid of match 1, «Deshacer» is disabled, also when the link arrived on the grid itself. The mark stays saved.
+- Link to a **real** match over the call-up, the new-player screen or the details: after Back, each of those screens of match 1 says «No se ha encontrado: puede que se haya borrado.» until the coach is back on the grid.
+- Link to a **missing** match over the same screens: the same message, for the same screens.
+
+**Cause.** The app has one match session. The new grid takes it over (or leaves it as not found), the screens above the first grid only read it, and the Undo history is not kept for the match that was taken over.
+
+**In the app**, on the iPhone 17 simulator (iOS 27.2), with the installed Release build of 2026-11-29, which does not have SMALL-11 (it does not change this path): mark, «Convocatoria», `planificadorperiodos://matches/999`, Back: the call-up showed the not-found message; Back again: the grid kept the mark with «Deshacer» disabled. The link to another real match was not tried in the app (the simulator has one match). The test mark was removed.
+
+**How a coach could get there.** Only by opening a `planificadorperiodos://` address from outside the app (typed, or a link from another app or a web page). The app publishes none and has no notifications or shortcuts, so it is very unlikely.
+
+**Probe of the proposed fix** (temporary `src/app/+native-intent.ts`, deleted): with `redirectSystemPath` returning `null` when `initial` is false, the link over the call-up changed nothing (same screen, one grid, history kept), and the app opened on `/matches/1` still showed that grid. Expo's guide: https://docs.expo.dev/router/advanced/native-intent/ . That a falsy value leaves the app where it is comes from the SDK reference, as summarised by the fetch tool, and from `link/linking.js` of the installed expo-router 58.0.33, which calls the listener only with a non-empty value.
+
+**Not checked:** Android, a physical device, and the fix in a build.
