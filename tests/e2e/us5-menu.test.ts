@@ -9,6 +9,8 @@ import {
   MENU_SHOWN,
   QUESTION,
   REMINDER,
+  TAP_ALL_MATCHES,
+  TAP_MATCH_ROW,
   UNDO,
   at,
   cell,
@@ -16,7 +18,6 @@ import {
   expectClosings,
   fill,
   header,
-  link,
   notSee,
   pick,
   press,
@@ -30,6 +31,7 @@ import {
   tap,
   tapEmpty,
   undo,
+  waitSee,
 } from "../support/us5-flow";
 
 describe("T066 Maestro US5 journeys: the long-press menu, E-027, E-026 and the saved state", () => {
@@ -120,10 +122,11 @@ describe("T066 Maestro US5 journeys: the long-press menu, E-027, E-026 and the s
 
   it("RF-082 E-019: the marks of the subs flow are still there when the app is closed and the match is opened again", () => {
     const stop = at(subs, "- stopApp");
-    expect(at(subs, link("matches/1"), stop)).toBeGreaterThan(stop);
-    expect(subs.slice(at(subs, link("matches/1"), stop))).toEqual([
-      link("matches/1"),
-      '- extendedWaitUntil:; visible: "Ana, P3: X, titular"; timeout: 20000',
+    expect(at(subs, TAP_ALL_MATCHES, stop)).toBeGreaterThan(stop);
+    expect(subs.slice(at(subs, TAP_ALL_MATCHES, stop))).toEqual([
+      TAP_ALL_MATCHES,
+      TAP_MATCH_ROW,
+      waitSee(cell("Ana", "P3", "starter")),
       starter("Ana", "P3"),
       starter("Carla", "P3"),
       empty("Bea", "P3"),
@@ -176,9 +179,10 @@ describe("T066 Maestro US5 journeys: the long-press menu, E-027, E-026 and the s
 
   it("RF-082 E-019 E-026: after closing the app and opening the match again, Ana's P2 is still empty, the four X are there and Eva is not", () => {
     const stop = at(undo, "- stopApp");
-    expect(undo.slice(at(undo, link("matches/1"), stop))).toEqual([
-      link("matches/1"),
-      '- extendedWaitUntil:; visible: "Bea, P2: X, titular"; timeout: 20000',
+    expect(undo.slice(at(undo, TAP_ALL_MATCHES, stop))).toEqual([
+      TAP_ALL_MATCHES,
+      TAP_MATCH_ROW,
+      waitSee(cell("Bea", "P2", "starter")),
       empty("Ana", "P2"),
       starter("Fran", "P2"),
       notSee(cell("Eva", "P2", "empty")),

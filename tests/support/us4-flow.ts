@@ -4,10 +4,15 @@ import { join } from "node:path";
 
 import es from "@/i18n/es.json";
 import { FLOW_ROOT, taskText } from "./e2e-flows";
-import { at, cell, commands, notSee, see, tap } from "./us3-flow";
+import { MATCH_ROW, at, cell, commands, notSee, see, tap } from "./us3-flow";
 
 export { at, cell, commands, notSee, see, tap };
-export { UNDO, link, spec } from "./us3-flow";
+export { TAP_ALL_MATCHES, UNDO, run, spec, waitSee } from "./us3-flow";
+
+/** The topmost match row. The six matches of this flow have today's date, no time and no side
+ * names, so only their position tells match 1 apart: a tie keeps the order they were created in.
+ * The warnings checked after the tap are the proof that match 1 is the one that opened. */
+export const TAP_FIRST_MATCH_ROW = `- tapOn:; text: "${MATCH_ROW}"; index: 0`;
 
 export const FLOW = "us4-warnings.yaml";
 export const task = taskText(

@@ -20,7 +20,8 @@ name: "RF-060 RF-062 RF-063 RF-064 RF-065 RF-067 RF-087 E-001 E-003 E-005 E-006 
 # left of the next title; «!» not right of «P6» means no mark from P6 on; «!» not left of «P5»
 # means no mark on P1 to P4.
 # The team has 12 players. A match that the examples want with 10 leaves Hugo and Iker out.
-# Matches are created in order, so they are 1 to 6; match 1 is opened again with the deep link.
+# Matches are created in order, so they are 1 to 6; match 1 is opened again from «Todos los partidos»,
+# where it is the first row.
 #
 # PERFORMANCE (manual, for Fernando; not automated: Maestro has no timer fine enough for 100 ms).
 # On the 5th-generation iPad, with a Release build, 12 players and an 8-period match: a tap on a
@@ -548,21 +549,18 @@ name: "RF-060 RF-062 RF-063 RF-064 RF-065 RF-067 RF-087 E-001 E-003 E-005 E-006 
     rightOf: "P4"
 
 # Interruption: the app is closed and opened again with nothing cleared; the list of teams comes first (RF-073)
-# and match 1 is opened with its deep link. The warnings are computed again from the saved marks: the E-003
+# and match 1 is opened through «Todos los partidos»: the six matches have today's date, no time and no
+# side names, so the first row is the one created first. The warnings are computed again from the saved marks: the E-003
 # situation (Juan with X in P1-P4, general warning, player in red, light red P5, «!» on P1-P5).
 - stopApp
 - launchApp
 - assertVisible: "Nuevo equipo"
 - assertNotVisible: "Juan, P4: X, titular"
-- openLink: planificadorperiodos://matches/1
-# iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
-# simulator's language decides the button. Android opens it straight away.
-- runFlow:
-    when:
-      visible: "Abrir|Open"
-    commands:
-      - tapOn: "Abrir|Open"
-# The match is read from the database after the link: on a busy machine the grid takes longer than
+- tapOn: "Todos los partidos"
+- tapOn:
+    text: ".*Local – Visitante.*"
+    index: 0
+# The match is read from the database when it opens: on a busy machine the grid takes longer than
 # the default wait of a check, so the first check waits up to 20 seconds.
 - extendedWaitUntil:
     visible: "Juan, P4: X, titular"

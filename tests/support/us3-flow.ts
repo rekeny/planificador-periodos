@@ -44,6 +44,19 @@ export const tap = (text: string): string => `- tapOn: "${text}"`;
 export const see = (text: string): string => `- assertVisible: "${text}"`;
 export const notSee = (text: string): string => `- assertNotVisible: "${text}"`;
 
+export const TAP_ALL_MATCHES = tap(es.matches.allTitle);
+/** The row of a match with no side names typed, as every match a flow reopens: it shows
+ * «Local – Visitante». `.*` on both sides because iOS merges the texts of a row into one label;
+ * Android reads the sides as a text of their own. */
+export const MATCH_ROW = `.*${fill(es.matches.item.sides, {
+  home: es.match.field.home,
+  away: es.match.field.away,
+})}.*`;
+export const TAP_MATCH_ROW = tap(MATCH_ROW);
+/** A wait of up to 20 s, for the first text of a screen that has just read the database. */
+export const waitSee = (text: string): string =>
+  `- extendedWaitUntil:; visible: "${text}"; timeout: 20000`;
+
 export const UNDO = tap(es.grid.undo);
 export const UNDO_OFF = `- assertVisible:; text: "${es.grid.undo}"; enabled: false`;
 /** A tap on the dark area around a dialog, then the Android Back command (iOS has none): neither closes it. */

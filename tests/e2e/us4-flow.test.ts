@@ -15,7 +15,15 @@ import {
   specIds,
   withoutWildcards,
 } from "../support/e2e-flows";
-import { FLOW, commands, link, spec, task } from "../support/us4-flow";
+import {
+  FLOW,
+  TAP_ALL_MATCHES,
+  TAP_FIRST_MATCH_ROW,
+  commands,
+  see,
+  spec,
+  task,
+} from "../support/us4-flow";
 
 const name = (): string => headerValue(readFlow(FLOW), "name") ?? "";
 
@@ -77,7 +85,7 @@ describe("T060 Maestro US4 flow", () => {
     expect(commands(FLOW).join("\n")).not.toMatch(/screenshot|color/i);
   });
 
-  it("RF-087: the flow starts clean once and every deep link uses the scheme of app.json", () => {
+  it("RF-087: the flow starts clean once and sends no deep link, with the scheme of app.json or any other: the running app ignores them", () => {
     expect(app.expo.scheme).toBe("planificadorperiodos");
     const flow = readFlow(FLOW);
     expect(flow.commands[0]?.name).toBe("launchApp");
@@ -85,12 +93,11 @@ describe("T060 Maestro US4 flow", () => {
     expect(
       flow.commands.filter((c) => /clearState/.test(c.block)),
     ).toHaveLength(1);
-    const links = flow.commands.filter((c) => c.name === "openLink");
-    expect(links).toHaveLength(1);
-    expect(flow.text).toContain(link("matches/1"));
+    expect(flow.commands.filter((c) => c.name === "openLink")).toEqual([]);
+    expect(commands(FLOW).join("\n")).not.toContain(`${app.expo.scheme}:`);
   });
 
-  it("RF-060 RF-087: the restart stops the app and launches it again without clearing the state, then opens match 1 with its link", () => {
+  it("RF-060 RF-087: the restart stops the app and launches it again without clearing the state, waits for the list of teams, then opens match 1, the first row of «Todos los partidos»", () => {
     const all = commands(FLOW);
     const stops = all.flatMap((line, index) =>
       line === "- stopApp" ? [index] : [],
@@ -100,7 +107,10 @@ describe("T060 Maestro US4 flow", () => {
     expect(all.filter((line) => line.startsWith("- launchApp"))).toHaveLength(
       2,
     );
-    expect(all.indexOf(link("matches/1"))).toBeGreaterThan(stops[0] ?? 0);
+    expect(all[(stops[0] ?? 0) + 2]).toBe(see("Nuevo equipo"));
+    const list = all.indexOf(TAP_ALL_MATCHES);
+    expect(list).toBeGreaterThan(stops[0] ?? 0);
+    expect(all[list + 1]).toBe(TAP_FIRST_MATCH_ROW);
   });
 
   it("RF-087: the header describes the manual 100 ms measurement on the 5th-generation iPad, with 12 players and 8 periods, and where its result goes", () => {

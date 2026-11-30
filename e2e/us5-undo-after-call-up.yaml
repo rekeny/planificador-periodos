@@ -2,8 +2,8 @@ appId: com.fernando.planificadorperiodos
 name: "RF-047 RF-057 RF-086 E-026: a starter replaces Eva in P2, Eva is removed in the call-up screen, and Undo on the grid empties Ana's P2 and does not bring Eva back, also after the app is closed"
 ---
 # Journey of E-026 (T066). Written WITHOUT running it: Maestro is not run in the session that writes it.
-# Device size assumed: a phone in portrait, iOS and Android. The team has 6 players and the matches are
-# reached with the deep link after the app is closed and opened again.
+# Device size assumed: a phone in portrait, iOS and Android. The team has 6 players. After the app is
+# closed and opened again, the match is reached through «Todos los partidos» and its row.
 # P2 has five X, Eva's among them. Ana's empty P2 is tapped, «Titular en lugar de otro» answered and Eva
 # chosen: Ana gets the X and Eva's cell is empty (she has no other marks). Eva is removed in the call-up
 # screen (no question: nothing of hers is marked), the app goes back to the grid and «Deshacer» is pressed:
@@ -164,15 +164,9 @@ name: "RF-047 RF-057 RF-086 E-026: a starter replaces Eva in P2, Eva is removed 
 - launchApp
 - assertVisible: "Nuevo equipo"
 - assertVisible: "Alevín A"
-- openLink: planificadorperiodos://matches/1
-# iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
-# simulator's language decides the button. Android opens it straight away.
-- runFlow:
-    when:
-      visible: "Abrir|Open"
-    commands:
-      - tapOn: "Abrir|Open"
-# The match is read from the database after the link: on a busy machine the grid takes longer than
+- tapOn: "Todos los partidos"
+- tapOn: ".*Local – Visitante.*"
+# The match is read from the database when it opens: on a busy machine the grid takes longer than
 # the default wait of a check, so the first check waits up to 20 seconds.
 - extendedWaitUntil:
     visible: "Bea, P2: X, titular"

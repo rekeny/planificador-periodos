@@ -9,7 +9,7 @@ name: "RF-034 RF-042 RF-055 RF-057 RF-058 RF-059 E-017: five starters, the sixth
 # grid. On a tablet they sit in the header with the same texts, so the commands would not change,
 # but that layout is not run here. With 6 periods the grid fits; with an overtime it scrolls.
 # Every cell is a button labelled «Name, P1: casilla vacía» or «Name, P1: X, titular» (T054).
-# The match created first has ID 1, which the deep link at the end opens again.
+# The match created is the only one, and at the end it is opened again from the team screen.
 - launchApp:
     clearState: true
 - tapOn: "Nuevo equipo"
@@ -326,7 +326,7 @@ name: "RF-034 RF-042 RF-055 RF-057 RF-058 RF-059 E-017: five starters, the sixth
 - assertNotVisible: "Ana, P1: casilla vacía"
 
 # RF-057: after going back out of the match, Undo has nothing to undo when it is opened again.
-# D2 has no match list, so the match is opened again with its deep link.
+# The match is opened again by tapping its row on the team screen.
 - tapOn: "Bea, P1: casilla vacía"
 - assertVisible: "Bea, P1: X, titular"
 - runFlow:
@@ -340,14 +340,10 @@ name: "RF-034 RF-042 RF-055 RF-057 RF-058 RF-059 E-017: five starters, the sixth
     commands:
       - tapOn: "Alevín A"
 - assertVisible: "Nuevo partido"
-- openLink: planificadorperiodos://matches/1
-# iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
-# simulator's language decides the button. Android opens it straight away.
-- runFlow:
-    when:
-      visible: "Abrir|Open"
-    commands:
-      - tapOn: "Abrir|Open"
+- tapOn: ".*Local – Visitante.*"
+- extendedWaitUntil:
+    visible: "Bea, P1: X, titular"
+    timeout: 20000
 - assertVisible: "Bea, P1: X, titular"
 - assertVisible:
     text: "Deshacer"

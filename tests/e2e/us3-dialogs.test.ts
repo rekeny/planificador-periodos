@@ -6,6 +6,8 @@ import {
   OUTSIDE_AND_BACK,
   PLANNING,
   SWIPE_LEFT,
+  TAP_ALL_MATCHES,
+  TAP_MATCH_ROW,
   UNDO,
   UNDO_OFF,
   at,
@@ -18,6 +20,7 @@ import {
   run,
   see,
   tap,
+  waitSee,
 } from "../support/us3-flow";
 
 const planning = commands(PLANNING);
@@ -106,9 +109,11 @@ describe("T056 Maestro US3 journeys: confirmations and reopening", () => {
     run(planning, [UNDO, empty("Bea"), starter("Ana", "P3")], open);
   });
 
-  it("RF-057: after going back to the team and opening the match with its deep link, the mark is saved and Undo has nothing to undo", () => {
-    const open = at(planning, link("matches/1"));
+  it("RF-057: after going back to the team and opening the match by tapping its row, the mark is saved and Undo has nothing to undo", () => {
+    const open = at(planning, TAP_MATCH_ROW);
     expect(planning[open - 1]).toBe(see(es.matches.new));
+    const wait = waitSee(cell("Bea", "P1", "starter"));
+    expect(planning[open + 1]).toBe(wait);
     run(planning, [starter("Bea"), UNDO_OFF, UNDO, starter("Bea")], open);
   });
 });
@@ -131,7 +136,11 @@ describe("T056 Maestro US3 interruptions", () => {
       ["- stopApp", "- launchApp", see(es.teams.new), see("Alevín A")],
       stop,
     );
-    const open = at(interruption, link("matches/1"), stop);
+    const open = run(
+      interruption,
+      [TAP_ALL_MATCHES, TAP_MATCH_ROW, waitSee(cell("Ana", "P1", "starter"))],
+      stop,
+    );
     for (const [name, period] of marks) {
       expect(at(interruption, starter(name, period), open)).toBeGreaterThan(
         open,
@@ -152,7 +161,10 @@ describe("T056 Maestro US3 interruptions", () => {
     run(
       interruption,
       [
-        link("matches/1"),
+        see(es.teams.new),
+        TAP_ALL_MATCHES,
+        TAP_MATCH_ROW,
+        waitSee(cell("Ana", "P1", "starter")),
         tap(es.callUp.title),
         listed("Carla", "below"),
         listed("Ana", "above"),
@@ -162,13 +174,35 @@ describe("T056 Maestro US3 interruptions", () => {
     );
   });
 
-  it("RF-082: the links to match 99, abc and 01 each start from a fresh launch, wait for the list of teams (on Android a link sent while the app starts is lost) and show the not-found message, and nothing of match 1 is shown", () => {
+  it("RF-057: with the app running on the list of teams, a link to match 1 leaves the list on screen: the match gets 20 s to show up before the flow checks that it did not, and then the same match is opened through the list", () => {
+    const mark = cell("Ana", "P1", "starter");
+    const onTeams = [see(es.teams.new), see("Alevín A"), notSee(mark)];
+    // An optional wait for what must not come is Maestro's pause: a check made right after the
+    // link could pass before a followed link had changed the screen. It is the only optional step.
+    const pause = `${waitSee(mark)}; optional: true`;
+    run(interruption, [
+      "- stopApp",
+      "- launchApp",
+      ...onTeams,
+      link("matches/1"),
+      pause,
+      ...onTeams,
+      TAP_ALL_MATCHES,
+      TAP_MATCH_ROW,
+      waitSee(mark),
+      see(mark),
+    ]);
+    expect(interruption.filter((line) => /optional/.test(line))).toEqual([
+      pause,
+    ]);
+  });
+
+  it("RF-082: the links to match 99, abc and 01 each start the app, stopped and not launched before the link, and show the not-found message, and nothing of match 1 is shown", () => {
     for (const path of ["matches/99", "matches/abc", "matches/01"]) {
       run(interruption, [
         "- stopApp",
-        "- launchApp",
-        see(es.teams.new),
         link(path),
+        waitSee(es.notFound.message),
         see(es.notFound.message),
       ]);
     }

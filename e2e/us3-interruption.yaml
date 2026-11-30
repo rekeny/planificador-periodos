@@ -1,11 +1,12 @@
 appId: com.fernando.planificadorperiodos
-name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, Undo starts empty, a call-up change survives too, and a link to a match that does not exist shows not-found"
+name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, Undo starts empty, a call-up change survives too, a link sent to the running app is ignored, and a link that starts the app with a match that does not exist shows not-found"
 ---
 # Interruptions of US3 (T056). Written WITHOUT running it: Maestro is not installed here (developer
 # decision of 2026-11-13). Same device assumption as us3-planning.yaml: a phone in portrait.
-# The state is cleared only once, here. Every other start is stopApp then launchApp, which keeps the
-# data: the app opens on the list of teams (RF-073) and the match, number 1, is reached only with
-# its deep link, because D2 has no match list (review D2-A-01).
+# The state is cleared only once, here. Every other start keeps the data. After stopApp then
+# launchApp the app opens on the list of teams (RF-073) and the match is reached through «Todos los
+# partidos» and its row: the running app ignores the links it receives. Only the links to matches
+# that do not exist, at the end, start the stopped app.
 - launchApp:
     clearState: true
 - tapOn: "Nuevo equipo"
@@ -80,6 +81,7 @@ name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, 
 - assertVisible: "Nuevo equipo"
 - assertVisible: "Alevín A"
 - assertNotVisible: "Ana, P1: X, titular"
+# The link is sent to the running app, which must ignore it: the list of teams stays on screen.
 - openLink: planificadorperiodos://matches/1
 # iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
 # simulator's language decides the button. Android opens it straight away.
@@ -88,6 +90,20 @@ name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, 
       visible: "Abrir|Open"
     commands:
       - tapOn: "Abrir|Open"
+# A deliberate pause: a check made right after the link could pass before a followed link had
+# navigated. The match is not expected to show up, so the wait is optional.
+- extendedWaitUntil:
+    visible: "Ana, P1: X, titular"
+    timeout: 20000
+    optional: true
+- assertVisible: "Nuevo equipo"
+- assertVisible: "Alevín A"
+- assertNotVisible: "Ana, P1: X, titular"
+- tapOn: "Todos los partidos"
+- tapOn: ".*Local – Visitante.*"
+- extendedWaitUntil:
+    visible: "Ana, P1: X, titular"
+    timeout: 20000
 - assertVisible: "Ana, P1: X, titular"
 - assertVisible: "Bea, P1: X, titular"
 - assertVisible: "Ana, P2: X, titular"
@@ -120,14 +136,11 @@ name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, 
 - stopApp
 - launchApp
 - assertVisible: "Nuevo equipo"
-- openLink: planificadorperiodos://matches/1
-# iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
-# simulator's language decides the button. Android opens it straight away.
-- runFlow:
-    when:
-      visible: "Abrir|Open"
-    commands:
-      - tapOn: "Abrir|Open"
+- tapOn: "Todos los partidos"
+- tapOn: ".*Local – Visitante.*"
+- extendedWaitUntil:
+    visible: "Ana, P1: X, titular"
+    timeout: 20000
 - tapOn: "Convocatoria"
 - assertVisible:
     text: ".*Carla.*"
@@ -155,13 +168,10 @@ name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, 
 - assertVisible: "Bea, P3: X, titular"
 - assertNotVisible: "Carla, P1: casilla vacía"
 
-# T032: only the canonical text of a positive integer is a match number. Each link starts from a
-# fresh launch of the app. Match 1 exists, so «01» proves the strictness. The link waits for the list of
-# teams: on Android a link that arrives while the app is still starting is lost (checked on an Android 17
-# emulator, 2026-11-20).
+# T032: only the canonical text of a positive integer is a match number. Match 1 exists, so «01»
+# proves the strictness. The running app ignores links, so each one starts the stopped app, with no
+# launch before it, and the not-found message gets up to 20 seconds to show.
 - stopApp
-- launchApp
-- assertVisible: "Nuevo equipo"
 - openLink: planificadorperiodos://matches/99
 # iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
 # simulator's language decides the button. Android opens it straight away.
@@ -170,10 +180,11 @@ name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, 
       visible: "Abrir|Open"
     commands:
       - tapOn: "Abrir|Open"
+- extendedWaitUntil:
+    visible: "No se ha encontrado: puede que se haya borrado."
+    timeout: 20000
 - assertVisible: "No se ha encontrado: puede que se haya borrado."
 - stopApp
-- launchApp
-- assertVisible: "Nuevo equipo"
 - openLink: planificadorperiodos://matches/abc
 # iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
 # simulator's language decides the button. Android opens it straight away.
@@ -182,10 +193,11 @@ name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, 
       visible: "Abrir|Open"
     commands:
       - tapOn: "Abrir|Open"
+- extendedWaitUntil:
+    visible: "No se ha encontrado: puede que se haya borrado."
+    timeout: 20000
 - assertVisible: "No se ha encontrado: puede que se haya borrado."
 - stopApp
-- launchApp
-- assertVisible: "Nuevo equipo"
 - openLink: planificadorperiodos://matches/01
 # iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
 # simulator's language decides the button. Android opens it straight away.
@@ -194,5 +206,8 @@ name: "RF-057 RF-082 E-019: marks and an overtime survive the app being closed, 
       visible: "Abrir|Open"
     commands:
       - tapOn: "Abrir|Open"
+- extendedWaitUntil:
+    visible: "No se ha encontrado: puede que se haya borrado."
+    timeout: 20000
 - assertVisible: "No se ha encontrado: puede que se haya borrado."
 - assertNotVisible: "Ana, P1: X, titular"
