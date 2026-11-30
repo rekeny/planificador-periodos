@@ -43,7 +43,7 @@ New file in `tests/app/`, with the real routes and session store. Links are sent
 
 ## Extension (2026-11-30): the Maestro flows
 
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-11-30 (chat)
 
 The form above missed that six flows in `e2e/` send `openLink` with the app running (11 links), which this change ignores (`review.md`, "SMALL-12: implementation and an impact the form missed"). Most were written when there was no match list.
 
