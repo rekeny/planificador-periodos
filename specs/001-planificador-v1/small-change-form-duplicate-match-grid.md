@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-30
 - **Branch:** `fix/duplicate-match-grid`
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-11-30 (chat)
 
 ## What
 
