@@ -1126,4 +1126,6 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 
 **To check it.** `npx jest tests/app/duplicate-grid`. On a new build: tap a match row twice quickly, mark a cell and press Back once; you must leave the match.
 
-**Pending.** The check on a simulator or device with the fix (iOS and Android).
+**Review.** Codex (against `origin/main`) reported no findings; its read-only sandbox could not run Jest, so the verification evidence is the local `npm run verify` and the CI of the PR. The Security audit passed.
+
+**Pending.** The check on a simulator or device with the fix (iOS and Android). SEC-S11-1 (minor, already on `main`, found by reading the code and not run): a link to **another** match received over the call-up or the details takes over the session, so going back shows the not-found message and the first match loses its Undo history. SMALL-11 does not cover it.
