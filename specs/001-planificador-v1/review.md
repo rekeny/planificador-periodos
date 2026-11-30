@@ -2288,3 +2288,33 @@ Code and tests in commit `8ea3a21` (local, not pushed). Red first: 10 of the 11 
 **Open: the Maestro flows.** The form did not see that the flows in `e2e/` send `openLink` after `launchApp`, with the app running. With this change those links are ignored, so `us2-match-and-call-up`, `us3-interruption`, `us3-planning`, `us4-warnings`, `us5-subs` and `us5-undo-after-call-up` should fail. This comes from reading the YAML and the router; Maestro was not run, and `npm run verify` does not run it. Some Jest tests in `tests/e2e/` fix the current shape of those flows. A helper comment in `tests/support/duplicate-grid.ts` (`pushGrid`, "as an incoming link does") would also become false. Codex review, Security audit and PR wait for the developer's decision.
 
 **SMALL-12 parked (Fernando, 2026-11-30, chat).** The branch `fix/other-match-link` stays local, with no PR, until there is disk space to adapt the six Maestro flows and run them. SEC-S11-1 stays open. SMALL-11 was merged on its own (PR 39, merge commit `7575068`). Before resuming: merge `origin/main` into the branch, extend the approved form with the flow changes (it needs a new approval), then run `npm run verify`, the flows, the Codex review and the Security audit.
+
+## SMALL-12 resumed: the Maestro flows and the checks in a build (2026-11-30)
+
+Disk space was freed and Fernando approved the form extension (chat). `origin/main` was merged into the branch. Flows and their text tests in commit `f2a6bca`.
+
+- **Red first** (Test designer): 14 cases of `tests/e2e/` failed against the old flows. The case of the half-filled form moved, not removed, to `tests/e2e/us2-flow.interruption.test.ts` (line limit). One case is new (the link sent to the running app).
+- **`npm run verify`** (orchestrator, with the flows): exit 0, 380 suites and 4537 tests; coverage 98.85 % statements, 95.68 % branches, 98.9 % functions, 99.13 % lines; every step passed, mutation testing skipped (no domain change).
+- **Build:** `npx expo run:ios --configuration Release` with `LANG` and `LC_ALL` in UTF-8 (the first try failed in `pod install` without them). Maestro 2.12.1, iOS 27.2.
+
+| Flow                     | Device                      | Result                            |
+| ------------------------ | --------------------------- | --------------------------------- |
+| `us3-interruption`       | iPhone 17                   | pass                              |
+| `us2-match-and-call-up`  | iPhone 17                   | pass                              |
+| `us3-planning`           | iPhone 17                   | pass                              |
+| `us5-subs`               | iPhone 17                   | pass                              |
+| `us5-undo-after-call-up` | iPhone 17                   | pass                              |
+| `us4-warnings`           | iPad Pro 11-inch, landscape | **fail, before any changed step** |
+
+`us3-interruption` includes the three links that start the app (99, abc, 01), the main risk of the form, and the link sent to the running app.
+
+**`us4-warnings` is not verified.** It stops at `assertVisible: "Iker"`: iOS merges the row into "12, Iker". A copy outside the repository with only that selector changed to `".*Iker.*"` then stopped in the new-match form (`tapOn: ".*Iker.*"` after Hugo: element not found). Both steps are the same as on `main`; SMALL-12 changes only its header comment and its restart at the end, which was never reached, so its new steps there (`index: 0`) have not run. It was first run on the iPhone by mistake (it is a tablet flow) and failed at the same step. The flow needs its own fix; it was not changed here.
+
+**By hand on the same build** (iPhone 17, taps sent by the simulator tool):
+
+- SMALL-11: two quick taps on the match row, one Back: the list of matches.
+- SMALL-12: with a change that «Deshacer» could revert, the call-up open and `planificadorperiodos://matches/999`: the call-up stayed; back on the grid «Deshacer» was enabled and reverted the change. A first attempt proved nothing (the tap on the cell was sent during the screen animation and was lost) and was repeated.
+
+**Simulator data:** the Maestro flows clear the app data. The iPhone 17 app data was cleared without a copy, although the developer had been told another simulator would be used (the check of installed apps had failed unnoticed). What it held before matched what `us5-undo-after-call-up` leaves. The iPad data was copied before and restored after.
+
+**Not checked:** Android (no emulator on this machine), a physical device.
