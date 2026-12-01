@@ -1183,3 +1183,22 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **Review.** Codex (against `origin/main`, a diff that also holds SMALL-12) reported no findings; its sandbox could not run Jest, and it did not repeat the Maestro runs, so that evidence is local and the CI of the PR. No Security audit: SMALL-13 touches no dependencies, data, navigation or configuration.
 
 **Pending.** Not checked: Android, the iPad in portrait with the final flow, and a physical device.
+
+## SMALL-15: the dependency check passes again after three new advisories (2026-12-01)
+
+**Before.** After PRs 40, 41 and 42 were merged, the CI of `main` failed in the Dependencies step of `npm run verify`: three advisories were published after SMALL-14 (the tests and the mutation score passed). `ws` (high, memory exhaustion through unbounded automatic pongs), `terser` (medium, leak of `sourcesContent` from an input source map) and `minimatch` (medium, `escape()` can leave a leading `!` or `#` unescaped). None was caused by the merged changes.
+
+**What was done.** In `package-lock.json`, `ws` is 7.5.14 and 8.23.1 (three entries) and `terser` is 5.51.4; only version, URL and checksum changed. `osv-scanner.toml` has one more exception, for `GHSA-c859-jr93-m5j4` (`minimatch`), until 2027-02-28, approved by Fernando on 2026-12-01. Nothing changes for the user of the app.
+
+**Decisions and why.**
+
+- `ws` and `terser` have fixes inside the ranges their dependents ask for, so a lockfile-only update closes them and no exception is needed. The `ws` copies belong to development servers (React Native, Metro) and to `jsdom` (Jest); the app on the phone runs no `ws` server.
+- `minimatch` needs version 11, a major version that none of `glob`, `test-exclude`, `typescript-estree`, Expo fingerprint or Stryker accepts. Forcing it with `overrides` was discarded, as with `glob` in SMALL-14: the risk is medium and no code of ours calls `minimatch`.
+
+**To learn.** The same lockfile technique as SMALL-14: `npm update <package> --package-lock-only` moves a dependency inside the range that `package.json` of its dependents allows, and `npm ci` installs exactly that. A fix in a new major version cannot be taken that way, so it becomes an exception with an expiry date.
+
+**To check it.** `npm ci`, then `npm ls ws terser` (only 7.5.14, 8.23.1 and 5.51.4) and `npm run verify`.
+
+**Pending.** The `minimatch` exception expires on 2027-02-28. `ws` 8.23.1 and `terser` 5.51.4 are recent releases. No new device build.
+
+**Review.** Codex found no blocking finding; its two findings (this summary and the verification output were missing, and the form omitted one `ws` copy) are fixed. Its sandbox could not run the full verification or the scans, so that evidence is the local `npm run verify` and the CI of the PR. The Security audit passed: the four lockfile entries match the registry checksums and have no install scripts.
