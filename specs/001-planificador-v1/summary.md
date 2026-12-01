@@ -1180,4 +1180,6 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 
 **Results.** The whole flow, restart steps included, passed three times in a row on the iPad Pro 11-inch (M5), iOS 27.2, in landscape; in each run the four searches for «Iker» matched an element inside the form. `npm run verify` green after bringing in the dependency fix of SMALL-14.
 
+**Review.** Codex (against `origin/main`, a diff that also holds SMALL-12) reported no findings; its sandbox could not run Jest, and it did not repeat the Maestro runs, so that evidence is local and the CI of the PR. No Security audit: SMALL-13 touches no dependencies, data, navigation or configuration.
+
 **Pending.** Not checked: Android, the iPad in portrait with the final flow, and a physical device.

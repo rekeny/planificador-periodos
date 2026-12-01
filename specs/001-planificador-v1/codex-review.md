@@ -1,24 +1,22 @@
 # Codex review
 
-- Date: 2026-12-01 15:52
-- Branch: fix/dependency-advisories against origin/main
-- Commit: f8d7dce
+- Date: 2026-12-01 17:05
+- Branch: fix/us4-warnings-flow against origin/main
+- Commit: c9a085d
 
-Reviewed `git diff origin/main...HEAD` at `f8d7dce`, after reading the required documents and all files in `specs/001-planificador-v1`.
+Reviewed `git diff origin/main...HEAD` at `c9a085d`.
 
 **BLOCKING: none. IMPORTANT: none. MINOR: none.**
 
-| Category                                       | Result                                                                                                                       |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| RF/E implementation, coverage and scope        | No findings introduced. Traceability passes; application code and tests are unchanged.                                       |
-| Constitution, layers, conventions and glossary | No findings.                                                                                                                 |
-| Test integrity                                 | No findings. No tests deleted, skipped or weakened; audit assertions cover rejection and expiry.                             |
-| Security                                       | No findings. Dependency ranges remain satisfied; the `glob` exception includes justification, approval and an 89-day expiry. |
-| Summary and task reports                       | No findings. Reports match the diff and distinguish the dependency fix from the accepted exception.                          |
-| Simplicity, clarity and efficiency             | No findings. The change is narrowly scoped.                                                                                  |
+| Category                                       | Result                                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| RF/E implementation, tests and scope           | No findings introduced. Traceability passes; changes follow the approved SMALL-12 and SMALL-13 forms.              |
+| Constitution, layers, conventions and glossary | No findings.                                                                                                       |
+| Test integrity                                 | No deleted coverage or weakened behavioral assertions found. The US2 interruption test was moved and strengthened. |
+| Security                                       | No new network calls, player logging, SQL, dependencies or permissions.                                            |
+| Explanations and reports                       | No findings. Reports match the diff and disclose validation limits.                                                |
+| Simplicity, clarity and efficiency             | No findings. Production behavior changes through one small routing hook.                                           |
 
-The dependency rationale agrees with the [upstream changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md) and [glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c).
+Validation passed: TypeScript, ESLint, changed-file formatting, traceability, focused/skipped-test detection and diff whitespace checks.
 
-Validation passed: types, lint, changed JSON/Markdown formatting, traceability, focused/skipped-test scan, dependency-tree checks and branch secret scan.
-
-**Validation limits:** Jest stopped before executing tests because the sandbox prevents cache writes. Network restrictions blocked fresh npm/OSV scans and CI inspection. The recorded full verification was therefore not independently reproduced; traceability alone does not prove every existing RF/E assertion is sufficient.
+**Validation limits:** Jest stopped before executing tests because the read-only sandbox prevents cache writes (`EPERM`). Full verification and the recorded Maestro runs were not independently reproduced. The full formatting check flagged only the already-modified, generated `codex-review.md`, outside the committed diff. Android and physical-device checks remain pending.
