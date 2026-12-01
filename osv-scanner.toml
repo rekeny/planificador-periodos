@@ -1,5 +1,5 @@
 # OSV-Scanner exceptions (docs/security.md, "Exceptions").
-# Each one has a reason, an expiry of 90 days at most and Fernando's approval (2026-11-10, 2026-11-13 and 2026-12-01).
+# Each one has a reason, an expiry of 90 days at most and Fernando's approval (2026-11-10, 2026-11-13 and 2026-12-01, twice).
 # All are medium severity and come from development and build tools (Expo CLI, Jest, ESLint, Stryker, drizzle-kit).
 
 [[IgnoredVulns]]
@@ -41,3 +41,8 @@ reason = "esbuild 0.18.20, indirect from drizzle-kit via the deprecated @esbuild
 id = "GHSA-qxr8-q827-836c"
 effectiveUntil = 2027-02-28T00:00:00Z
 reason = "glob 13.0.7, indirect from Jest, which asks for ^13; the fix needs glob 14, a major version we do not control. It reaches the non-dev tree only through the optional peer chain of expo-router; src/ does not import it and it was not found in the Release JavaScript bundle. Medium: the ignore patterns miss a limit, and the patterns Jest passes to it do not come from the app's user. Approved by Fernando on 2026-12-01."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+effectiveUntil = 2027-02-28T00:00:00Z
+reason = "minimatch 10.2.6 and 9.0.9, indirect from glob, test-exclude, typescript-estree, Expo fingerprint and Stryker, which ask for ^10 or ^9; the fix needs minimatch 11, a major version we do not control. src/ does not import it. Medium: minimatch.escape() can leave a leading ! or # unescaped, and the tools do not call it with text from the app's user. Approved by Fernando on 2026-12-01."
