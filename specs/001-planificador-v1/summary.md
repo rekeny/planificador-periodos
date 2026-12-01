@@ -1129,3 +1129,21 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **Review.** Codex (against `origin/main`) reported no findings; its read-only sandbox could not run Jest, so the verification evidence is the local `npm run verify` and the CI of the PR. The Security audit passed.
 
 **Pending.** The check on a simulator or device with the fix (iOS and Android). SEC-S11-1 (minor, already on `main`, found by reading the code and not run): a link to **another** match received over the call-up or the details takes over the session, so going back shows the not-found message and the first match loses its Undo history. SMALL-11 does not cover it.
+
+## SMALL-14: the dependency check passes again (2026-12-01)
+
+**Before.** Two advisories published on 2026-12-01 made the Dependencies step of `npm run verify` fail with the dependency files of `main`: `cross-spawn` 7.0.6 (critical, command injection on Windows) and `glob` 13.0.7 (medium, a missing limit in `ignore` patterns).
+
+**What was done.** `cross-spawn` is 7.1.2: only the version, URL and checksum of its entry in `package-lock.json` changed. `osv-scanner.toml` has one more exception, for `GHSA-qxr8-q827-836c`, until 2027-02-28, approved by Fernando on 2026-12-01. Nothing changes for the user of the app.
+
+**Decisions and why.**
+
+- 7.1.2 is inside the range that the packages using `cross-spawn` ask for. 7.1.1 closes a gap in the fix of 7.1.0, and 7.1.2 fixes a regression of it. `cross-spawn` 8 was discarded: a major version with another module format.
+- The `glob` fix needs 14, and Jest asks for 13. Forcing it with `overrides` was discarded: the risk is medium and the patterns Jest passes to it do not come from the user of the app.
+- `osv-scanner` calls `glob` a development dependency, but the lockfile does not: an optional peer chain from `expo-router` ends in Jest. `src/` does not import it, and a search of the Release JavaScript bundle did not find it.
+
+**To learn.** `package.json` states the ranges allowed; `package-lock.json` fixes the exact version, URL and checksum installed. When the fixed version is inside the range, `npm update <package> --package-lock-only` moves an indirect dependency without touching `package.json`, and `npm ci` installs exactly what the lockfile says. An exception has an `effectiveUntil` date: after it, the check fails again.
+
+**To check it.** `npm ci`, then `npm ls cross-spawn --all` (only 7.1.2) and `npm run verify`.
+
+**Pending.** The `glob` exception expires on 2027-02-28. The 7.1.x versions were a few days old when taken. No new device build, and nothing was tried on Windows.

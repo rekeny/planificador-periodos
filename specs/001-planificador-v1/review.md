@@ -2260,3 +2260,30 @@ Security role, `git diff origin/main...HEAD` at `135c396`. Audited because the c
   - **SEC-S11-1 (already on `main`, not introduced or fixed by SMALL-11):** a `planificadorperiodos://matches/<other id>` link, with another match or an ID that does not exist, received over the call-up or the details of match A, opens a grid that takes over the shared session. After Back, that screen shows the not-found message, and going back to A's grid reopens it with an empty Undo history (against what RF-057 says). Saved marks and other stored data do not change, so the link has no destructive action on stored data; only the in-memory history is lost. The app publishes no such link. Found by reading `useOwnSession` and `match-session-store.ts`; not run in a test or in the app. Not blocking for SMALL-11, whose form covers only a second grid of the same match; whether to change it is the developer's decision.
 
 **Not checked:** a real link in a test or in the app after the change, a simulator or device run of the fix, Android, and built Release artifacts (no native build: disk is short). The open release gate of SEC-S10-1 is not affected.
+
+## Verification of SMALL-14 (2026-12-01)
+
+Form `small-change-form-dependency-advisories.md`, approved by Fernando on 2026-12-01 (chat). Change in commit `b7c4f66` (`package-lock.json` and `osv-scanner.toml`). Verified on that commit, branch `fix/dependency-advisories`, from the worktree with `npm ci` on the new lockfile.
+
+- **Red state before the change** (run by the Implementer, on the code of `main` before the commit):
+  - `osv-scanner`: `GHSA-ghv9-86vm-4v8m` (`cross-spawn` 7.0.6, critical) and `GHSA-qxr8-q827-836c` (`glob` 13.0.7, medium). Exit 1.
+  - `check-npm-audit`: `GHSA-ghv9-86vm-4v8m`. Exit 1.
+- **`scripts/verify.sh`** (Verifier, on `b7c4f66`): exit 0, "All checks passed".
+  - Types, lint: passed.
+  - Format (Prettier): "All matched files use Prettier code style!".
+  - Focused or skipped tests: none found.
+  - Tests and coverage: 378 of 378 suites and 4525 of 4525 tests passed. Coverage: 98.85 % statements (1898/1920), 95.67 % branches (884/924), 98.89 % functions (629/636), 99.12 % lines (1709/1724).
+  - Traceability: "Traceability OK (2 specs checked)".
+  - Database schema and migrations (drizzle-kit): "Everything's fine".
+  - Expo Doctor: 20/20 checks passed.
+  - Mutation testing: skipped, no changes in `src/domain/`.
+  - Dependencies: `npm audit` has no unapproved high or critical advisory. OSV-Scanner reads `package-lock.json` (1275 packages) and `osv-scanner.toml`, filters 9 vulnerabilities as approved exceptions (including `GHSA-qxr8-q827-836c` and its alias) and reports "No issues found". `GHSA-ghv9-86vm-4v8m` no longer appears.
+  - Secrets (gitleaks): 329 commits scanned, no leaks found.
+  - Static analysis (Semgrep): "All checks passed".
+- **`npm ls cross-spawn --all`** (Verifier, on `b7c4f66`): exit 0. The only version in the tree is `cross-spawn@7.1.2`, reached through `execa`, `eslint`, `@expo/spawn-async`, `@react-native/debugger-shell`, `foreground-child` and `execa@5` (all "deduped" or single entries at 7.1.2). No 7.0.6 remains.
+- **`FORCE_MUTATION=1`**: not run. The change does not touch `src/domain/` and the form does not ask for it.
+- **Maestro flows in `e2e/`** (`us1-form-interruption.yaml`, `us1-teams-and-players.yaml`): not run. They need the app running on a simulator or device, and the form excludes a new device build because `package.json` and the app bundle do not change.
+
+**Not covered** (as in the form): no device or simulator build, because `package.json` does not change and neither package was found in the Release bundle; nothing tried on Windows, where the `cross-spawn` fix applies; no Android check; no Maestro run. The Security review of the change and the Codex review (`scripts/review.sh`) are phase 8 and are not part of this section.
+
+**Result:** green. The verification passes on `b7c4f66`. `GHSA-ghv9-86vm-4v8m` is fixed (`cross-spawn` 7.1.2). `GHSA-qxr8-q827-836c` is no longer reported because it is an approved exception in `osv-scanner.toml`, not a fix: `glob` 13.0.7 is still in the tree.
