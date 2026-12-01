@@ -1130,6 +1130,22 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 
 **Pending.** The check on a simulator or device with the fix (iOS and Android). SEC-S11-1 (minor, already on `main`, found by reading the code and not run): a link to **another** match received over the call-up or the details takes over the session, so going back shows the not-found message and the first match loses its Undo history. SMALL-11 does not cover it.
 
+## SMALL-12: links received while the app is open are ignored (2026-11-30)
+
+**Before.** A `planificadorperiodos://` link to another or to a missing match, received with a match open, stacked a grid that took over the only match session: the open match lost its Undo history, and its call-up, new-player screen and details said it was not found (SEC-S11-1).
+
+**What was done.** `src/app/+native-intent.ts` returns `null` for any link that arrives with the app running; a link that starts the app still opens its screen. Six Maestro flows that used links with the app running now go through the match lists, and their text tests in `tests/e2e/` require the new steps. New tests: `tests/app/links-while-running.test.tsx`, `tests/support/incoming-links.ts`.
+
+**Decisions and why.** No requirement asks the app to follow links and the app publishes none, so ignoring them was chosen over keeping one Undo history per match, which would have changed the session store and four screens. The form first missed the Maestro flows; the change was parked and its form extended and approved again.
+
+**To learn.** Expo Router asks `redirectSystemPath` in `+native-intent` about each external link before navigating; `initial` is true only for the link that starts the app, and returning `null` leaves the app where it is. Navigation inside the app does not pass through it.
+
+**To check it.** `npx jest tests/app/links-while-running`. In a build: mark a cell, open «Convocatoria», open `planificadorperiodos://matches/999` from outside: nothing changes, and «Deshacer» still works.
+
+**Pending.** `us4-warnings` does not pass and its changed steps at the end have not run (it already stops earlier, in steps this change does not touch). Android and a physical device not checked. Before publishing, the Security audit asks for two checks on Android: a link to another match with the app open, and a link that starts the app.
+
+**Review.** Codex (against `origin/main`) reported no findings; its read-only sandbox could not run Jest. The Security audit passed with no findings; its notes on app restarts come from reading code.
+
 ## SMALL-14: the dependency check passes again (2026-12-01)
 
 **Before.** Two advisories published on 2026-12-01 made the Dependencies step of `npm run verify` fail with the dependency files of `main`: `cross-spawn` 7.0.6 (critical, command injection on Windows) and `glob` 13.0.7 (medium, a missing limit in `ignore` patterns).

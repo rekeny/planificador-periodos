@@ -2261,6 +2261,127 @@ Security role, `git diff origin/main...HEAD` at `135c396`. Audited because the c
 
 **Not checked:** a real link in a test or in the app after the change, a simulator or device run of the fix, Android, and built Release artifacts (no native build: disk is short). The open release gate of SEC-S10-1 is not affected.
 
+## Investigation of SEC-S11-1: a link to another match (2026-11-30)
+
+**The finding is real, and wider than recorded in the audit.** Done by the assistant on the code of SMALL-11 (`c17844e`); no code changed. The proposed fix is in `small-change-form-links-while-running.md`, waiting for approval.
+
+**Jest probe** (temporary file, deleted; real routes and session store; the links call the listener that Expo Router registers through `expo-linking`). With a mark made in match 1, a link to match 2 (real) and to match 999 (missing), received on the grid, the call-up, the new-player screen and the details of match 1: eight cases.
+
+- All eight stack a second grid. Back on the grid of match 1, «Deshacer» is disabled, also when the link arrived on the grid itself. The mark stays saved.
+- Link to a **real** match over the call-up, the new-player screen or the details: after Back, each of those screens of match 1 says «No se ha encontrado: puede que se haya borrado.» until the coach is back on the grid.
+- Link to a **missing** match over the same screens: the same message, for the same screens.
+
+**Cause.** The app has one match session. The new grid takes it over (or leaves it as not found), the screens above the first grid only read it, and the Undo history is not kept for the match that was taken over.
+
+**In the app**, on the iPhone 17 simulator (iOS 27.2), with the installed Release build of 2026-11-29, which does not have SMALL-11 (it does not change this path): mark, «Convocatoria», `planificadorperiodos://matches/999`, Back: the call-up showed the not-found message; Back again: the grid kept the mark with «Deshacer» disabled. The link to another real match was not tried in the app (the simulator has one match). The test mark was removed.
+
+**How a coach could get there.** Only by opening a `planificadorperiodos://` address from outside the app (typed, or a link from another app or a web page). The app publishes none and has no notifications or shortcuts, so it is very unlikely.
+
+**Probe of the proposed fix** (temporary `src/app/+native-intent.ts`, deleted): with `redirectSystemPath` returning `null` when `initial` is false, the link over the call-up changed nothing (same screen, one grid, history kept), and the app opened on `/matches/1` still showed that grid. Expo's guide: https://docs.expo.dev/router/advanced/native-intent/ . That a falsy value leaves the app where it is comes from the SDK reference, as summarised by the fetch tool, and from `link/linking.js` of the installed expo-router 58.0.33, which calls the listener only with a non-empty value.
+
+**Not checked:** Android, a physical device, and the fix in a build.
+
+## SMALL-12: implementation and an impact the form missed (2026-11-30)
+
+Code and tests in commit `8ea3a21` (local, not pushed). Red first: 10 of the 11 new tests failed because the app navigated on the link; the one about starting the app passed. `npm run verify` on that code (Implementer): exit 0, 379 suites and 4536 tests, every step passed, mutation testing skipped (no domain change).
+
+**Open: the Maestro flows.** The form did not see that the flows in `e2e/` send `openLink` after `launchApp`, with the app running. With this change those links are ignored, so `us2-match-and-call-up`, `us3-interruption`, `us3-planning`, `us4-warnings`, `us5-subs` and `us5-undo-after-call-up` should fail. This comes from reading the YAML and the router; Maestro was not run, and `npm run verify` does not run it. Some Jest tests in `tests/e2e/` fix the current shape of those flows. A helper comment in `tests/support/duplicate-grid.ts` (`pushGrid`, "as an incoming link does") would also become false. Codex review, Security audit and PR wait for the developer's decision.
+
+**SMALL-12 parked (Fernando, 2026-11-30, chat).** The branch `fix/other-match-link` stays local, with no PR, until there is disk space to adapt the six Maestro flows and run them. SEC-S11-1 stays open. SMALL-11 was merged on its own (PR 39, merge commit `7575068`). Before resuming: merge `origin/main` into the branch, extend the approved form with the flow changes (it needs a new approval), then run `npm run verify`, the flows, the Codex review and the Security audit.
+
+## SMALL-12 resumed: the Maestro flows and the checks in a build (2026-11-30)
+
+Disk space was freed and Fernando approved the form extension (chat). `origin/main` was merged into the branch. Flows and their text tests in commit `f2a6bca`.
+
+- **Red first** (Test designer): 14 cases of `tests/e2e/` failed against the old flows. The case of the half-filled form moved, not removed, to `tests/e2e/us2-flow.interruption.test.ts` (line limit). One case is new (the link sent to the running app).
+- **`npm run verify`** (orchestrator, with the flows): exit 0, 380 suites and 4537 tests; coverage 98.85 % statements, 95.68 % branches, 98.9 % functions, 99.13 % lines; every step passed, mutation testing skipped (no domain change).
+- **Build:** `npx expo run:ios --configuration Release` with `LANG` and `LC_ALL` in UTF-8 (the first try failed in `pod install` without them). Maestro 2.12.1, iOS 27.2.
+
+| Flow                     | Device                      | Result                            |
+| ------------------------ | --------------------------- | --------------------------------- |
+| `us3-interruption`       | iPhone 17                   | pass                              |
+| `us2-match-and-call-up`  | iPhone 17                   | pass                              |
+| `us3-planning`           | iPhone 17                   | pass                              |
+| `us5-subs`               | iPhone 17                   | pass                              |
+| `us5-undo-after-call-up` | iPhone 17                   | pass                              |
+| `us4-warnings`           | iPad Pro 11-inch, landscape | **fail, before any changed step** |
+
+`us3-interruption` includes the three links that start the app (99, abc, 01), the main risk of the form, and the link sent to the running app.
+
+**`us4-warnings` is not verified.** It stops at `assertVisible: "Iker"`: iOS merges the row into "12, Iker". A copy outside the repository with only that selector changed to `".*Iker.*"` then stopped in the new-match form (`tapOn: ".*Iker.*"` after Hugo: element not found). Both steps are the same as on `main`; SMALL-12 changes only its header comment and its restart at the end, which was never reached, so its new steps there (`index: 0`) have not run. It was first run on the iPhone by mistake (it is a tablet flow) and failed at the same step. The flow needs its own fix; it was not changed here.
+
+**By hand on the same build** (iPhone 17, taps sent by the simulator tool):
+
+- SMALL-11: two quick taps on the match row, one Back: the list of matches.
+- SMALL-12: with a change that «Deshacer» could revert, the call-up open and `planificadorperiodos://matches/999`: the call-up stayed; back on the grid «Deshacer» was enabled and reverted the change. A first attempt proved nothing (the tap on the cell was sent during the screen animation and was lost) and was repeated.
+
+**Simulator data:** the Maestro flows clear the app data. The iPhone 17 app data was cleared without a copy, although the developer had been told another simulator would be used (the check of installed apps had failed unnoticed). What it held before matched what `us5-undo-after-call-up` leaves. The iPad data was copied before and restored after.
+
+**Not checked:** Android (no emulator on this machine), a physical device.
+
+## Codex review of SMALL-12 (2026-11-30)
+
+Source: `specs/001-planificador-v1/codex-review.md`, generated by `scripts/review.sh specs/001-planificador-v1 origin/main` at commit `48498dd` (2026-11-30 22:12).
+
+Findings, copied as reported by Codex:
+
+- **Blocking:** none.
+- **Important:** none.
+- **Minor:** none.
+
+Codex's review by category:
+
+- Requirements and scope: no findings. SMALL-12 preserves RF-057; no unapproved functionality found.
+- Constitution, layers and conventions: no findings.
+- Tests: no deleted coverage or weakened behavioral assertions found; the US2 interruption case was moved and strengthened.
+- Security: no new network calls, logging, SQL, dependencies or permissions.
+- Explanations and reports: match the diff and disclose verification limits.
+- Simplicity and efficiency: no findings.
+
+Codex also reported that typecheck, lint, formatting, traceability, focused/skipped-test detection and diff whitespace checks passed. It reported that Jest could not execute because the read-only sandbox prevented creating its cache (`EPERM`), so full verification was not reproduced by Codex. It noted that the recorded `us4-warnings` failure occurs before the changed steps, leaving those steps unverified in Maestro, and that Android and physical-device validation remain pending.
+
+Status of the findings: none open.
+
+## Security audit of SMALL-12 (2026-11-30)
+
+Security role, `git diff origin/main...HEAD` at `cdc2ff8`. Audited because the change touches navigation and deep links. Reference: OWASP MASVS (mainly MASVS-PLATFORM) and `docs/security.md`.
+
+**Verdict:** no blocking, important or minor finding. **SEC-S11-1 is closed** for the case it describes, a link received by the running app: checked in Jest here and in an iOS Release build in "SMALL-12 resumed"; on Android only by reading code and generated configuration.
+
+**"Audit of each change":**
+
+| Item                                        | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dependencies, permissions, configuration    | The only change in `src/` is the new `src/app/+native-intent.ts`. No change to the package files, `app.json`, `app.config.js`, `plugins/`, `scripts/`, `.github/` or `osv-scanner.toml`. The prebuild and native items of the checklist were not re-run: none of their inputs changed.                                                                                                                                                                    |
+| Data, logs, network                         | The function reads only `initial` and returns `path` unchanged or `null`. It stores and logs nothing, calls nothing and has nothing that can throw. No change in `src/data/`, `src/state/` or `src/domain/`. No `console`, network call or rule-disabling comment in the added lines of the diff.                                                                                                                                                         |
+| Route parameters, writes and deletions      | No screen, parameter parser, write or deletion changes. A link that starts the app reaches the same routes as before; a link to the running app now reaches none. The change removes input paths and adds none.                                                                                                                                                                                                                                           |
+| The Maestro flows and test helpers          | Only test code, with the made-up names of the existing flows. No secret or new external access.                                                                                                                                                                                                                                                                                                                                                           |
+| `npm audit`, OSV-Scanner, gitleaks, Semgrep | Run again in this audit, as `scripts/verify.sh` runs them: all passed. `check-npm-audit` shows no unapproved high or critical advisory; OSV-Scanner reports no issues after the approved exceptions of `osv-scanner.toml` (unchanged); gitleaks found no leaks; Semgrep exited 0. `npm run verify` was not repeated; `npx jest tests/app/links-while-running tests/app/not-found` was run: 2 suites and 15 tests passed, with the working tree unchanged. |
+
+**How the filter is wired (installed expo-router 58.0.33).** It was read in `getLinkingConfig.js`, `link/linking.js` and `fork/useLinking.native.js`.
+
+- The file is found by its name at the root of `src/app/`. The start-up link passes through it with `initial: true`; every later `url` event passes with `initial: false`, and the router navigates only if the result is not empty.
+- The router's own linking config supplies `subscribe`, which replaces the default React Native listener of `useLinking`. No other listener that navigates on a `url` event was found in the built package. Expo Router's iOS handoff subscriber sends its addresses as the same React Native event, so it is filtered too.
+- No redirects or rewrites are configured. This matters because the router applies them before this function, and an external redirect would open its address first. If one is ever added, review this order.
+- In-app navigation does not call the function.
+
+**Links that start the app (`initial: true`), still followed.** The start-up state is built from one address, so it cannot stack the grids of two matches. What such a link can open is the same as before, and opening writes and deletes nothing (unchanged code). The cases where the system process is alive but the link counts as a start come from reading code; none was run. In all of them the navigation tree is built again, so they cannot put a second grid over an open one.
+
+- **iOS:** the app uses the scene life cycle with `UIApplicationSupportsMultipleScenes: false`. On a cold start, `ExpoAppSceneDelegate` passes the link to the app delegate subscribers, which is where `getLinkingURL()` reads it. That native value is replaced by **every** later link, ignored ones included. So if React Native were started again in the same process (a scene disconnected and connected again, or a JavaScript reload), the last ignored link could be followed as the start-up link. In a Release build there is no developer reload and no over-the-air update library. The in-memory Undo history belongs to the screens that are being replaced; stored data does not change.
+- **Android:** Expo's configuration introspection gives `MainActivity` `launchMode="singleTask"`, with the `VIEW` filter for `planificadorperiodos` and `exp+planificador-periodos`. So a link to a live activity arrives as a new intent, that is, a `url` event, which is ignored. The start-up link is read from the activity's own intent, which React Native's `onNewIntent` path does not replace. If the system destroyed the activity and kept the process, a new activity created by a link would follow it as a start. The activity is exported, as a launcher activity with a link scheme must be; another installed app that managed to restart it would lose at most the in-memory history, not stored data. The 150 ms limit of the router when it reads the start-up link on Android is unchanged: if it expires, the app opens on the list of teams.
+
+**Dev client (debug builds only).** `expo-dev-launcher` handles its own `exp+planificador-periodos://expo-development-client/?url=…` links in native code, before JavaScript, so `+native-intent.ts` cannot filter them: they can still load a bundle while the app runs. By reading the code, an ordinary app link to a running project still goes on to JavaScript, where it is ignored, on both platforms. After a developer reload on iOS, the last link received can be followed as the start-up one (see above). SMALL-12 changes none of this. The release checks for dev-client residue (SEC-S10-1 and `docs/security.md`, "Before each release") stay open and are not affected.
+
+**SEC-S11-1: closed.** The eight cases of the investigation (another or a missing match, on the grid, the call-up, the new-player screen and the details), the link to the same match over the call-up and an unknown address leave the screen, the stack and the Undo history as they were. The test helper fails if the link is not delivered to a registered listener, so an ignored link cannot pass by never arriving. The other half of the rule is covered too: a start on the address of a match opens its grid. "SMALL-12 resumed" records, in an iOS Release build, the manual check with a link to match 999 over the call-up, the ignored link in `us3-interruption` and its three links that start the app.
+
+**Findings:**
+
+- Blocking: none.
+- Important: none.
+- Minor: none.
+
+**Not checked:** a simulator or device run in this audit (no native build), Android in an emulator or on a device (its manifest comes from configuration introspection, not from a prebuild or a built APK), a physical device, the restart cases described above, and built Release artifacts. `us4-warnings` stays unverified in Maestro, as recorded above. Run on Android before publishing: a link to another match with the app open, and a link that starts the app.
+
 ## Verification of SMALL-14 (2026-12-01)
 
 Form `small-change-form-dependency-advisories.md`, approved by Fernando on 2026-12-01 (chat). Change in commit `b7c4f66` (`package-lock.json` and `osv-scanner.toml`). Verified on that commit, branch `fix/dependency-advisories`, from the worktree with `npm ci` on the new lockfile.

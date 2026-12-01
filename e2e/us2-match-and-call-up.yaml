@@ -174,8 +174,8 @@ name: "RF-010 RF-030 RF-031 RF-033 RF-035 RF-036 RF-037 RF-068 RF-082 RF-083 RF-
 - tapOn: "Guardar"
 - assertVisible: "Luis|.*, Luis.*"
 
-# RF-082: the form half-filled and the app closed. No match is created: D2 has no match list, so
-# the deep link of the first match, which would be number 1, must show the not-found message.
+# RF-082: the form half-filled and the app closed. No match is created: «Todos los partidos» says
+# there are none.
 - tapOn: "Nuevo partido"
 - tapOn:
     text: "Local"
@@ -186,15 +186,11 @@ name: "RF-010 RF-030 RF-031 RF-033 RF-035 RF-036 RF-037 RF-068 RF-082 RF-083 RF-
 - launchApp
 - assertVisible: "Nuevo equipo"
 - assertNotVisible: "Guardar"
-- openLink: planificadorperiodos://matches/1
-# iOS asks «¿Abrir en Planificador de periodos?» before following a link from outside the app; the
-# simulator's language decides the button. Android opens it straight away.
-- runFlow:
-    when:
-      visible: "Abrir|Open"
-    commands:
-      - tapOn: "Abrir|Open"
-- assertVisible: "No se ha encontrado: puede que se haya borrado."
+- tapOn: "Todos los partidos"
+- extendedWaitUntil:
+    visible: "Todavía no hay partidos."
+    timeout: 20000
+- assertVisible: "Todavía no hay partidos."
 - stopApp
 - launchApp
 - tapOn: "Alevín A"

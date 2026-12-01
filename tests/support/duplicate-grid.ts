@@ -64,7 +64,9 @@ export async function openGridOverTeam(seeded: {
   return app;
 }
 
-/** `router.push` of the grid of a match, as an incoming link does over the call-up or the details. */
+/** `router.push` of the grid of a match on top of the screen in front, the call-up or the details
+ * too. The app ignores the links it receives while it runs (SMALL-12) and no known way in it stacks
+ * two grids of a match: this builds that stack for the tests of the SMALL-11 safeguard. */
 export async function pushGrid(matchId: number): Promise<void> {
   await testRouter.push(`/matches/${matchId}`);
   await showGrid();

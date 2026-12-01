@@ -21,7 +21,7 @@ import {
   taskText,
   withoutRowPattern,
 } from "../support/e2e-flows";
-import { commands, link } from "../support/us3-flow";
+import { TAP_ALL_MATCHES, TAP_MATCH_ROW, commands } from "../support/us3-flow";
 import { OPTION_PREFIX } from "../support/us5-flow";
 
 const SUBS = "us5-subs.yaml";
@@ -155,22 +155,21 @@ describe("T066 Maestro US5 flows", () => {
     }
   });
 
-  it("RF-082 E-019: the matches are opened with the deep link, only after the list of teams has been seen following each launch (F-A3)", () => {
+  it("RF-082 E-019: no flow sends a deep link, which the running app ignores: the match is opened through «Todos los partidos» and its row, only after the list of teams has been seen following each launch (F-A3)", () => {
     expect(app.expo.scheme).toBe("planificadorperiodos");
     for (const file of US5_FILES) {
       const all = linesOf(file);
-      expect(all.filter((line) => line === link("matches/1")).length).toBe(
-        all.filter((line) => line.startsWith("- openLink:")).length,
-      );
+      expect(all.filter((line) => line.startsWith("- openLink:"))).toEqual([]);
       const relaunches = all.flatMap((line, index) =>
         line === "- launchApp" ? [index] : [],
       );
       expect(relaunches.length).toBeGreaterThan(0);
       for (const index of relaunches) {
-        expect(all.slice(index + 1, index + 4)).toEqual([
+        expect(all.slice(index + 1, index + 5)).toEqual([
           '- assertVisible: "Nuevo equipo"',
           '- assertVisible: "Alevín A"',
-          link("matches/1"),
+          TAP_ALL_MATCHES,
+          TAP_MATCH_ROW,
         ]);
       }
     }

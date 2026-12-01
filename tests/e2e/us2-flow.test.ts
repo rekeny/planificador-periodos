@@ -214,22 +214,6 @@ describe("T048 Maestro US2 flow", () => {
     expect(at).toBeGreaterThan(0);
   });
 
-  it("RF-082: the app is stopped with the form half-filled and the deep link of match 1 shows not-found, so none was created", () => {
-    const flow = readFlow(US2_FILE);
-    const all = lines();
-    const link = all.indexOf("- openLink: planificadorperiodos://matches/1");
-    expect(link).toBeGreaterThan(0);
-    expect(all[link + 1]).toBe(`- assertVisible: "${es.notFound.message}"`);
-    const opened = all.lastIndexOf(`- tapOn: "${es.matches.new}"`, link);
-    expect(all.slice(opened, link)).toEqual(
-      expect.arrayContaining(["- stopApp", "- launchApp"]),
-    );
-    expect(all.slice(opened, link)).not.toContain('- tapOn: "Guardar"');
-    const launches = flow.commands.filter((c) => c.name === "launchApp");
-    expect(launches.filter((c) => /clearState/.test(c.block))).toHaveLength(1);
-    expect(all.indexOf('- assertNotVisible: "Rivales"')).toBeGreaterThan(link);
-  });
-
   it("RF-025 E-022: the flow types 41 characters, 501 characters and a fourth digit and expects each field to keep its limit", () => {
     const literals = flowLiterals();
     // The home name (41), the notes (501) and a score of four digits (limit 3).

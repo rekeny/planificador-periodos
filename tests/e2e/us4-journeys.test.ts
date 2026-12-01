@@ -9,17 +9,21 @@ import {
   NO_INCONSISTENT,
   NO_IN_RED,
   NO_LIGHT_RED,
+  TAP_ALL_MATCHES,
+  TAP_FIRST_MATCH_ROW,
   UNDO,
   cell,
   commands,
   inOrder,
-  link,
   mark,
   marks,
   matchSection,
+  notSee,
+  run,
   see,
   tap,
   tapsOf,
+  waitSee,
 } from "../support/us4-flow";
 
 const all = commands(FLOW);
@@ -195,10 +199,21 @@ describe("T060 Maestro US4 journeys: the warnings and the legend by text", () =>
   });
 
   it("RF-060 RF-087 E-003: after the app is closed and opened again, match 1 shows the same warnings, recomputed from its saved marks", () => {
+    const reopen = [
+      "- launchApp",
+      see("Nuevo equipo"),
+      notSee(cell("Juan", "P4", "starter")),
+      TAP_ALL_MATCHES,
+      TAP_FIRST_MATCH_ROW,
+      waitSee(cell("Juan", "P4", "starter")),
+      juanX("P4"),
+    ];
+    run(all, reopen, all.indexOf("- stopApp"));
     const steps = [
       "- launchApp",
       see("Nuevo equipo"),
-      link("matches/1"),
+      TAP_ALL_MATCHES,
+      TAP_FIRST_MATCH_ROW,
       [
         juanX("P4"),
         see(cell("Juan", "P5", "empty")),

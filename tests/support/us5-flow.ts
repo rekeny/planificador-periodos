@@ -4,14 +4,16 @@ import { flowFiles } from "./e2e-flows";
 import { cell, commands, notSee, run, see, tap } from "./us3-flow";
 
 export {
+  TAP_ALL_MATCHES,
+  TAP_MATCH_ROW,
   UNDO,
   at,
-  link,
   notSee,
   removeFromCallUpTitle,
   run,
   see,
   tap,
+  waitSee,
 } from "./us3-flow";
 export { cell };
 
