@@ -2310,3 +2310,44 @@ Codex also checked the dependency rationale against the upstream `cross-spawn` c
 - Network restrictions blocked fresh npm and OSV scans and CI inspection.
 
 **Not checked by Codex:** a simulator or device run, Android, Maestro flows, and built Release artifacts.
+
+## Security audit of SMALL-14 (2026-12-01)
+
+Security role, `git diff origin/main...HEAD` at `3ab5d4b`. Audited because the change touches dependencies. Outside `specs/`, the diff changes only `package-lock.json` (3 lines of one entry) and `osv-scanner.toml` (one new exception and the date in the header).
+
+**Verdict:** passed. No blocking or important finding. One minor finding, already on `main`.
+
+**`cross-spawn` 7.1.2: no sign of a compromised release.**
+
+| Check              | Result                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lockfile entry     | The URL is the registry's. The SHA-512 computed on the downloaded tarball is the `integrity` of the lockfile and of the registry. The installed `node_modules/cross-spawn` is identical to that tarball. `npm audit signatures`: 1509 verified registry signatures.                                                                        |
+| Publisher          | `satazor`, the only maintainer, who also published 7.0.6. 7.1.1 and 7.1.2 record him as approver too (it looks like npm staged publishing).                                                                                                                                                                                                |
+| Public source      | In 7.1.0, 7.1.1 and 7.1.2, the 9 published files are byte-identical to those of the GitHub tag of that version, and each tag points to the `gitHead` of the registry. All 13 commits from `v7.0.6` to `v7.1.2` have `satazor` as author.                                                                                                   |
+| Install and files  | No `preinstall`, `install` or `postinstall`, no `bin`, no native code and no `hasInstallScript`. The new `prepare: husky` script does not run when npm installs a package from the registry. Same 9 files, same 3 dependencies and the same MIT licence as 7.0.6.                                                                          |
+| Code against 7.0.6 | `index.js`, `enoent.js` and `LICENSE` are unchanged. The changes are in `parse.js`, `escape.js`, `resolveCommand.js`, `readShebang.js`, `package.json` and the README. No new module is required, and there is no network, `eval`, encoded text, long line or hidden character in the code (the only non-ASCII text is the author's name). |
+| macOS and Linux    | `parseNonShell` returns at once when the platform is not Windows, before the new escaping, command resolution and shebang reading. The `readShebang.js` and `resolveCommand.js` changes are reached only from there (no other installed package imports `cross-spawn/lib`). This agrees with the form: behaviour changes only on Windows.  |
+| Advisories         | OSV returns nothing for 7.1.2. Besides `GHSA-ghv9-86vm-4v8m`, the project's repository lists `GHSA-m6qr-m48x-3xhh` (medium, fixed in 7.1.0) and `GHSA-w3gc-668g-rf8f` (high, fixed in 7.1.1). 7.0.6 is in the range of all three and 7.1.2 in none. OSV did not have the record of `GHSA-w3gc-668g-rf8f` when it was queried.              |
+| Tree               | `npm ls cross-spawn --all` shows only 7.1.2. The ranges asked for are `^7.0.6` and `^7.0.3`. It is in the non-dev tree (Expo tooling).                                                                                                                                                                                                     |
+
+**Residual risk (accepted in the form).** The releases are 2 to 3 days old. None of them has a provenance attestation (7.0.6 has none either) and the Git tags are unsigned, so these checks show that npm and GitHub agree and that the code reads as the described fix; they cannot rule out a takeover of both of the maintainer's accounts. Nothing was run on Windows, and the correctness of the new escaping was not tested. The lockfile pins the checksum, so a different tarball would not install with `npm ci`. 8.0.0 is the `latest` tag and was not taken; 7.1.2 is the `7x` tag.
+
+**Claims of the `glob` exception and of the form: confirmed.**
+
+- `GHSA-qxr8-q827-836c` is medium, affects 13.0.5 up to the fix in 14.0.6, and no 13.x release follows 13.0.7. `jest-config`, `jest-runtime` and `@jest/reporters` ask for `^13.0.6`; nothing else asks for it.
+- The lockfile marks `glob` 13.0.7 `devOptional`, not `dev`, although OSV-Scanner prints it as dev. A walk of the whole lockfile graph reaches it from the production dependencies, and no longer does when only the optional peer edge from `expo-router` to `@testing-library/react-native` is removed. So "only through that chain" is true.
+- No file of `src/` outside the tests imports `glob`, `cross-spawn`, Jest or the testing library; every `expo-router` import is of its root, not of its testing entry.
+- The Release `main.jsbundle` of 2026-12-01 (Hermes bytecode, built before the change) has no match for `braceExpandMax`, `windowsPathsNoEscape`, `braceExpand`, `GLOBSTAR`, `minimatch`, `globSync`, `cross-spawn`, `windowsVerbatimArguments`, `@testing-library` or `jest-config`; the control strings (`expo-router`, `drizzle`, `useLocalSearchParams`) are found. A string search supports the claim but is not a list of the bundled modules. No new build was made.
+- Extra evidence, not in the form: the only three calls of `glob` in those Jest packages pass just `windowsPathsNoEscape`, never `ignore`, which is the affected option.
+
+**Exception rules:** met. It has a reason; the expiry `2027-02-28T00:00:00Z` is a single full datetime with a zone, 89 days from 2026-12-01; and the approval is recorded in the form and in the reason (commit `08ba699`, before the change in `b7c4f66`).
+
+**Checks run:** `osv-scanner` exits 0 with the exceptions. With an empty config it reports 9 vulnerabilities, all medium, all the already approved ones or the new one, and no `cross-spawn`. `check-npm-audit` passes. A full `npm audit`, with the dev dependencies, shows 34 moderate and no high or critical. gitleaks: 331 commits, no leaks. Semgrep was not run again: no scanned code changes, and it passed in the verification of `b7c4f66`.
+
+**Audit checklist.** The justification is in the form, which takes the place of `plan.md` in a small change. `package.json`, `app.json`, `app.config.js`, `plugins/`, `src/`, `scripts/` and `.github/` do not change, so the items on permissions, network, logs, database, routes, deletions, backups and workflows are not affected and were not audited again.
+
+**Findings**
+
+- **SEC-S14-1 (minor, already on `main`, not introduced by SMALL-14):** the reason of the older exception `GHSA-3g3m-2fjr-6pw4` names "glob 10.5.0 and 13.0.7" and says the fix needs glob 14. Today that advisory covers versions below 13.0.7, so only 10.5.0 in this tree is affected. The exception is still needed; only its text is out of date. Correct it when that entry is next reviewed.
+
+**How it was checked.** The tarballs were downloaded into a new empty directory of the scratchpad and only read, hashed, extracted and compared; nothing in them was run. The outside queries were for public package, advisory and repository data (npm registry, OSV and the GitHub API) and the usual `npm audit` and OSV-Scanner lists of package names and versions; no source code or personal data was sent.

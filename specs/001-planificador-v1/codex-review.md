@@ -8,14 +8,14 @@ Reviewed `git diff origin/main...HEAD` at `f8d7dce`, after reading the required 
 
 **BLOCKING: none. IMPORTANT: none. MINOR: none.**
 
-| Category | Result |
-|---|---|
-| RF/E implementation, coverage and scope | No findings introduced. Traceability passes; application code and tests are unchanged. |
-| Constitution, layers, conventions and glossary | No findings. |
-| Test integrity | No findings. No tests deleted, skipped or weakened; audit assertions cover rejection and expiry. |
-| Security | No findings. Dependency ranges remain satisfied; the `glob` exception includes justification, approval and an 89-day expiry. |
-| Summary and task reports | No findings. Reports match the diff and distinguish the dependency fix from the accepted exception. |
-| Simplicity, clarity and efficiency | No findings. The change is narrowly scoped. |
+| Category                                       | Result                                                                                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| RF/E implementation, coverage and scope        | No findings introduced. Traceability passes; application code and tests are unchanged.                                       |
+| Constitution, layers, conventions and glossary | No findings.                                                                                                                 |
+| Test integrity                                 | No findings. No tests deleted, skipped or weakened; audit assertions cover rejection and expiry.                             |
+| Security                                       | No findings. Dependency ranges remain satisfied; the `glob` exception includes justification, approval and an 89-day expiry. |
+| Summary and task reports                       | No findings. Reports match the diff and distinguish the dependency fix from the accepted exception.                          |
+| Simplicity, clarity and efficiency             | No findings. The change is narrowly scoped.                                                                                  |
 
 The dependency rationale agrees with the [upstream changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md) and [glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c).
 
