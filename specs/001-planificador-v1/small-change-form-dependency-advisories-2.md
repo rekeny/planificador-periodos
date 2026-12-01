@@ -7,7 +7,7 @@
 
 ## What
 
-1. `ws` goes from 7.5.13 to 7.5.14 and from 8.22.2 to 8.23.1, `terser` from 5.51.2 to 5.51.4, only in `package-lock.json`.
+1. `ws` goes from 7.5.13 to 7.5.14, from 8.22.2 to 8.23.1 and (the Expo CLI copy) from 8.23.0 to 8.23.1, `terser` from 5.51.2 to 5.51.4, only in `package-lock.json`.
 2. `GHSA-c859-jr93-m5j4` (`minimatch` 10.2.6 and 9.0.9) is recorded as an exception in `osv-scanner.toml`, until 2027-02-28. Approving this form approves that exception.
 
 ## Why
@@ -17,7 +17,7 @@ The CI of `main` at `1b6fe9c` failed only in the Dependencies step: three adviso
 **`ws`: `GHSA-37g9-w4hg-h9qr`, high (7.5).** Memory exhaustion (DoS) through unbounded automatic pong responses. Two copies are affected, and both fixes are inside the range their dependents ask for:
 
 - `ws` 7.5.13 (`^7`, `^7.5.10`): used by React Native, Metro, `@react-native/dev-middleware` and `react-devtools-core`, all development servers. The fix is 7.5.14.
-- `ws` 8.22.2 (`^8.18.0`): only `jsdom`, which is used by Jest (development only). The fix is 8.23.0; the copy that Expo CLI uses is already 8.23.0.
+- `ws` 8.22.2 (`^8.18.0`): only `jsdom`, which is used by Jest (development only). The fix is 8.23.0; the copy that Expo CLI uses is already 8.23.0, and `npm update` moves it to 8.23.1 with the others.
 - It is a server-side problem (a peer that pings a `ws` server). The app on the phone does not run a `ws` server; the Metro server only runs on the developer's machine.
 
 **`terser`: `GHSA-6jpm-p5cq-9q44`, medium (5.3).** An input source map's `sourcesContent` can leak the input source code. It comes through `metro-minify-terser` (`^5.15.0`) when the bundle is built; fixed in 5.51.3.

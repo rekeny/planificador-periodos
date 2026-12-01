@@ -2528,3 +2528,42 @@ Attribution: there are no findings, so none belongs to SMALL-13 or to SMALL-12 f
 Codex's validation: TypeScript, ESLint, changed-file formatting, traceability, focused/skipped-test detection and diff whitespace checks passed. Jest did not run: the read-only sandbox prevents cache writes (`EPERM`). Full verification and the recorded Maestro runs were not reproduced by Codex. Android and physical-device checks remain pending.
 
 Verdict: no blocking findings. Status of the findings: none open.
+
+## Verification of SMALL-15 (2026-12-01)
+
+Form `small-change-form-dependency-advisories-2.md`, approved by Fernando on 2026-12-01 (chat), including the `minimatch` exception. Change in commit `0e02317` (`package-lock.json` and `osv-scanner.toml`), branch `fix/dependency-advisories-2`. Verified on the lockfile and exception of that commit, in the worktree after `npm ci`.
+
+- **Red state before the change:** `osv-scanner` on `main` (`1b6fe9c`) reported 5 entries: `GHSA-37g9-w4hg-h9qr` (`ws` 7.5.13 and 8.22.2, high), `GHSA-c859-jr93-m5j4` (`minimatch` 10.2.6 and 9.0.9, medium) and `GHSA-6jpm-p5cq-9q44` (`terser` 5.51.2, medium). `check-npm-audit` passed.
+- **`npm run verify`:** exit 0, "All checks passed".
+  - Types, lint, format (Prettier), focused or skipped tests: passed.
+  - Tests: 380 of 380 suites and 4543 of 4543 tests passed. Traceability OK (2 specs checked).
+  - Database schema and migrations: "Everything's fine". Expo Doctor: 20/20.
+  - Mutation testing: score 94.92 (threshold 80). It ran because the verification forces it when the CI does; `src/domain/` does not change.
+  - Dependencies: `npm audit` has no unapproved high or critical advisory. OSV-Scanner reads 1274 packages, filters the approved exceptions (including the new `GHSA-c859-jr93-m5j4`) and reports "No issues found".
+  - Secrets (gitleaks): no leaks. Static analysis (Semgrep): "All checks passed".
+- **Not run:** a device or simulator build and the Maestro flows (`package.json` and the app do not change); nothing on Windows.
+
+**Result:** green. `GHSA-37g9-w4hg-h9qr` and `GHSA-6jpm-p5cq-9q44` are fixed (`ws` 7.5.14 and 8.23.1, `terser` 5.51.4). `GHSA-c859-jr93-m5j4` is not fixed but an approved exception: `minimatch` 9.0.9 and 10.2.6 are still in the tree.
+
+## Codex review of SMALL-15 (2026-12-01)
+
+Source: `specs/001-planificador-v1/codex-review.md`, written by `scripts/review.sh specs/001-planificador-v1 origin/main` at commit `0e02317`.
+
+**Verdict:** no blocking findings.
+
+- **Important, fixed:** the commit had no verification output in `review.md` and no explanation in `summary.md` (rules 13 and 17). Both sections are now in the PR.
+- **Minor, fixed:** the form did not list the Expo CLI copy of `ws` (8.23.0 to 8.23.1). It does now.
+
+Codex validated types, lint, traceability, focused or skipped tests and an in-memory Metro/Terser source-map check. It could not run the full verification, fresh vulnerability scans or the CI; those are the local `npm run verify` above and the CI of the PR.
+
+## Security audit of SMALL-15 (2026-12-01)
+
+Security role, commit `0e02317`. Audited because the change touches dependencies.
+
+**Verdict:** passed. No blocking or important finding.
+
+- **Lockfile:** four entries change, only `version`, `resolved` and `integrity`: `ws` 7.5.13 to 7.5.14, `ws` (jsdom) 8.22.2 to 8.23.1, `ws` (Expo CLI) 8.23.0 to 8.23.1 and `terser` 5.51.2 to 5.51.4. No package is added or removed and no install script appears. The URLs are the registry's and all four checksums match `npm view <package> dist.integrity`. `package.json`, `src/` and `app.json` do not change.
+- **Exception `GHSA-c859-jr93-m5j4`:** meets `docs/security.md` (reason, approval of 2026-12-01 in the form, `effectiveUntil = 2027-02-28T00:00:00Z`, 89 days). The fix, `minimatch` 11.0.8, exists but no dependent accepts a major version; nothing in `src/` or `package.json` uses `minimatch`.
+- **Checks run:** `osv-scanner` "No issues found"; `check-npm-audit` passes; full `npm audit` has no high or critical advisory.
+- **Minor, fixed:** the form omitted the Expo CLI copy of `ws` (same as the Codex finding).
+- **Residual risk (accepted in the form):** `ws` 8.23.1 was published on 2026-11-27, four days before the change; the checksum matches the registry and there are no install scripts.
