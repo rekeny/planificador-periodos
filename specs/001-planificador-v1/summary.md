@@ -1202,3 +1202,11 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **Pending.** The `minimatch` exception expires on 2027-02-28. `ws` 8.23.1 and `terser` 5.51.4 are recent releases. No new device build.
 
 **Review.** Codex found no blocking finding; its two findings (this summary and the verification output were missing, and the form omitted one `ws` copy) are fixed. Its sandbox could not run the full verification or the scans, so that evidence is the local `npm run verify` and the CI of the PR. The Security audit passed: the four lockfile entries match the registry checksums and have no install scripts.
+
+## Android check of the double tap and the links to the running app (2026-12-01)
+
+**What was done.** A Release build of `main` was installed on a new Android emulator and the double tap and the links were tried by hand and with Maestro. No code changed; the table is in `review.md`.
+
+**What it means.** On Android a double tap on a match row (in «Todos los partidos» and on the team screen) leaves one screen, so one Back returns to the list or to the team; links to another match, to the open match or to an unknown address are ignored while the app runs, and the same links still work when they start the app. So the fixes of SMALL-11 and SMALL-12 hold on the emulator. Not checked: the code before the fix, a physical device, the tablet.
+
+**To check it.** Run the flow `e2e/us5-undo-after-call-up.yaml` on an Android emulator for data, then, with the call-up open, `adb shell am start -a android.intent.action.VIEW -d "planificadorperiodos://matches/999" com.fernando.planificadorperiodos`: the screen must not change.
