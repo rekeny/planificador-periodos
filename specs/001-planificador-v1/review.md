@@ -2287,3 +2287,26 @@ Form `small-change-form-dependency-advisories.md`, approved by Fernando on 2026-
 **Not covered** (as in the form): no device or simulator build, because `package.json` does not change and neither package was found in the Release bundle; nothing tried on Windows, where the `cross-spawn` fix applies; no Android check; no Maestro run. The Security review of the change and the Codex review (`scripts/review.sh`) are phase 8 and are not part of this section.
 
 **Result:** green. The verification passes on `b7c4f66`. `GHSA-ghv9-86vm-4v8m` is fixed (`cross-spawn` 7.1.2). `GHSA-qxr8-q827-836c` is no longer reported because it is an approved exception in `osv-scanner.toml`, not a fix: `glob` 13.0.7 is still in the tree.
+
+## Codex review of SMALL-14 (2026-12-01)
+
+Source: `specs/001-planificador-v1/codex-review.md`, written by `scripts/review.sh specs/001-planificador-v1 origin/main` at commit `f8d7dce` (branch `fix/dependency-advisories` against `origin/main`).
+
+**Verdict:** no blocking, important or minor findings. The review is approved for SMALL-14.
+
+**Findings:**
+
+- Blocking: none.
+- Important: none.
+- Minor: none.
+
+Codex's category results (all "no findings"): RF/E implementation, coverage and scope; constitution, layers, conventions and glossary; test integrity; security (the `glob` exception includes justification, approval and an 89-day expiry); summary and task reports; simplicity, clarity and efficiency.
+
+Codex also checked the dependency rationale against the upstream `cross-spawn` changelog and the `glob` advisory `GHSA-qxr8-q827-836c`.
+
+**Validation limits reported by Codex:**
+
+- Jest stopped before running the tests because the sandbox blocks cache writes. The recorded full verification was not reproduced by Codex; traceability alone does not prove that every existing RF/E assertion is sufficient.
+- Network restrictions blocked fresh npm and OSV scans and CI inspection.
+
+**Not checked by Codex:** a simulator or device run, Android, Maestro flows, and built Release artifacts.
