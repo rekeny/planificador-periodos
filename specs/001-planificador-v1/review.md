@@ -2495,3 +2495,11 @@ Security role, `git diff origin/main...HEAD` at `3ab5d4b`. Audited because the c
 - **SEC-S14-1 (minor, already on `main`, not introduced by SMALL-14):** the reason of the older exception `GHSA-3g3m-2fjr-6pw4` names "glob 10.5.0 and 13.0.7" and says the fix needs glob 14. Today that advisory covers versions below 13.0.7, so only 10.5.0 in this tree is affected. The exception is still needed; only its text is out of date. Correct it when that entry is next reviewed.
 
 **How it was checked.** The tarballs were downloaded into a new empty directory of the scratchpad and only read, hashed, extracted and compared; nothing in them was run. The outside queries were for public package, advisory and repository data (npm registry, OSV and the GitHub API) and the usual `npm audit` and OSV-Scanner lists of package names and versions; no source code or personal data was sent.
+
+## SMALL-13 · Verification closed (2026-12-01)
+
+The advisories were handled by SMALL-14 (PR 41, merged into `main` as `d7445c2`), and `main` was merged into this branch (`7ff939e`). The conflicts were only in the record files; both sides were kept whole, and `codex-review.md` took the version of `main`.
+
+`npm run verify` is green with the flow and its tests, on the content committed right after: types, lint, format, focused tests, 380 suites and 4543 tests (statements 98.85%, branches 95.68%, functions 98.9%, lines 99.13%), traceability, database, Expo Doctor (20/20), dependencies, secrets and static analysis. Mutation testing was skipped: no domain change.
+
+The Maestro runs above still count: `e2e/us4-warnings.yaml` is the same file (same `shasum`), and since that build the only change in `src/`, `app.json`, `plugins/` and the package files is the `cross-spawn` entry of the lockfile. No new build was made after the merge.
