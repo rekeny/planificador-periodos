@@ -3,7 +3,7 @@
 - **ID:** SMALL-14
 - **Date:** 2026-12-01
 - **Branch:** `fix/dependency-advisories`, from `main` (`7575068`)
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-12-01 (chat), including the `glob` exception
 
 ## What
 
