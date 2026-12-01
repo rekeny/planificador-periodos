@@ -1145,3 +1145,23 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **Pending.** `us4-warnings` does not pass and its changed steps at the end have not run (it already stops earlier, in steps this change does not touch). Android and a physical device not checked. Before publishing, the Security audit asks for two checks on Android: a link to another match with the app open, and a link that starts the app.
 
 **Review.** Codex (against `origin/main`) reported no findings; its read-only sandbox could not run Jest. The Security audit passed with no findings; its notes on app restarts come from reading code.
+
+## SMALL-14: the dependency check passes again (2026-12-01)
+
+**Before.** Two advisories published on 2026-12-01 made the Dependencies step of `npm run verify` fail with the dependency files of `main`: `cross-spawn` 7.0.6 (critical, command injection on Windows) and `glob` 13.0.7 (medium, a missing limit in `ignore` patterns).
+
+**What was done.** `cross-spawn` is 7.1.2: only the version, URL and checksum of its entry in `package-lock.json` changed. `osv-scanner.toml` has one more exception, for `GHSA-qxr8-q827-836c`, until 2027-02-28, approved by Fernando on 2026-12-01. Nothing changes for the user of the app.
+
+**Decisions and why.**
+
+- 7.1.2 is inside the range that the packages using `cross-spawn` ask for. 7.1.1 closes a gap in the fix of 7.1.0, and 7.1.2 fixes a regression of it. `cross-spawn` 8 was discarded: a major version with another module format.
+- The `glob` fix needs 14, and Jest asks for 13. Forcing it with `overrides` was discarded: the risk is medium and the patterns Jest passes to it do not come from the user of the app.
+- `osv-scanner` calls `glob` a development dependency; the lockfile marks it `devOptional`, not `dev`, because an optional peer chain from `expo-router` ends in Jest. `src/` does not import it, and a search of the Release JavaScript bundle did not find it.
+
+**To learn.** `package.json` states the ranges allowed; `package-lock.json` fixes the exact version, URL and checksum installed. When the fixed version is inside the range, `npm update <package> --package-lock-only` moves an indirect dependency without touching `package.json`, and `npm ci` installs exactly what the lockfile says. An exception has an `effectiveUntil` date: after it, the check fails again.
+
+**To check it.** `npm ci`, then `npm ls cross-spawn --all` (only 7.1.2) and `npm run verify`.
+
+**Pending.** The `glob` exception expires on 2027-02-28. The 7.1.x versions were a few days old when taken. No new device build, and nothing was tried on Windows.
+
+**Review.** Codex (against `origin/main`) reported no findings; its sandbox could not run Jest or the dependency scans, so that evidence is the local `npm run verify` and the CI of the PR. The Security audit passed. It found no sign of a compromised release; the releases have no provenance attestation, like 7.0.6, so a takeover of both accounts of the maintainer cannot be ruled out. 7.1.2 also covers two more advisories of the project, `GHSA-m6qr-m48x-3xhh` and `GHSA-w3gc-668g-rf8f`. Jest's calls to `glob` never pass `ignore`, the option of its advisory. SEC-S14-1 (minor, already on `main`): the text of the older exception `GHSA-3g3m-2fjr-6pw4` still names `glob` 13.0.7, which its advisory no longer covers; to be fixed at its next review.

@@ -2381,3 +2381,94 @@ Security role, `git diff origin/main...HEAD` at `cdc2ff8`. Audited because the c
 - Minor: none.
 
 **Not checked:** a simulator or device run in this audit (no native build), Android in an emulator or on a device (its manifest comes from configuration introspection, not from a prebuild or a built APK), a physical device, the restart cases described above, and built Release artifacts. `us4-warnings` stays unverified in Maestro, as recorded above. Run on Android before publishing: a link to another match with the app open, and a link that starts the app.
+
+## Verification of SMALL-14 (2026-12-01)
+
+Form `small-change-form-dependency-advisories.md`, approved by Fernando on 2026-12-01 (chat). Change in commit `b7c4f66` (`package-lock.json` and `osv-scanner.toml`). Verified on that commit, branch `fix/dependency-advisories`, from the worktree with `npm ci` on the new lockfile.
+
+- **Red state before the change** (run by the Implementer, on the code of `main` before the commit):
+  - `osv-scanner`: `GHSA-ghv9-86vm-4v8m` (`cross-spawn` 7.0.6, critical) and `GHSA-qxr8-q827-836c` (`glob` 13.0.7, medium). Exit 1.
+  - `check-npm-audit`: `GHSA-ghv9-86vm-4v8m`. Exit 1.
+- **`scripts/verify.sh`** (Verifier, on `b7c4f66`): exit 0, "All checks passed".
+  - Types, lint: passed.
+  - Format (Prettier): "All matched files use Prettier code style!".
+  - Focused or skipped tests: none found.
+  - Tests and coverage: 378 of 378 suites and 4525 of 4525 tests passed. Coverage: 98.85 % statements (1898/1920), 95.67 % branches (884/924), 98.89 % functions (629/636), 99.12 % lines (1709/1724).
+  - Traceability: "Traceability OK (2 specs checked)".
+  - Database schema and migrations (drizzle-kit): "Everything's fine".
+  - Expo Doctor: 20/20 checks passed.
+  - Mutation testing: skipped, no changes in `src/domain/`.
+  - Dependencies: `npm audit` has no unapproved high or critical advisory. OSV-Scanner reads `package-lock.json` (1275 packages) and `osv-scanner.toml`, filters 9 vulnerabilities as approved exceptions (including `GHSA-qxr8-q827-836c` and its alias) and reports "No issues found". `GHSA-ghv9-86vm-4v8m` no longer appears.
+  - Secrets (gitleaks): 329 commits scanned, no leaks found.
+  - Static analysis (Semgrep): "All checks passed".
+- **`npm ls cross-spawn --all`** (Verifier, on `b7c4f66`): exit 0. The only version in the tree is `cross-spawn@7.1.2`, reached through `execa`, `eslint`, `@expo/spawn-async`, `@react-native/debugger-shell`, `foreground-child` and `execa@5` (all "deduped" or single entries at 7.1.2). No 7.0.6 remains.
+- **`FORCE_MUTATION=1`**: not run. The change does not touch `src/domain/` and the form does not ask for it.
+- **Maestro flows in `e2e/`** (`us1-form-interruption.yaml`, `us1-teams-and-players.yaml`): not run. They need the app running on a simulator or device, and the form excludes a new device build because `package.json` and the app bundle do not change.
+
+**Not covered** (as in the form): no device or simulator build, because `package.json` does not change and neither package was found in the Release bundle; nothing tried on Windows, where the `cross-spawn` fix applies; no Android check; no Maestro run. The Security review of the change and the Codex review (`scripts/review.sh`) are phase 8 and are not part of this section.
+
+**Result:** green. The verification passes on `b7c4f66`. `GHSA-ghv9-86vm-4v8m` is fixed (`cross-spawn` 7.1.2). `GHSA-qxr8-q827-836c` is no longer reported because it is an approved exception in `osv-scanner.toml`, not a fix: `glob` 13.0.7 is still in the tree.
+
+## Codex review of SMALL-14 (2026-12-01)
+
+Source: `specs/001-planificador-v1/codex-review.md`, written by `scripts/review.sh specs/001-planificador-v1 origin/main` at commit `f8d7dce` (branch `fix/dependency-advisories` against `origin/main`).
+
+**Verdict:** no blocking, important or minor findings. The review is approved for SMALL-14.
+
+**Findings:**
+
+- Blocking: none.
+- Important: none.
+- Minor: none.
+
+Codex's category results (all "no findings"): RF/E implementation, coverage and scope; constitution, layers, conventions and glossary; test integrity; security (the `glob` exception includes justification, approval and an 89-day expiry); summary and task reports; simplicity, clarity and efficiency.
+
+Codex also checked the dependency rationale against the upstream `cross-spawn` changelog and the `glob` advisory `GHSA-qxr8-q827-836c`.
+
+**Validation limits reported by Codex:**
+
+- Jest stopped before running the tests because the sandbox blocks cache writes. The recorded full verification was not reproduced by Codex; traceability alone does not prove that every existing RF/E assertion is sufficient.
+- Network restrictions blocked fresh npm and OSV scans and CI inspection.
+
+**Not checked by Codex:** a simulator or device run, Android, Maestro flows, and built Release artifacts.
+
+## Security audit of SMALL-14 (2026-12-01)
+
+Security role, `git diff origin/main...HEAD` at `3ab5d4b`. Audited because the change touches dependencies. Outside `specs/`, the diff changes only `package-lock.json` (3 lines of one entry) and `osv-scanner.toml` (one new exception and the date in the header).
+
+**Verdict:** passed. No blocking or important finding. One minor finding, already on `main`.
+
+**`cross-spawn` 7.1.2: no sign of a compromised release.**
+
+| Check              | Result                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lockfile entry     | The URL is the registry's. The SHA-512 computed on the downloaded tarball is the `integrity` of the lockfile and of the registry. The installed `node_modules/cross-spawn` is identical to that tarball. `npm audit signatures`: 1509 verified registry signatures.                                                                        |
+| Publisher          | `satazor`, the only maintainer, who also published 7.0.6. 7.1.1 and 7.1.2 record him as approver too (it looks like npm staged publishing).                                                                                                                                                                                                |
+| Public source      | In 7.1.0, 7.1.1 and 7.1.2, the 9 published files are byte-identical to those of the GitHub tag of that version, and each tag points to the `gitHead` of the registry. All 13 commits from `v7.0.6` to `v7.1.2` have `satazor` as author.                                                                                                   |
+| Install and files  | No `preinstall`, `install` or `postinstall`, no `bin`, no native code and no `hasInstallScript`. The new `prepare: husky` script does not run when npm installs a package from the registry. Same 9 files, same 3 dependencies and the same MIT licence as 7.0.6.                                                                          |
+| Code against 7.0.6 | `index.js`, `enoent.js` and `LICENSE` are unchanged. The changes are in `parse.js`, `escape.js`, `resolveCommand.js`, `readShebang.js`, `package.json` and the README. No new module is required, and there is no network, `eval`, encoded text, long line or hidden character in the code (the only non-ASCII text is the author's name). |
+| macOS and Linux    | `parseNonShell` returns at once when the platform is not Windows, before the new escaping, command resolution and shebang reading. The `readShebang.js` and `resolveCommand.js` changes are reached only from there (no other installed package imports `cross-spawn/lib`). This agrees with the form: behaviour changes only on Windows.  |
+| Advisories         | OSV returns nothing for 7.1.2. Besides `GHSA-ghv9-86vm-4v8m`, the project's repository lists `GHSA-m6qr-m48x-3xhh` (medium, fixed in 7.1.0) and `GHSA-w3gc-668g-rf8f` (high, fixed in 7.1.1). 7.0.6 is in the range of all three and 7.1.2 in none. OSV did not have the record of `GHSA-w3gc-668g-rf8f` when it was queried.              |
+| Tree               | `npm ls cross-spawn --all` shows only 7.1.2. The ranges asked for are `^7.0.6` and `^7.0.3`. It is in the non-dev tree (Expo tooling).                                                                                                                                                                                                     |
+
+**Residual risk (accepted in the form).** The releases are 2 to 3 days old. None of them has a provenance attestation (7.0.6 has none either) and the Git tags are unsigned, so these checks show that npm and GitHub agree and that the code reads as the described fix; they cannot rule out a takeover of both of the maintainer's accounts. Nothing was run on Windows, and the correctness of the new escaping was not tested. The lockfile pins the checksum, so a different tarball would not install with `npm ci`. 8.0.0 is the `latest` tag and was not taken; 7.1.2 is the `7x` tag.
+
+**Claims of the `glob` exception and of the form: confirmed.**
+
+- `GHSA-qxr8-q827-836c` is medium, affects 13.0.5 up to the fix in 14.0.6, and no 13.x release follows 13.0.7. `jest-config`, `jest-runtime` and `@jest/reporters` ask for `^13.0.6`; nothing else asks for it.
+- The lockfile marks `glob` 13.0.7 `devOptional`, not `dev`, although OSV-Scanner prints it as dev. A walk of the whole lockfile graph reaches it from the production dependencies, and no longer does when only the optional peer edge from `expo-router` to `@testing-library/react-native` is removed. So "only through that chain" is true.
+- No file of `src/` outside the tests imports `glob`, `cross-spawn`, Jest or the testing library; every `expo-router` import is of its root, not of its testing entry.
+- The Release `main.jsbundle` of 2026-12-01 (Hermes bytecode, built before the change) has no match for `braceExpandMax`, `windowsPathsNoEscape`, `braceExpand`, `GLOBSTAR`, `minimatch`, `globSync`, `cross-spawn`, `windowsVerbatimArguments`, `@testing-library` or `jest-config`; the control strings (`expo-router`, `drizzle`, `useLocalSearchParams`) are found. A string search supports the claim but is not a list of the bundled modules. No new build was made.
+- Extra evidence, not in the form: the only three calls of `glob` in those Jest packages pass just `windowsPathsNoEscape`, never `ignore`, which is the affected option.
+
+**Exception rules:** met. It has a reason; the expiry `2027-02-28T00:00:00Z` is a single full datetime with a zone, 89 days from 2026-12-01; and the approval is recorded in the form and in the reason (commit `08ba699`, before the change in `b7c4f66`).
+
+**Checks run:** `osv-scanner` exits 0 with the exceptions. With an empty config it reports 9 vulnerabilities, all medium, all the already approved ones or the new one, and no `cross-spawn`. `check-npm-audit` passes. A full `npm audit`, with the dev dependencies, shows 34 moderate and no high or critical. gitleaks: 331 commits, no leaks. Semgrep was not run again: no scanned code changes, and it passed in the verification of `b7c4f66`.
+
+**Audit checklist.** The justification is in the form, which takes the place of `plan.md` in a small change. `package.json`, `app.json`, `app.config.js`, `plugins/`, `src/`, `scripts/` and `.github/` do not change, so the items on permissions, network, logs, database, routes, deletions, backups and workflows are not affected and were not audited again.
+
+**Findings**
+
+- **SEC-S14-1 (minor, already on `main`, not introduced by SMALL-14):** the reason of the older exception `GHSA-3g3m-2fjr-6pw4` names "glob 10.5.0 and 13.0.7" and says the fix needs glob 14. Today that advisory covers versions below 13.0.7, so only 10.5.0 in this tree is affected. The exception is still needed; only its text is out of date. Correct it when that entry is next reviewed.
+
+**How it was checked.** The tarballs were downloaded into a new empty directory of the scratchpad and only read, hashed, extracted and compared; nothing in them was run. The outside queries were for public package, advisory and repository data (npm registry, OSV and the GitHub API) and the usual `npm audit` and OSV-Scanner lists of package names and versions; no source code or personal data was sent.
