@@ -9,6 +9,7 @@ const ROW_CHECKS: Record<string, readonly string[]> = {
   "us1-teams-and-players.yaml": ["Eva", "Bea", "Carla", "Luis", "Zoe", "Ana"],
   "us2-match-and-call-up.yaml": ["Luis"],
   "us3-planning.yaml": ["Fran"],
+  "us4-warnings.yaml": ["Iker"],
   "us5-subs.yaml": ["Jon"],
   "us5-undo-after-call-up.yaml": ["Fran"],
 };
@@ -51,12 +52,17 @@ describe("F-E2E-01 player rows of the team screen in the Maestro flows", () => {
     },
   );
 
-  it("RF-016 RF-076: in the US1 flow no check of a player of the team screen is the bare name", () => {
-    const shown = literalsOf(readFlow("us1-teams-and-players.yaml"))
-      .filter((literal) => literal.key !== "inputText")
-      .map((literal) => literal.value);
-    for (const name of ROW_CHECKS["us1-teams-and-players.yaml"] ?? []) {
-      expect(shown).not.toContain(name);
-    }
-  });
+  it.each(["us1-teams-and-players.yaml", "us4-warnings.yaml"])(
+    "RF-016 RF-076: in %s no check of a player of the team screen is the bare name",
+    (file) => {
+      const shown = literalsOf(readFlow(file))
+        .filter((literal) => literal.key !== "inputText")
+        .map((literal) => literal.value);
+      const names = ROW_CHECKS[file] ?? [];
+      expect(names.length).toBeGreaterThan(0);
+      for (const name of names) {
+        expect(shown).not.toContain(name);
+      }
+    },
+  );
 });
