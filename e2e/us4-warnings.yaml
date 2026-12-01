@@ -184,11 +184,17 @@ name: "RF-060 RF-062 RF-063 RF-064 RF-065 RF-067 RF-087 E-001 E-003 E-005 E-006 
 - tapOn: "Dorsal"
 - runFlow: subflows/close-keyboard.yaml
 - tapOn: "Guardar"
-- assertVisible: "Iker"
+- assertVisible: "Iker|.*, Iker.*"
 
 # MATCH 1 (ID 1), 6 periods, 10 players (Hugo and Iker left out). E-001: Juan has X in P1, P2 and P3.
 # The legend explains the light red cell and «!»; no player in red, no general warning.
 - tapOn: "Nuevo partido"
+# While the new-match form opens, the rows of the team screen behind it are read like the call-up
+# rows ("12, Iker"), so before looking for a player wait until the team screen is gone (also in
+# matches 3, 5 and 6).
+- extendedWaitUntil:
+    notVisible: "Nuevo jugador"
+    timeout: 20000
 - scrollUntilVisible:
     element:
       text: ".*Iker.*"
@@ -327,6 +333,9 @@ name: "RF-060 RF-062 RF-063 RF-064 RF-065 RF-067 RF-087 E-001 E-003 E-005 E-006 
 
 # MATCH 3 (ID 3), 6 periods, 10 players. E-007: P1-P4 with two X each, P5 and P6 empty: only «!» on P5.
 - tapOn: "Nuevo partido"
+- extendedWaitUntil:
+    notVisible: "Nuevo jugador"
+    timeout: 20000
 - scrollUntilVisible:
     element:
       text: ".*Iker.*"
@@ -452,6 +461,9 @@ name: "RF-060 RF-062 RF-063 RF-064 RF-065 RF-067 RF-087 E-001 E-003 E-005 E-006 
 
 # MATCH 5 (ID 5), 8 periods, 10 players. E-008: Juan has X in P1-P4; P5 and P6 light red, P7 and P8 free.
 - tapOn: "Nuevo partido"
+- extendedWaitUntil:
+    notVisible: "Nuevo jugador"
+    timeout: 20000
 - tapOn: "8 periodos"
 - scrollUntilVisible:
     element:
@@ -509,6 +521,9 @@ name: "RF-060 RF-062 RF-063 RF-064 RF-065 RF-067 RF-087 E-001 E-003 E-005 E-006 
 
 # MATCH 6 (ID 6), 4 periods, 10 players. E-009: Juan has X in P1 and P2; P3 light red, P4 free.
 - tapOn: "Nuevo partido"
+- extendedWaitUntil:
+    notVisible: "Nuevo jugador"
+    timeout: 20000
 - tapOn: "4 periodos"
 - scrollUntilVisible:
     element:

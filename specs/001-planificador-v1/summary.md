@@ -1165,3 +1165,21 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **Pending.** The `glob` exception expires on 2027-02-28. The 7.1.x versions were a few days old when taken. No new device build, and nothing was tried on Windows.
 
 **Review.** Codex (against `origin/main`) reported no findings; its sandbox could not run Jest or the dependency scans, so that evidence is the local `npm run verify` and the CI of the PR. The Security audit passed. It found no sign of a compromised release; the releases have no provenance attestation, like 7.0.6, so a takeover of both accounts of the maintainer cannot be ruled out. 7.1.2 also covers two more advisories of the project, `GHSA-m6qr-m48x-3xhh` and `GHSA-w3gc-668g-rf8f`. Jest's calls to `glob` never pass `ignore`, the option of its advisory. SEC-S14-1 (minor, already on `main`): the text of the older exception `GHSA-3g3m-2fjr-6pw4` still names `glob` 13.0.7, which its advisory no longer covers; to be fixed at its next review.
+
+## SMALL-13: the US4 Maestro flow passes again on the iPad (2026-12-01)
+
+**Before.** `e2e/us4-warnings.yaml` no longer passed on the iPad. It looked for the bare name «Iker», but since the player rows can be pressed iOS reads `12, Iker`. It also failed at times in the new-match form: it looked for a player while the form was still opening, matched the row of the team screen behind, and the late tap pressed «Mi equipo es visitante». Both faults were in the flow, not in the app.
+
+**What was done.** The check uses `Iker|.*, Iker.*`. In matches 1, 3, 5 and 6, after «Nuevo partido», the flow waits up to 20 seconds until «Nuevo jugador» is gone. Files: the flow, `tests/e2e/merged-row-labels.test.ts` and `tests/e2e/us4-flow.test.ts`. No assertion was removed or weakened, and the app did not change.
+
+**Decisions and why.** A fixed pause would only hide the race. Waiting for «12 convocados» does not prove that the rows behind are gone, and both screens read a row as `12, Iker`, so no pattern of the name tells them apart. Changing the app's labels to please a test tool was discarded.
+
+**To learn.** A check that finds a text does not prove that it is the one of the screen expected: while a modal opens, the accessibility tree can still hold the screen behind. Wait for a condition that shows the change (`extendedWaitUntil` with `notVisible`), not for a time. A pressable row is read as one element, with all its texts joined.
+
+**To check it.** `npx jest tests/e2e`. On the iPad, with a Release build: `maestro test e2e/us4-warnings.yaml`. It clears the app data of the simulator.
+
+**Results.** The whole flow, restart steps included, passed three times in a row on the iPad Pro 11-inch (M5), iOS 27.2, in landscape; in each run the four searches for «Iker» matched an element inside the form. `npm run verify` green after bringing in the dependency fix of SMALL-14.
+
+**Review.** Codex (against `origin/main`, a diff that also holds SMALL-12) reported no findings; its sandbox could not run Jest, and it did not repeat the Maestro runs, so that evidence is local and the CI of the PR. No Security audit: SMALL-13 touches no dependencies, data, navigation or configuration.
+
+**Pending.** Not checked: Android, the iPad in portrait with the final flow, and a physical device.

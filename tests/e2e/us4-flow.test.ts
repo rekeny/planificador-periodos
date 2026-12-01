@@ -1,6 +1,7 @@
 // Static checks of the Maestro flow of T060 (US4). Maestro is not installed here and is not run:
 // these tests prove the flow is well formed and agrees with the spec, the Spanish texts and the
 // app configuration. Running it on both platforms is the developer's step.
+import es from "@/i18n/es.json";
 import app from "../../app.json";
 import {
   flowFiles,
@@ -13,6 +14,7 @@ import {
   literalsOf,
   readFlow,
   specIds,
+  withoutRowPattern,
   withoutWildcards,
 } from "../support/e2e-flows";
 import {
@@ -20,8 +22,10 @@ import {
   TAP_ALL_MATCHES,
   TAP_FIRST_MATCH_ROW,
   commands,
+  matchSection,
   see,
   spec,
+  tap,
   task,
 } from "../support/us4-flow";
 
@@ -57,17 +61,20 @@ describe("T060 Maestro US4 flow", () => {
     const typed = literals
       .filter((literal) => literal.key === "inputText")
       .map((literal) => literal.value);
-    const shown = literals
+    const written = literals
       .filter((literal) => literal.key !== "inputText")
-      .map(({ value }) => withoutWildcards(value));
+      .map((literal) => literal.value);
+    // Only the typed values are looked up through a player row pattern: `Name|.*, Name.*` over a
+    // text the flow does not type is rejected, even when the name alone is a text of es.json.
     expect(
-      shown.filter(
+      written.filter(
         (value) =>
-          !isSpanishText(value) &&
-          !isSystemText(value) &&
-          !isTypedHere(value, typed),
+          !isSpanishText(withoutWildcards(value)) &&
+          !isSystemText(withoutWildcards(value)) &&
+          !isTypedHere(withoutRowPattern(value), typed),
       ),
     ).toEqual([]);
+    const shown = written.map(withoutWildcards);
     const players = typed
       .filter((value) => value !== "Alevín A" && !/^\d+$/.test(value))
       .join("|");
@@ -78,6 +85,19 @@ describe("T060 Maestro US4 flow", () => {
     expect(cells.length).toBeGreaterThan(80);
     expect(cells.filter((value) => !label.test(value))).toEqual([]);
   });
+
+  // The new-match form takes a moment to open, and until then the rows of the team screen behind it
+  // are read like the call-up rows («12, Iker»): only the team screen being gone tells them apart.
+  it.each([1, 3, 5, 6])(
+    "RF-087 E-001 E-007 E-008 E-009: right after «Nuevo partido», match %i waits up to 20 s for the team screen to be gone, before it looks for a player",
+    (match) => {
+      const lines = matchSection(commands(FLOW), match);
+      const gone = `- extendedWaitUntil:; notVisible: "${es.players.new}"; timeout: 20000`;
+      const firstSearch = lines.findIndex((line) => /Hugo|Iker/.test(line));
+      expect(firstSearch).toBeGreaterThan(0);
+      expect(lines.slice(0, 2)).toEqual([tap(es.matches.new), gone]);
+    },
+  );
 
   it("RF-087: the flow checks text only: no screenshot command, and no it( or test( call", () => {
     const flow = readFlow(FLOW);
