@@ -2381,3 +2381,26 @@ Security role, `git diff origin/main...HEAD` at `cdc2ff8`. Audited because the c
 - Minor: none.
 
 **Not checked:** a simulator or device run in this audit (no native build), Android in an emulator or on a device (its manifest comes from configuration introspection, not from a prebuild or a built APK), a physical device, the restart cases described above, and built Release artifacts. `us4-warnings` stays unverified in Maestro, as recorded above. Run on Android before publishing: a link to another match with the app open, and a link that starts the app.
+
+## SMALL-13 · Verification (2026-12-01), not closed
+
+**Maestro: passed.** The flow in the working tree (`shasum` of `e2e/us4-warnings.yaml`: `ce8b6965c386690b1cc2683dbf69b97f0f10cf9a`, the same before and after the runs) passed whole three times in a row on the iPad Pro 11-inch (M5), iOS 27.2, in landscape, on a new Release build made from this branch. Each run: exit 0 and no failed command, restart steps included. The orientation was set before each run with a Maestro file outside the repository; the screenshot after each run is 2420 × 1668.
+
+The logs show where the four searches for «Iker» (matches 1, 3, 5 and 6) landed. The call-up of the form spans x 153 to 1057; the rows of the team screen are 1210 wide.
+
+| Matches    | Element matched by `scrollUntilVisible`, in the three runs                |
+| ---------- | ------------------------------------------------------------------------- |
+| 1, 3 and 5 | x=153, 904 × 44: the call-up row                                          |
+| 6          | x=201, 856 × 19: the name inside the call-up row, also read as an element |
+
+Every tap on «Hugo» and «Iker» landed inside the form too, on the row or on the name inside it, and the four «10 convocados» checks passed. The new wait ended within about 2 seconds of the tap on «Nuevo partido».
+
+The app data of the simulator was copied before the build and restored after the runs (`diff -r` without differences).
+
+**`npm run verify`: not green.**
+
+- Format failed first on the table of the small change form. Fixed (spaces and table rule only); `prettier --check .` passes.
+- With the format step skipped in a scratch copy of the script, types, lint, focused tests, tests with coverage (380 suites, 4543 tests), traceability, database and Expo Doctor passed. Mutation testing was skipped: no domain change.
+- Dependencies **fails**. `osv-scanner` and `check-npm-audit` report two advisories published on 2026-12-01: `GHSA-ghv9-86vm-4v8m` (`cross-spawn` 7.0.6, critical, command injection on Windows, fixed in 7.1.0) and `GHSA-qxr8-q827-836c` (`glob` 13.0.7, development only, medium, fixed in 14.0.6). `package.json`, `package-lock.json` and `osv-scanner.toml` are identical to `origin/main`, so this change does not cause it. `gitleaks` and `semgrep`, run on their own, passed.
+
+The flow and its tests are not committed until the verification is green. Handling the advisories changes dependencies, which the approved form excludes: it waits for the developer.

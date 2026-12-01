@@ -20,12 +20,12 @@ Both faults are in the flow. The app behaved as specified.
 
 **Second failure: a race.** Evidence: the Maestro artifacts of the run recorded in "SMALL-12 resumed" (still in that session's temporary folder on 2026-11-30; they are not in the repository), a copy of the flow with `.*Iker.*` as the first selector.
 
-| Time (22:05) | Log of that run                                                                                                                                 |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 34.29        | The tap on «Nuevo partido» ends. The form is still opening.                                                                                     |
-| 34.44        | `scrollUntilVisible` of `.*Iker.*` ends without scrolling. The element it matched is 1210 wide at y=690: the row of the team screen behind.     |
-| 35.42        | `.*Hugo.*` matches the row `11, Hugo` of the team screen, bounds [0,646][1210,690].                                                             |
-| 36.35        | The tap goes to (605, 668). The form is now there, with the button «Mi equipo es visitante» (y 630 to 673).                                     |
+| Time (22:05) | Log of that run                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 34.29        | The tap on «Nuevo partido» ends. The form is still opening.                                                                                      |
+| 34.44        | `scrollUntilVisible` of `.*Iker.*` ends without scrolling. The element it matched is 1210 wide at y=690: the row of the team screen behind.      |
+| 35.42        | `.*Hugo.*` matches the row `11, Hugo` of the team screen, bounds [0,646][1210,690].                                                              |
+| 36.35        | The tap goes to (605, 668). The form is now there, with the button «Mi equipo es visitante» (y 630 to 673).                                      |
 | 54.05        | `.*Iker.*` is not found: the team screen is gone and the form was never scrolled to the call-up. The screenshot shows «Alevín A» in «Visitante». |
 
 The rows of the team screen and of the call-up are both read as `12, Iker`, so no pattern of the name tells them apart. In a passing run the same step waits about 6 seconds and matches the call-up row (904 wide, inside the form). The failure is therefore intermittent.
