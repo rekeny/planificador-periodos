@@ -1,22 +1,24 @@
 # Codex review
 
-- Date: 2026-11-30 10:48
-- Branch: fix/duplicate-match-grid against origin/main
-- Commit: 0159e83
+- Date: 2026-12-01 15:52
+- Branch: fix/dependency-advisories against origin/main
+- Commit: f8d7dce
 
-Reviewed `git diff origin/main...HEAD` at `0159e83`.
+Reviewed `git diff origin/main...HEAD` at `f8d7dce`, after reading the required documents and all files in `specs/001-planificador-v1`.
 
-**No BLOCKING, IMPORTANT or MINOR findings introduced by this branch.**
+**BLOCKING: none. IMPORTANT: none. MINOR: none.**
 
-| Category                             | Result                                                                                        |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| RF/E coverage and scope              | No findings; traceability passes.                                                             |
-| Constitution, layers and conventions | No findings.                                                                                  |
-| Test integrity                       | No existing tests deleted or modified; new tests assert navigation, Undo and persisted marks. |
-| Security                             | No findings; no added network calls, logs, SQL, dependencies or permissions.                  |
-| Explanations and reports             | No findings; SMALL-11 descriptions match the diff.                                            |
-| Simplicity and efficiency            | No findings; ownership counting is small and appropriately scoped.                            |
+| Category                                       | Result                                                                                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| RF/E implementation, coverage and scope        | No findings introduced. Traceability passes; application code and tests are unchanged.                                       |
+| Constitution, layers, conventions and glossary | No findings.                                                                                                                 |
+| Test integrity                                 | No findings. No tests deleted, skipped or weakened; audit assertions cover rejection and expiry.                             |
+| Security                                       | No findings. Dependency ranges remain satisfied; the `glob` exception includes justification, approval and an 89-day expiry. |
+| Summary and task reports                       | No findings. Reports match the diff and distinguish the dependency fix from the accepted exception.                          |
+| Simplicity, clarity and efficiency             | No findings. The change is narrowly scoped.                                                                                  |
 
-Typecheck, lint, formatting, traceability, focused/skipped-test checks and isolated ownership-registry checks passed.
+The dependency rationale agrees with the [upstream changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md) and [glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c).
 
-Jest stopped before executing tests because the read-only sandbox denied a temporary cache write (`EPERM`). The reported full verification result was therefore not independently reproduced. Simulator/device verification of the fix remains pending.
+Validation passed: types, lint, changed JSON/Markdown formatting, traceability, focused/skipped-test scan, dependency-tree checks and branch secret scan.
+
+**Validation limits:** Jest stopped before executing tests because the sandbox prevents cache writes. Network restrictions blocked fresh npm/OSV scans and CI inspection. The recorded full verification was therefore not independently reproduced; traceability alone does not prove every existing RF/E assertion is sufficient.
