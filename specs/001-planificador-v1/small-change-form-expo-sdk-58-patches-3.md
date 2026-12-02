@@ -18,7 +18,7 @@ Three Expo packages move to the versions that Expo now expects within SDK 58, wi
 
 ## Why
 
-Expo published new SDK 58 releases today (2026-12-02, between 15:45 and 15:49 UTC), so `npx expo-doctor` reports 3 outdated packages and `scripts/verify.sh` fails with no change of ours. It showed up on PR 45 (SMALL-17): the 380 suites and 4546 tests passed in its CI, and only the Expo Doctor step failed. `main` was green at 06:30 UTC the same day, before the releases. The same thing happened in the first and second rounds (`small-change-form-expo-sdk58-patches.md` and `small-change-form-expo-sdk-58-patches.md`).
+Expo published new SDK 58 releases today (2026-12-02, between 15:45 and 15:49 UTC), so `npx expo-doctor` reports 3 outdated packages and `scripts/verify.sh` fails with no change of ours. It showed up on PR 45 (SMALL-17): the 380 suites and 4546 tests passed in its CI, and only the Expo Doctor step failed. `main` was green at 06:30 UTC the same day, before the releases. The same thing happened in the first and second rounds (`small-change-expo-sdk58-patches.md` and `small-change-form-expo-sdk-58-patches.md`).
 
 `@expo/ui` is the one that deserves attention: it is a minor release and the app uses it in `src/ui/date-time-field.tsx` and `src/ui/date-time-field-android.tsx` (the time and date pickers). Its changelog for 58.1.0 (read on 2026-12-02) lists only Android items: a `contrastLevel` option on the Compose `Host`, a `BottomSheet` fix, custom-font weights in `Text` and `TextInput`, `LazyColumn` and `LazyRow` fixes, and a `visible-password` keyboard fix. None names the date or time pickers. `expo` and `expo-router` are patch releases within the lines already installed.
 

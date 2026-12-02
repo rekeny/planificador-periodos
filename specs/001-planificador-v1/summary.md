@@ -1228,3 +1228,5 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **To check it.** `npm ci`, then `npx expo install --check` ("Dependencies are up to date"), `npx expo-doctor` (20/20) and `npm run verify`. To look at the pickers: build the app on an Android emulator and open the date and the time field of a match.
 
 **Pending.** The Android date and time pickers were not checked on a device (no emulator available here). The new versions are only hours old. PR 45 (SMALL-17) must be updated with `main` after this PR is merged.
+
+**Review.** Codex found no blocking or important finding; its one minor finding (a wrong file name in a link of the form) is fixed. The Security audit passed: the 76 lockfile entries match the registry checksums, none has an install script, and `noxcturnal` (a native addon moved from 0.1.14 to 0.2.2, only used by Metro at build time) was read and has no network or process code. Their sandbox could not run the full verification or the Android pickers; that evidence is the local clean-worktree `npm run verify` and the CI of the PR.
