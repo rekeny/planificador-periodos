@@ -2567,3 +2567,29 @@ Security role, commit `0e02317`. Audited because the change touches dependencies
 - **Checks run:** `osv-scanner` "No issues found"; `check-npm-audit` passes; full `npm audit` has no high or critical advisory.
 - **Minor, fixed:** the form omitted the Expo CLI copy of `ws` (same as the Codex finding).
 - **Residual risk (accepted in the form):** `ws` 8.23.1 was published on 2026-11-27, four days before the change; the checksum matches the registry and there are no install scripts.
+
+## Android check of the double tap and of the links to the running app (2026-12-01)
+
+Done by the assistant on `main` at `592a889` (after PR 39, 40 and 43), with a Release build (`npx expo run:android --variant release`, built for `arm64-v8a` only to save disk) on a new emulator `Medium_Phone_API_37.0` (Google Play system image `android-37.0`, arm64). No code or configuration changed. It closes the Android part left open by "Investigation of F-SMALL-9", "Implementation and verification of SMALL-11" and the Security audit of SMALL-12 («Run on Android before publishing»).
+
+**Data.** The emulator was new. The Maestro flow `e2e/us5-undo-after-call-up.yaml` was run on it first (it passed, all steps, including the restart at the end), and it left the team «Alevín A», six players and one match «Local – Visitante» with the call-up of five.
+
+**Double tap** (Maestro `doubleTapOn`, a flow written for this check in the scratchpad and not added to the repository):
+
+| Check                                                       | Result                                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| «Todos los partidos»: double tap on the match row, one Back | **Pass.** The list of matches again; the grid («Deshacer») is not on the screen. |
+| Team screen: double tap on the match row, one Back          | **Pass.** The team screen again («Partidos» visible); no grid.                   |
+
+**Links to the running app** (`adb shell am start -a android.intent.action.VIEW -d <link>`, with the app on the call-up screen of the match). Android answered «intent has been delivered to currently running top-most instance» in both cases, so the intent reached the running activity.
+
+| Link                                                | Result                                                                                                            |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `planificadorperiodos://matches/999`                | **Ignored.** The call-up screen stayed as it was (same texts before and after).                                   |
+| `planificadorperiodos://matches/1` (the open match) | **Ignored.** The call-up stayed; one Back went straight to the grid of the match (a single grid, with the marks). |
+
+**Links that start the app** (`force-stop` first): `matches/1` opens the grid of the match; `matches/999` shows «No se ha encontrado: puede que se haya borrado.»; `abc` shows «Pantalla no encontrada». One Back leaves the app in each case, as expected with a one-screen stack.
+
+**Not checked:** the same double tap on the code before SMALL-11 (to see the second grid appear on Android; there is no such build here), how fast a finger must be (Maestro's double tap is fast, but it is not a finger), a physical Android device, the Android tablet, and an «Undo after the double tap» sequence with a real mark. The Android links were sent with `adb`, as Android delivers them; no other app or notification was used.
+
+**Disk.** The first Release build filled the disk (all four ABIs); `~/Library/Developer/Xcode/DerivedData` (10 GB) was deleted with Fernando's yes to make room. The emulator was shut down and `android/` deleted afterwards.
