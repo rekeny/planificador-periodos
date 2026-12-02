@@ -2593,3 +2593,24 @@ Done by the assistant on `main` at `592a889` (after PR 39, 40 and 43), with a Re
 **Not checked:** the same double tap on the code before SMALL-11 (to see the second grid appear on Android; there is no such build here), how fast a finger must be (Maestro's double tap is fast, but it is not a finger), a physical Android device, the Android tablet, and an «Undo after the double tap» sequence with a real mark. The Android links were sent with `adb`, as Android delivers them; no other app or notification was used.
 
 **Disk.** The first Release build filled the disk (all four ABIs); `~/Library/Developer/Xcode/DerivedData` (10 GB) was deleted with Fernando's yes to make room. The emulator was shut down and `android/` deleted afterwards.
+
+## Verification of SMALL-18 (2026-12-02)
+
+Form `small-change-form-expo-sdk-58-patches-3.md`, approved by Fernando on 2026-12-02 (chat). Change: `package.json` and `package-lock.json` produced by `npx expo install --fix`, branch `fix/expo-sdk-58-patches-3`. Verified in a temporary clean worktree of the dependency change after `npm ci` (the working copy cannot run the full verification: a stale worktree under `.claude/worktrees` breaks lint and a gitignored `.expo/types/router.d.ts` gets in the way).
+
+- **Red state before the change:** on `main` (`f608ed5`) `npx expo-doctor` failed 1 of 20 checks ("packages match versions required by installed Expo SDK", 19/20): `@expo/ui` 58.0.30 (expected ~58.1.0), `expo` 58.1.0 (expected ~58.1.1) and `expo-router` 58.0.33 (expected ~58.0.34). Nothing else changed in the project.
+- **What moved:** `package.json` has only those three lines: `expo` ~58.1.0 to ~58.1.1, `expo-router` ~58.0.33 to ~58.0.34, `@expo/ui` ~58.0.30 to ~58.1.0. In `package-lock.json` 76 entries changed (version, URL and checksum; nothing in `ws` or `terser`, which stay at 7.5.14, 8.23.1 and 5.51.4):
+  - Expo's own: `@expo/ui` 58.0.30 to 58.1.0, `expo` 58.1.0 to 58.1.1, `expo-router` 58.0.33 to 58.0.34, `@expo/cli` 58.1.22 to 58.1.23, `@expo/router-server` 58.0.24 to 58.0.25, `@expo/metro` 58.0.0 to 58.1.0, `@expo/metro-config` 58.0.24 to 58.0.25, `@expo/metro-file-map` 58.0.7 to 58.0.8, `@expo/metro-runtime` 58.0.17 to 58.0.18, `babel-preset-expo` 58.0.27 to 58.0.28, `expo-file-system` 58.0.15 to 58.0.16, `expo-modules-core` 58.2.0 to 58.2.1, `expo-server` 58.1.0 to 58.1.1.
+  - `@babel/*`: 32 entries to 7.29.17 (from 7.29.7, .11, .13, .14 and .15).
+  - Others: `noxcturnal` and its 8 platform binaries `@noxcturnal/noxcturnal-*` 0.1.14 to 0.2.2 (a minor release, dependency of `@expo/metro-config`), `postcss` 8.5.33 to 8.5.34, `source-map-js` 1.2.4 to 1.3.0.
+  - New entries: a nested Metro 0.88.1 under `@expo/metro` (`metro` and 11 `metro-*` and `ob1` packages, `flow-estree` and `flow-parser` 0.340.0, `@expo/metro/metro-config` and `metro-runtime` moved from 0.87.1 to 0.88.1), plus `@types/connect` 3.4.38, `@types/source-map` 0.5.2 and `@types/ws` 7.4.7. The top-level Metro (0.87.x) stays.
+- **After the change:** `npx expo install --check`: "Dependencies are up to date". `npx expo-doctor`: 20/20 in the clean worktree (18/18 in the working copy, which skips two checks).
+- **`scripts/verify.sh`:** exit 0, "All checks passed".
+  - Types, lint, format (Prettier), focused or skipped tests: passed.
+  - Tests: 380 of 380 suites and 4543 of 4543 tests passed (including `date-time-field`). Coverage: statements 98.85%, branches 95.68%, functions 98.9%, lines 99.13%. Traceability OK (2 specs checked).
+  - Database schema and migrations: "Everything's fine". Expo Doctor: 20/20.
+  - Mutation testing: skipped, no domain changes.
+  - Dependencies: `npm audit` has no unapproved high or critical advisory; OSV-Scanner filters the approved exceptions and reports "No issues found". Secrets (gitleaks): no leaks. Static analysis (Semgrep): "All checks passed".
+- **Not run:** a device or simulator build and the Maestro flows. No Android emulator is available on this machine (`emulator` is not installed and `adb devices` lists nothing), so the Android date and time pickers (`@expo/ui`, `src/ui/date-time-field-android.tsx`) were not checked on a device. Nothing on Windows.
+
+**Result:** green. The three packages are at the versions Expo asks for. Residual risk: all the new versions are hours old (same as SMALL-15).
