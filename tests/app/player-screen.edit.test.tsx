@@ -118,6 +118,14 @@ describe("player screen, opening it from the team screen", () => {
     expect(screen.getByLabelText("Nombre").props.maxLength).toBe(40);
     expect(screen.getByLabelText("Dorsal").props.maxLength).toBe(2);
   });
+
+  it("RF-016: the edit form opens the numeric keypad on the number and capitalises each word of the name, as the new-player form", async () => {
+    await openPlayerFromTeam(s.alevin, "Juan");
+    expect(screen.getByLabelText("Dorsal").props.keyboardType).toBe(
+      "number-pad",
+    );
+    expect(screen.getByLabelText("Nombre").props.autoCapitalize).toBe("words");
+  });
 });
 
 describe("player screen, saving a new name and number", () => {
