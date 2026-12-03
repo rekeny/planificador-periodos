@@ -1,6 +1,6 @@
 # Spec 002 · Match screen improvements
 
-- **Status:** Approved <!-- Draft | Clarified | Approved | In progress | Closed -->
+- **Status:** In progress <!-- Draft | Clarified | Approved | In progress | Closed -->
 - **Level:** Large
 - **Date:** 2026-12-03
 - **Approved by:** Fernando, 2026-12-03 (chat, «Sí, apruebo»), together with the plan and the fix of review P-13

@@ -35,7 +35,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
 
 ## Documents
 
-- [ ] **T001** · ADR-008 accepted: glossary terms and the grid colour file; ADR-004's counter; spec "In progress"
+- [x] **T001** · ADR-008 accepted: glossary terms and the grid colour file; ADR-004's counter; spec "In progress"
   - Layer and files: docs · `docs/decisions/ADR-008-spec-002-glossary.md` (status "Accepted", date and Fernando's words), `docs/architecture.md` (the four glossary rows of ADR-008 and the "Visual design" sentence), `docs/decisions/ADR-004-global-ids-and-deliveries.md` (decision 1, the counter only: "the highest are RF-112, E-066 and D81 after spec 002, so the next spec starts at RF-113 and E-067", dated and with Fernando's approval; task IDs stay per spec and that bullet does not change), `specs/002-match-screen-improvements/spec.md` (status "In progress").
   - Done when: ADR-008 is "Accepted" with Fernando's approval of phase 4 quoted; the glossary has the four rows exactly as ADR-008 lists them; the "Visual design" sentence names both colour files; ADR-004 shows the new counter, dated; the spec says "In progress"; `verify.sh` is green (no code changed).
   - Scenarios (5): documentation task, no test code. What `verify.sh` and a search check instead (kinds that do not apply are marked):

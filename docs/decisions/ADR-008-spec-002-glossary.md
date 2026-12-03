@@ -1,8 +1,8 @@
 # ADR-008 · Glossary terms of spec 002 and the grid colour file
 
-- **Status:** Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **Status:** Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **Date:** 2026-12-03
-- **Decided by:** — (proposed by the Planner of spec 002; Fernando decides in phase 4)
+- **Decided by:** Fernando, 2026-12-03 (chat, «Sí, apruebo»), with the approval of spec 002 and its plan, which lists this ADR
 
 ## Context
 
