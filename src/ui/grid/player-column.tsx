@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { RowView } from "@/state/match-view";
 import { GRID_TEXT } from "@/ui/theme/grid-colors";
-import { rowBackground } from "./row-colors";
+import { GRID_LINES, rowBackground } from "./row-colors";
 
 export interface PlayerColumnProps {
   readonly rows: readonly RowView[];
@@ -24,6 +24,7 @@ export function PlayerColumn({
           key={row.entryId}
           style={[
             styles.row,
+            GRID_LINES,
             {
               height: rowHeight,
               backgroundColor: rowBackground(index, row.isInRed),

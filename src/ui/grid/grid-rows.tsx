@@ -6,7 +6,8 @@ import type { MatchView } from "@/state/match-view";
 import { ColumnHeader } from "./column-header";
 import { GridCell } from "./grid-cell";
 import type { ViewportLayout } from "./grid-layout";
-import { rowBackground } from "./row-colors";
+import { HEADER_ROW } from "@/ui/theme/grid-colors";
+import { GRID_LINES, rowBackground } from "./row-colors";
 
 const HEADER_HEIGHT = 44;
 
@@ -16,7 +17,7 @@ export function GridCorner({
 }: {
   readonly height: number;
 }): ReactElement {
-  return <View style={{ height }} />;
+  return <View style={[styles.corner, GRID_LINES, { height }]} />;
 }
 
 export function Rows({
@@ -81,4 +82,5 @@ export function HeaderRow({
 
 const styles = StyleSheet.create({
   line: { flexDirection: "row" },
+  corner: { backgroundColor: HEADER_ROW },
 });

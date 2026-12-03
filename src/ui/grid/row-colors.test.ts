@@ -3,7 +3,7 @@
 //   rowBackground(index: number, isInRed: boolean): string
 //   cellStyle(cell: CellView, rowBackground: string): a React Native style, an object or an array
 //     (the tests flatten it), with the cell's `backgroundColor` and its borders; no size.
-// The alternating shading of the rows that are not in red is T008: here every such row is ROW_BASE.
+// T008 (RF-095): the rows that are not in red alternate ROW_BASE and ROW_SHADE by their index.
 import { StyleSheet } from "react-native";
 
 import type { CellState } from "@/domain/grid";
@@ -25,10 +25,28 @@ describe("rowBackground", () => {
     },
   );
 
-  it.each([0, 1, 2, 3])(
-    "RF-098: a row that is not in red at index %i is ROW_BASE (T008 shades the odd ones)",
+  // T008 S12 (RF-095): the rows that are not in red alternate from the first row, by their index.
+  it.each([
+    [0, ROW_BASE],
+    [1, ROW_SHADE],
+    [2, ROW_BASE],
+    [3, ROW_SHADE],
+    [4, ROW_BASE],
+    [5, ROW_SHADE],
+    [100, ROW_BASE],
+    [101, ROW_SHADE],
+  ])(
+    "RF-095: a row that is not in red at index %i is %s (even ROW_BASE, odd ROW_SHADE)",
+    (index, expected) => {
+      expect(rowBackground(index, false)).toBe(expected);
+    },
+  );
+
+  it.each([0, 1, 2, 3, 4, 5])(
+    "RF-098 RF-095: a row in red at index %i is never ROW_BASE or ROW_SHADE, whatever the shading of its index",
     (index) => {
-      expect(rowBackground(index, false)).toBe(ROW_BASE);
+      expect(rowBackground(index, true)).not.toBe(ROW_BASE);
+      expect(rowBackground(index, true)).not.toBe(ROW_SHADE);
     },
   );
 });

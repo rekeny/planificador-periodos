@@ -5,6 +5,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { Column } from "@/domain/column";
 import type { ColumnView } from "@/state/match-view-grid";
+import { GRID_TEXT, HEADER_ROW } from "@/ui/theme/grid-colors";
+import { GRID_LINES } from "./row-colors";
 
 export interface ColumnHeaderProps {
   readonly column: ColumnView;
@@ -50,7 +52,7 @@ export function ColumnHeader({
 }: ColumnHeaderProps): ReactElement {
   const title = useColumnTitle(column.column);
   return (
-    <View style={[styles.header, { width: cellWidth, height }]}>
+    <View style={[styles.header, GRID_LINES, { width: cellWidth, height }]}>
       <Text style={styles.text}>{title}</Text>
       <HeaderMark column={column} />
     </View>
@@ -58,7 +60,11 @@ export function ColumnHeader({
 }
 
 const styles = StyleSheet.create({
-  header: { alignItems: "center", justifyContent: "center" },
-  mark: { fontSize: 14, fontWeight: "700" },
-  text: { fontSize: 16, fontWeight: "600" },
+  header: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: HEADER_ROW,
+  },
+  mark: { fontSize: 14, fontWeight: "700", color: GRID_TEXT },
+  text: { fontSize: 16, fontWeight: "600", color: GRID_TEXT },
 });
