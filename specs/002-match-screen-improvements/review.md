@@ -131,8 +131,8 @@ By the reviewer subagent, with a clean context. Inputs: `spec.md`, `plan.md` ("R
 
 | #    | Finding                                                                                                             | Severity | Status |
 | ---- | ------------------------------------------------------------------------------------------------------------------- | -------- | ------ |
-| P-13 | On a 375-point phone the locked toolbar (373 points) may wrap to a second line that the unlocked one (348) does not | Minor    | Open   |
-| P-14 | T001's ADR-008 line says "Fernando's approval of phase 4 quoted" while the approval commit is outside the task list | Minor    | Open   |
+| P-13 | On a 375-point phone the locked toolbar (373 points) may wrap to a second line that the unlocked one (348) does not | Minor    | Fixed  |
+| P-14 | T001's ADR-008 line says "Fernando's approval of phase 4 quoted" while the approval commit is outside the task list | Minor    | Fixed  |
 
 **P-13.** The plan's own estimate: without an overtime the toolbar is about 348 points unlocked and about 373 locked («Desbloquear» is three letters longer than «Bloquear»), on a 375-point screen with 2 points to spare, and "may wrap to two". On a 360-point Android phone it certainly wraps. That adds a line of height only while locked, which makes the grid shorter, against RF-110 ("the lock adds no height") and against T014's test (grid container height the same locked and unlocked), which cannot see it because Jest has no layout. Fix: reserve the same width for «Bloquear» and «Desbloquear» (a shared `minWidth` or the same fixed slot), or say in T014 and in RF-110's reading that the toolbar of a phone may take a second line while locked and check the grid's height budget (RF-079 only asks the periods to fit across), and keep the T020 line.
 
@@ -141,3 +141,5 @@ By the reviewer subagent, with a clean context. Inputs: `spec.md`, `plan.md` ("R
 ### Verdict (re-check)
 
 All twelve findings are fixed, RF-112 and E-066 are covered, and I found no contradiction between spec, plan, tasks, ADR-008 and ADR-004. There is no blocking or important finding open. P-13 and P-14 are minor and can be fixed in the plan or accepted. Phase 4 can be approved: record the approval in `spec.md` and `plan.md` with the "002: approval recorded" commit, then start T001.
+
+**Approval, 2026-12-03.** Fernando approved the spec and the plan in the chat («Sí, apruebo»), with P-13 fixed as proposed: «Bloquear» and «Desbloquear» share one slot with the same minimum width (plan.md "Review fixes", T014, T020). P-14 is closed by the commit "002: approval recorded", which sets the spec and the plan to "Approved"; T001 sets the spec to "In progress".

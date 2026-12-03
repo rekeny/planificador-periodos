@@ -1,9 +1,9 @@
 # Spec 002 · Match screen improvements
 
-- **Status:** Clarified <!-- Draft | Clarified | Approved | In progress | Closed -->
+- **Status:** Approved <!-- Draft | Clarified | Approved | In progress | Closed -->
 - **Level:** Large
 - **Date:** 2026-12-03
-- **Approved by:** —
+- **Approved by:** Fernando, 2026-12-03 (chat, «Sí, apruebo»), together with the plan and the fix of review P-13
 - **Source:** Fernando's request of 2026-12-03, after testing the app on the iPad, translated from Spanish (see "Source request" below), and his first answers in the chat the same day (see Clarifications).
 
 ## Purpose and principles
