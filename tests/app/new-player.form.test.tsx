@@ -90,6 +90,26 @@ describe("new-player form, opening it", () => {
     expect(screen.getByLabelText("Dorsal").props.maxLength).toBe(2);
   });
 
+  it("RF-016: the number field opens the numeric keypad and the name field does not", async () => {
+    await openPlayerFormAlone(alevin);
+    expect((await screen.findByLabelText("Dorsal")).props.keyboardType).toBe(
+      "number-pad",
+    );
+    expect(screen.getByLabelText("Nombre").props.keyboardType).not.toBe(
+      "number-pad",
+    );
+  });
+
+  it("RF-016: the name field capitalises the first letter of every word and the number field does not", async () => {
+    await openPlayerFormAlone(alevin);
+    expect((await screen.findByLabelText("Nombre")).props.autoCapitalize).toBe(
+      "words",
+    );
+    expect(screen.getByLabelText("Dorsal").props.autoCapitalize).not.toBe(
+      "words",
+    );
+  });
+
   it("RF-016 E-022: a 40-character name is saved and no message is shown at the limit", async () => {
     await openPlayerFormAlone(alevin);
     await screen.findByLabelText("Nombre");

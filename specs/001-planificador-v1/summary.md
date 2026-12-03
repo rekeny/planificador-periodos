@@ -1211,6 +1211,25 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 
 **To check it.** Run the flow `e2e/us5-undo-after-call-up.yaml` on an Android emulator for data, then, with the call-up open, `adb shell am start -a android.intent.action.VIEW -d "planificadorperiodos://matches/999" com.fernando.planificadorperiodos`: the screen must not change.
 
+## SMALL-17: the player form asks for a numeric keypad and capitalises names (2026-12-02)
+
+**Before.** On the iPad, creating a player meant typing the shirt number on the full keyboard and pressing Shift by hand for every surname.
+
+**What was done.** In the player form (new player, new player from a match, edit player), the shirt number field now opens the numeric keypad and the name field capitalises the first letter of every word, so after a space the next letter is already a capital. What is saved does not change: the limits and the validation of RF-016 are the same, and «00» can still be typed.
+
+**Decisions and why.**
+
+- `src/ui/player-form.tsx` gets two props, `keyboardType="number-pad"` (the value the score fields already use) and `autoCapitalize="words"`. They are hints for the system keyboard, so the code computes and rewrites nothing. The coach can still type a lower-case letter (for example «de la Torre») with Shift.
+- The team and match name fields were not changed: they were not asked for. They would be the same one-line change if wanted.
+
+**To learn.** In React Native, `TextInput` accepts hints that the phone's keyboard follows: `keyboardType` chooses the layout (`number-pad` is digits only) and `autoCapitalize` chooses when it starts a capital (`words` after each space). The keyboard applies them, so Jest can only check that the props are set, not that the keypad appears.
+
+**To check it.** On the iPad: «Nuevo jugador», tap «Dorsal» (the numeric keypad appears), tap «Nombre» and type «juan perez» (it shows «Juan Perez» without Shift). `npm test -- new-player.form player-screen.edit` runs the 3 new tests.
+
+**Pending.** The check on the iPad. Android keyboards are not covered (Gboard honours both hints, but it was not tried). Locally `scripts/verify.sh` does not pass for reasons outside the change (a local generated types file, a stale worktree in `.claude/worktrees` and three package versions one patch behind); the CI runs it on a clean checkout.
+
+**Review.** Codex found no blocking finding; its only finding (the verification output and this summary were missing) is fixed. Its sandbox could not run Jest or the full verification.
+
 ## SMALL-18: the Expo SDK 58 packages are updated (third round) (2026-12-02)
 
 **Before.** Expo published new SDK 58 releases on 2026-12-02, so `npx expo-doctor` failed one check (19 of 20) and `scripts/verify.sh` failed with no change of ours; it showed up on PR 45 (SMALL-17), whose tests passed. Three packages were out of date: `expo` 58.1.0, `expo-router` 58.0.33 and `@expo/ui` 58.0.30. It is the third time this happens within SDK 58.
