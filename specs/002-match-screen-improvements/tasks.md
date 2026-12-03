@@ -72,13 +72,13 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
 
 ## US3 · See a player in red at a glance (P1)
 
-- [ ] **T003** · State: the spec 002 examples of the row in red, through the view (RF-098, RF-101, E-043, E-044, E-045, E-046, E-048)
+- [x] **T003** · State: the spec 002 examples of the row in red, through the view (RF-098, RF-101, E-043, E-044, E-045, E-046, E-048)
   - Layer and files: state · test `src/state/match-view.red-row.examples.test.ts` (new), using the existing grid builders of `tests/support/` without changing them. No production code: spec 002 does not change who is in red (RF-098), so these tests are green when written; the Test designer records that in the commit body, with the reason (`plan.md`, "Test strategy").
   - Done when: one `it.each` table, one row per example, through `evaluateWarnings` and `buildMatchView`, asserts exactly what each example states at the view level: E-043 (Juan's row `isInRed`, no other; only Juan's P5 `isLightRed`, his P6 not; P1–P5 headers `incomplete`, P6 none; `ruleImpossible`; legend `["lightRedCell", "playerInRed", "incompletePeriod"]` in the domain's order; counter J 5 · D 1), E-044 (Pedro only), E-045 (nobody, legend without `playerInRed`), E-046 (after Juan's P4 is emptied: nobody in red, Juan's P4 and P5 `isLightRed`), E-048 (6 periods + 1 overtime: Juan in red, P6 and OT1 never `isLightRed`, header of P6 and OT1 without a mark, counter J 6 · D 1); every file under 250 lines.
   - Scenarios (8): all at the view level (`evaluateWarnings` then `buildMatchView`), `it.each` table with one row per example, plus two plain tests. Green when written (nothing in the code changes), so the Test designer breaks the code on purpose, one change at a time, and checks each table row can fail: (a) `isInRed` always false in the row view, (b) `isLightRed` also true for P6 and OT1, (c) `playerInRed` dropped from the legend, (d) a header mark on a free period; each break is reverted and written in the commit body, as T098 of spec 001 did.
     - Happy path:
       - **S1** · unit · RF-098 RF-101 E-043: 6 periods, 10 players, Juan X in P1, P2, P3, P4, P6. Only Juan's row `isInRed`; only his P5 `isLightRed`, his P6 not; P1–P5 headers `incomplete`, P6 none; `ruleImpossible` true; legend `["lightRedCell", "playerInRed", "incompletePeriod"]` in that order; his counter 5 played and 1 rested.
-      - **S2** · unit · RF-098 E-044: 6 periods, P1–P5 with 5 X each, Pedro only an X in P1: Pedro `isInRed`, the rows of players who meet both minimums are not, nobody has a light red cell.
+      - **S2** · unit · RF-098 E-044: 6 periods, P1–P5 with 5 X each, Pedro only an X in P1: Pedro `isInRed`, only Pedro's row is in red; no other row is. The test also pins the light red cells 101:P2, 101:P4, 102:P2 and 102:P4 (rule of E-001 of spec 001).
     - Boundaries:
       - **S3** · unit · RF-098 RF-101 E-045: the situation of E-005 of spec 001 (6 periods, 12 players, P5 with 3 X, Pedro only an X in P1): no row `isInRed`, Pedro's included; the legend has no `playerInRed`.
       - **S4** · unit · RF-098 E-046: from E-043 with Juan's P4 emptied: nobody `isInRed`; Juan's P4 and P5 `isLightRed`; the legend loses `playerInRed` and keeps `lightRedCell`.
@@ -91,7 +91,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
       - **S8** · unit · RF-098 E-043 E-046: the same grid before and after the tap on Juan's P4, built twice: `isInRed` goes true then false, and a third view after tapping P4 again goes true.
     - Interruptions: not applicable (no saving here; the view is rebuilt the same way after reopening a match).
     - Mistakes: not applicable.
-  - Pending: nothing.
+  - Pending: nothing. Green when written, as expected; the four deliberate breaks (a)-(d) were run and reverted, see the commit body.
 
 - [ ] **T004** · UI: `Rows`, `HeaderRow` and `GridCorner` out of `match-grid.tsx`, with no change in what is drawn
   - Layer and files: UI · `src/ui/grid/grid-rows.tsx` (new: `Rows` and `HeaderRow` moved from `match-grid.tsx`, and `GridCorner`, the empty view above the player column, today inline in `MatchGrid`), `src/ui/grid/match-grid.tsx` (imports them). No new prop, style or behaviour. Added after the phase 4 review (P-03): later tasks add props to these pieces, and `match-grid.tsx` (231 lines, `MatchGrid` about 55) would pass the limits.
