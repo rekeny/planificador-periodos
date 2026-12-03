@@ -1,0 +1,82 @@
+import type { ReactElement } from "react";
+import { StyleSheet, View } from "react-native";
+
+import type { Cell } from "@/domain/grid";
+import type { MatchView } from "@/state/match-view";
+import { ColumnHeader } from "./column-header";
+import { GridCell } from "./grid-cell";
+import type { ViewportLayout } from "./grid-layout";
+
+const HEADER_HEIGHT = 44;
+
+/** The empty space above the player column: as tall as the header row, so the rows of both sides line up. */
+export function GridCorner({
+  height,
+}: {
+  readonly height: number;
+}): ReactElement {
+  return <View style={{ height }} />;
+}
+
+export function Rows({
+  view,
+  layout,
+  onTapCell,
+  onLongPressCell,
+}: {
+  readonly view: MatchView;
+  readonly layout: ViewportLayout;
+  readonly onTapCell: (cell: Cell) => void;
+  readonly onLongPressCell: (cell: Cell) => void;
+}): ReactElement {
+  return (
+    <>
+      {view.rows.map((row) => (
+        <View key={row.entryId} style={styles.line}>
+          {row.cells.map((cell) => (
+            <GridCell
+              key={cell.key}
+              cell={cell}
+              playerName={row.name}
+              cellWidth={layout.cellWidth}
+              rowHeight={layout.rowHeight}
+              onTapCell={onTapCell}
+              onLongPressCell={onLongPressCell}
+            />
+          ))}
+        </View>
+      ))}
+    </>
+  );
+}
+
+export function HeaderRow({
+  view,
+  cellWidth,
+  onMeasured,
+}: {
+  readonly view: MatchView;
+  readonly cellWidth: number;
+  readonly onMeasured: (height: number) => void;
+}): ReactElement {
+  return (
+    <View
+      testID="grid-header-row"
+      style={styles.line}
+      onLayout={(event) => onMeasured(event.nativeEvent.layout.height)}
+    >
+      {view.columns.map((column) => (
+        <ColumnHeader
+          key={column.key}
+          column={column}
+          cellWidth={cellWidth}
+          height={HEADER_HEIGHT}
+        />
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  line: { flexDirection: "row" },
+});

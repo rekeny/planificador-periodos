@@ -93,7 +93,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
     - Mistakes: not applicable.
   - Pending: nothing. Green when written, as expected; the four deliberate breaks (a)-(d) were run and reverted, see the commit body.
 
-- [ ] **T004** · UI: `Rows`, `HeaderRow` and `GridCorner` out of `match-grid.tsx`, with no change in what is drawn
+- [x] **T004** · UI: `Rows`, `HeaderRow` and `GridCorner` out of `match-grid.tsx`, with no change in what is drawn
   - Layer and files: UI · `src/ui/grid/grid-rows.tsx` (new: `Rows` and `HeaderRow` moved from `match-grid.tsx`, and `GridCorner`, the empty view above the player column, today inline in `MatchGrid`), `src/ui/grid/match-grid.tsx` (imports them). No new prop, style or behaviour. Added after the phase 4 review (P-03): later tasks add props to these pieces, and `match-grid.tsx` (231 lines, `MatchGrid` about 55) would pass the limits.
   - Done when: `match-grid.tsx` is under 180 lines and `MatchGrid` under 45; `grid-rows.tsx` holds the three pieces; every existing test of `src/ui/grid/` and `tests/app/` passes unchanged, the source test `src/ui/grid/match-grid.source.test.ts` included (if it reads `match-grid.tsx` for something that moved, it reads `grid-rows.tsx` too, with the same assertion); `verify.sh` is green.
   - Scenarios (5): a refactor with no new behaviour; the existing tests are the check. Tests that are written or changed here are characterisation tests, green before and after the move:
@@ -109,7 +109,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
     - Mistakes:
       - **S4** · source · RF-077 RF-076: `match-grid.source.test.ts` reads `grid-rows.tsx` too (its `FILES` list gains it), with the same assertions: type-only imports from the domain and the state, no data layer, no store, no `Platform`, no `TABLET_MIN_SHORT_SIDE`.
       - **S5** · check · none: break on purpose, then revert: removing the corner's `height: headerRowHeight` makes S2 fail; swapping two cells in `Rows` makes S3 fail. `match-grid.tsx` is under 180 lines and `MatchGrid` under 45 (ESLint and a read of the file).
-  - Pending: nothing.
+  - Pending: nothing. `cellStyle` named in plan.md is not part of this task (it belongs to `row-colors.ts`, a later task). `match-grid.tsx` is 169 lines, `grid-rows.tsx` 82.
 
 - [ ] **T005** · UI: the grid colours, the banner's colour as a constant, and their WCAG contrast (RF-096, RF-099, RF-100)
   - Layer and files: UI · `src/ui/theme/grid-colors.ts` (new: `GRID_TEXT`, `ROW_BASE`, `ROW_SHADE`, `HEADER_ROW`, `GRID_LINE`, `HINT_BACKGROUND`, `HINT_TEXT`, `UNLOCK_PROGRESS`, `UNLOCK_TRACK`, `LOCKED_TEXT`, values of `plan.md`, "Colours"), `src/ui/theme/warning-colors.ts` (new `RED_ROW` `#fca5a5`, `LIGHT_RED_BORDER` `#b91c1c` and `WARNING_BANNER` `#fecaca`; `LIGHT_RED` becomes `#fee2e2`; **`RED` stays until T006**, review P-01), `src/ui/warnings/rule-impossible-banner.tsx` (imports `WARNING_BANNER` instead of its literal, same colour), `src/ui/grid/grid-toolbar.tsx` (its disabled grey literal becomes `LOCKED_TEXT`, same colour), tests `src/ui/theme/grid-colors.test.ts` (new) and `src/ui/theme/warning-colors.test.ts`. The contrast computation (relative luminance of WCAG 2.x) lives inside the test file, not in `tests/support/`.
