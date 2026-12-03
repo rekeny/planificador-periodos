@@ -1,8 +1,8 @@
 # Planificador de periodos
 
-An iOS and Android app that helps youth basketball coaches plan which periods each player plays. It warns when the plan breaks the rules of the format (4, 6 or 8 periods), without ever blocking. It works offline and all data stays on the device. The app is in Spanish.
+An iOS and Android app that helps youth basketball coaches plan which periods each player plays. It warns when the plan breaks the rules of the format (4, 6 or 8 periods) and never blocks the coach, except that a period never has more than 5 X. It works offline and all data stays on the device. The app is in Spanish.
 
-**Status:** in development. Phase 0 sets up the project; the first feature arrives with spec 001.
+**Status:** version 1 (spec 001) is finished and closed. It is not published in the stores yet.
 
 ## How it is built
 
@@ -16,7 +16,8 @@ Requirements:
 
 - macOS with Xcode and an iOS simulator;
 - Android Studio with an emulator;
-- Node, in the version of `.nvmrc`;
+- Node 22 or later, in the version of `.nvmrc`;
+- Maestro 2.7.0 or later, from maestro.dev, for the end-to-end flows in `e2e/`;
 - CocoaPods;
 - gitleaks, osv-scanner and semgrep (`brew install cocoapods gitleaks osv-scanner semgrep`).
 
@@ -25,6 +26,7 @@ npm install
 npm run ios       # iOS simulator
 npm run android   # Android emulator
 npm run verify    # full verification
+maestro test e2e/<flow>.yaml   # one end-to-end flow, on a Release build
 ```
 
 ## Structure
@@ -36,10 +38,16 @@ src/state/    match session and undo
 src/data/     database and repositories
 src/domain/   rules of the regulations, pure
 src/i18n/     Spanish texts
-specs/        one folder per spec
+tests/        tests outside src: screens, scripts, plugins, setup and helpers
+e2e/          Maestro flows
+plugins/      config plugins for native settings
+scripts/      verification, review and tooling scripts
+specs/        one folder per spec, and small changes in specs/small-changes/
 docs/         constitution, architecture, security and decisions
 .agents/      agent roles and templates
 ```
+
+The full structure is in [`docs/architecture.md`](docs/architecture.md), "Structure".
 
 ## Licence
 

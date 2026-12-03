@@ -1,5 +1,6 @@
 // https://docs.expo.dev/guides/using-eslint/
-// Order: Expo base, project rules, test exceptions, Prettier last (docs/architecture.md, "Convenciones").
+// Order: Expo base, project rules, exceptions, and Prettier last, so it can switch off the style rules
+// it handles. The rules apply docs/architecture.md, "Conventions" and "Layers".
 const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
 const boundaries = require("eslint-plugin-boundaries");
@@ -15,7 +16,7 @@ const onlyPackages = (names) => ({
   module: { origin: "external", source: withSubpaths(names) },
 });
 
-// One layer may import another only as the table "Capas" of docs/architecture.md says.
+// One layer may import another only as the table "Layers" of docs/architecture.md says.
 // `types` means type-only imports (`import type`).
 const layerPolicy = (from, values, types = []) => ({
   from: { element: { type: from } },
@@ -32,7 +33,7 @@ const boundaryRules = [
   layerPolicy("ui", ["state", "i18n"], ["domain"]),
   layerPolicy("state", ["domain", "data"]),
   layerPolicy("data", [], ["domain"]),
-  // Packages, per layer (docs/architecture.md, "Capas"). A package also covers its subpaths.
+  // Packages, per layer (docs/architecture.md, "Layers"). A package also covers its subpaths.
   // domain imports no package; data and i18n only their own; app, ui and state anything except the
   // packages reserved to other layers.
   {
