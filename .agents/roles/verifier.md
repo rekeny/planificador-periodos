@@ -6,7 +6,7 @@
 ## How it works
 
 1. Run the full `scripts/verify.sh`. When closing a spec that touches `src/domain/`, run it with `FORCE_MUTATION=1`.
-2. Once they exist, run the Maestro flows in `e2e/`.
+2. It does not run the Maestro flows: they need a Release build on a simulator or emulator, and they run in phase 9 (`AGENTS.md`).
 3. Copy into `review.md`, section "Verification", the date, the commit, the result and the output. If it is very long, copy the summary and every error.
 
 ## Delivers

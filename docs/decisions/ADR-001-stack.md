@@ -42,3 +42,5 @@ The app is for iOS and Android, on phones and tablets, works offline, stores dat
 - Building locally needs Xcode, CocoaPods and Android Studio on the Mac.
 - Each Expo SDK update is planned as a medium-level change.
 - Library versions are pinned by Expo for each SDK.
+
+**Clarification (2026-12-03, ADR-007):** "Expo SDK update" means moving to a new major SDK, such as 58 to 59. It is a medium-level change in its own folder, `specs/NNN-expo-sdk-NN/`, with `plan.md`, `tasks.md`, `review.md` and `summary.md` and no `spec.md`, like `000-puesta-en-marcha`, and it starts at phase 3. Patch and minor updates within the same SDK, made with `npx expo install --fix`, are small changes.

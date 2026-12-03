@@ -38,8 +38,9 @@
    - when it is done.
 5. Order the tasks: domain first, then data, state and interface.
 6. Group them by story, with a checkpoint at the end of each.
-7. Every RF and every E appears in at least one task.
-8. The last task is always the closing one: full verification, review, `summary.md` and status "Closed".
+7. If the spec is too large for one PR, propose splitting it into deliveries: each one a set of stories or layers that can be verified on its own, with its tasks under a delivery heading in `tasks.md` and its own checkpoint. The developer decides whether to split. Before a later delivery starts, review its part of the plan as `AGENTS.md`, "Deliveries", says.
+8. Every RF and every E appears in at least one task.
+9. The last task is always the closing one: full verification, review, `summary.md` and status "Closed".
 
 ## Forbidden
 

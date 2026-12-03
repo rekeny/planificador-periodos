@@ -8,7 +8,7 @@ Non-negotiable principles. Every spec, plan or code change respects them. They o
 2. **Nothing changes by itself.** The app does not modify marks on its own. Marks are only deleted when the coach confirms it.
 3. **Offline and no data leaving.** Everything is stored on the device. No accounts, sync, analytics, third-party SDKs or network calls.
 4. **Every tap is saved at once.** If the app closes mid-match, everything is as it was on return.
-5. **Children's data.** The app stores children's names. They never leave the device or appear in logs, and Android automatic backup is disabled.
+5. **Children's data.** The app stores children's names. They never leave the device or appear in logs, and they are kept out of the system backups of Android and iOS.
 6. **Simple.** Little data and few taps. Nothing "just in case": generalise when a second real case appears.
 7. **In Spanish.** The interface is only in Spanish and its texts live in `src/i18n/es.json`.
 
@@ -29,7 +29,8 @@ Non-negotiable principles. Every spec, plan or code change respects them. They o
 
 ## Change log
 
-| Date       | ADR              | Change                                        |
-| ---------- | ---------------- | --------------------------------------------- |
-| 2026-11-10 | ADR-001, ADR-002 | Initial version                               |
-| 2026-11-11 | ADR-003          | Translated into English; principles unchanged |
+| Date       | ADR              | Change                                                                             |
+| ---------- | ---------------- | ---------------------------------------------------------------------------------- |
+| 2026-11-10 | ADR-001, ADR-002 | Initial version                                                                    |
+| 2026-11-11 | ADR-003          | Translated into English; principles unchanged                                      |
+| 2026-12-03 | ADR-007          | Principle 5 names the iOS backups as well as Android's; the principle is unchanged |

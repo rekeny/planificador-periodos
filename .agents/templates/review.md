@@ -26,6 +26,15 @@ Full file: [codex-review.md](codex-review.md)
 | #   | Finding | Severity | Status |
 | --- | ------- | -------- | ------ |
 
+## Maestro (phase 9)
+
+- Date and commit:
+- Build: <Release build and how it was made>
+- Platform: <simulator or emulator, model and OS version>
+
+| Flow | Result | Notes |
+| ---- | ------ | ----- |
+
 ## Verdict
 
 - [ ] No open blocking finding

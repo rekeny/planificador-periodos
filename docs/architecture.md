@@ -25,8 +25,8 @@ The exact versions are those in `package-lock.json`. Expo picks the ones compati
 ## How it runs
 
 - **Local development builds.** `npm run ios` and `npm run android` build the app with Xcode or Android Studio, install it on the simulator or emulator and start Metro, the server that serves the JavaScript code. Local builds do not use EAS quota.
-- **Expo Go is not used.** During the move to SDK 58, Expo Go on the phone is still on SDK 57, and Expo recommends it only for learning.
-- **`ios/` and `android/` are not versioned.** Expo generates them from `app.json` (Continuous Native Generation). Any native setting goes in `app.json` or a config plugin, never by hand in those folders.
+- **Expo Go is not used.** The app needs its own development build: `app.config.js` and the config plugin in `plugins/` change the native project, and Expo Go, an app already built, cannot load them. `expo-dev-client` gives the same quick reload inside our own build.
+- **`ios/` and `android/` are not versioned.** Expo generates them at prebuild from `app.json`, `app.config.js` and the config plugins in `plugins/` (Continuous Native Generation). Any native setting goes there, never by hand in those folders.
 
 ## Structure
 
@@ -47,6 +47,7 @@ tests/
 e2e/              Maestro flows
 plugins/          config plugins that write native settings at prebuild
 specs/            one folder per spec
+  small-changes/  one folder per small change (AGENTS.md, "Change levels")
 docs/             constitution, architecture, security and decisions
 .agents/          agent roles and templates
 .claude/agents/   Claude Code subagents, which point to .agents/roles
@@ -83,16 +84,13 @@ The interface never computes rules.
 - **Strict TypeScript:** no `any`, explicit types on everything exported and `noUncheckedIndexedAccess`.
 - **Pure domain:** functions without side effects or state, which receive data and return new data. For expected cases they do not throw: they return the result.
 - **One responsibility** per file and per function. ESLint limits:
-  - complexity 10 at most;
-  - 250 lines per file;
-  - 60 lines per function (not applied to tests);
-  - 4 parameters;
-  - 3 levels of nesting.
+  - 250 lines per file, in `src/`, `tests/`, `scripts/` and `plugins/`;
+  - in `src/` only: complexity 10 at most, 60 lines per function (not applied to tests), 4 parameters and 3 levels of nesting.
 - **Function components with hooks,** with typed props and no business logic inside.
 - **Data only through repositories.** Never SQL built by concatenating text.
 - **Nothing "just in case":** generalise when a second real case appears.
 - **Comments** for the why, not the what.
-- **Formatting** with Prettier, with no custom configuration.
+- **Formatting** with Prettier and its default style. `.prettierignore` only leaves out the migrations that drizzle-kit generates in `src/data/migrations/`.
 - **Names:**
   - files in kebab-case, such as `rule-window.ts`;
   - components and types in PascalCase;
@@ -101,7 +99,7 @@ The interface never computes rules.
 - **Named exports.** The default export is only used in the routes of `src/app/`, because Expo Router requires it.
 - **No `console` in `src/`,** because logs could contain player data.
 - **No network calls:** `fetch`, `XMLHttpRequest`, `WebSocket` and `EventSource` are forbidden.
-- **No comments that disable rules:** neither `eslint-disable` nor `@ts-ignore`.
+- **No comments that disable rules:** no `eslint-disable`, `@ts-ignore`, `@ts-expect-error` or `@ts-nocheck`.
 - **Interface texts** only in `src/i18n/es.json`. ESLint forbids loose text in JSX.
 
 ## Glossary
