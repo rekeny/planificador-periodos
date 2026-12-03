@@ -62,6 +62,7 @@ export function PlayerForm({
         accessibilityLabel={t("player.field.name")}
         value={name}
         onChangeText={setName}
+        autoCapitalize="words"
         maxLength={NAME_MAX_LENGTH}
         style={styles.input}
       />
@@ -73,6 +74,7 @@ export function PlayerForm({
         accessibilityLabel={t("player.field.number")}
         value={number}
         onChangeText={setNumber}
+        keyboardType="number-pad"
         maxLength={NUMBER_MAX_LENGTH}
         style={styles.input}
       />

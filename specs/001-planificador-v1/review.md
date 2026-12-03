@@ -2594,6 +2594,33 @@ Done by the assistant on `main` at `592a889` (after PR 39, 40 and 43), with a Re
 
 **Disk.** The first Release build filled the disk (all four ABIs); `~/Library/Developer/Xcode/DerivedData` (10 GB) was deleted with Fernando's yes to make room. The emulator was shut down and `android/` deleted afterwards.
 
+## Codex review of SMALL-17 (2026-12-02)
+
+Source: `specs/001-planificador-v1/codex-review.md`, written by `scripts/review.sh specs/001-planificador-v1` at commit `eb1cebe` (branch `fix/player-form-keyboards`, against `main`). The file is overwritten on each run, as in earlier reviews, so the previous review text is only in git history.
+
+**Verdict:** no blocking findings. One important finding, now fixed.
+
+- **Important, fixed (2026-12-02):** the form `small-change-form-player-form-keyboards.md` (line 28) lists the planned checks, but the branch recorded no verification results in `review.md` and no explanation in `summary.md` (rules 13 and 17). Both are now written (see "Verification of SMALL-17" and `summary.md`). **Fix asked:** record the actual `scripts/verify.sh` output in `review.md` and add the implementation explanation to `summary.md`.
+- **Minor:** no findings.
+
+Codex validated traceability (88 RF and 33 E IDs), focused or skipped tests, formatting, diff whitespace and lint. Jest could not run in the read-only sandbox (cache writes forbidden), and the typecheck reported an error at `tests/app/not-found.test.tsx:92`, which Codex describes as unchanged by this branch. Full verification and native keyboard behaviour remain unverified.
+
+## Verification of SMALL-17 (2026-12-02)
+
+Form `small-change-form-player-form-keyboards.md`, approved by Fernando on 2026-12-02 (chat). Change in commit `eb1cebe` (branch `fix/player-form-keyboards`): `src/ui/player-form.tsx` (`autoCapitalize="words"` on the name, `keyboardType="number-pad"` on the number) and three tests.
+
+- **Red state before the change:** the 3 new tests failed on `undefined` props (`keyboardType` of the number field in `new-player.form.test.tsx` and in `player-screen.edit.test.tsx`, `autoCapitalize` of the name field in `new-player.form.test.tsx`).
+- **Tests after the change:** the 3 new tests pass; the full run with coverage passes: 380 suites, 4546 tests.
+- **Checks run by hand** (the steps of `scripts/verify.sh`, excluding `.claude/**`): types OK (with the generated `.expo/types/router.d.ts` moved aside), ESLint with `--max-warnings 0` OK, Prettier OK, no focused or skipped tests, traceability OK (2 specs checked), `npm audit` no unapproved high or critical advisory, OSV-Scanner no issues, gitleaks no leaks, Semgrep clean. Mutation testing skipped: `src/domain/` does not change.
+- **`scripts/verify.sh` as written did not pass in this local checkout, for three reasons outside the change:**
+  1. Types: `tests/app/not-found.test.tsx:92` fails with TS2345 because of the local, gitignored `.expo/types/router.d.ts` (generated at 20:10 on 2026-12-02), which `typedRoutes` turns into an error for `router.push("/esta-direccion-no-existe")`. A clean checkout in the CI should not have the file.
+  2. Lint: ESLint also reads the stale worktree `.claude/worktrees/adoring-lalande-9825e8/` (a `no-undef` error in its `jest.config.js`).
+  3. Expo Doctor: 19 of 20 checks pass; the failing one is the package versions (`@expo/ui`, `expo`, `expo-router` one patch behind in the installed `node_modules`).
+     The CI of the PR is the full run on a clean checkout.
+- **Not run:** a device or simulator build. The keypad and the capital letters need the real keyboard: check on the iPad. Android keyboards are not covered.
+
+**Result:** green on every check that could run here; the full `verify.sh` is left to the CI of the PR.
+
 ## Verification of SMALL-18 (2026-12-02)
 
 Form `small-change-form-expo-sdk-58-patches-3.md`, approved by Fernando on 2026-12-02 (chat). Change: `package.json` and `package-lock.json` produced by `npx expo install --fix`, branch `fix/expo-sdk-58-patches-3`. Verified in a temporary clean worktree of the dependency change after `npm ci` (the working copy cannot run the full verification: a stale worktree under `.claude/worktrees` breaks lint and a gitignored `.expo/types/router.d.ts` gets in the way).
