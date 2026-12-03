@@ -1,0 +1,105 @@
+# Review · 002 Match screen improvements
+
+## Pre-implementation analysis (phase 4)
+
+First pass on 2026-12-03 at commit `b71e5e5` (branch `002-match-screen-improvements`, `plan.md`, `tasks.md` and ADR-008 not yet committed), by the reviewer subagent with a clean context. Inputs: `spec.md` (Clarified), `plan.md` and `tasks.md` (Draft), ADR-008 (Proposed), ADR-004, `AGENTS.md`, `docs/constitution.md`, `docs/architecture.md`, `.agents/roles/reviewer.md`, the format of `specs/001-planificador-v1/review.md`, `scripts/check-traceability.mjs`, and the real code the plan makes claims about: `src/ui/grid/` (`match-grid.tsx`, `grid-cell.tsx`, `player-column.tsx`, `grid-toolbar.tsx`), `src/state/` (`match-session-store.ts`, `match-session-commit.ts`), `src/domain/undo.ts` and `grid.ts`, `src/ui/theme/warning-colors.ts`, `src/app/matches/[matchId]/index.tsx` and `edit.tsx`, `e2e/`, `tests/support/`, and `node_modules/expo-router` 58 (`usePreventRemove`, `useBackButton.native.js`, `useInvalidPreventRemoveError.js`).
+
+| #    | Finding                                                                                                      | Severity  | Status |
+| ---- | ------------------------------------------------------------------------------------------------------------ | --------- | ------ |
+| P-01 | T104 removes `RED` while existing tests and `player-column.tsx` still use it: the commit would be red        | Important | Open   |
+| P-02 | Plan decisions that add or change behaviour (Pending 3, 4, 5) are not written back into the spec             | Important | Open   |
+| P-03 | `match-grid.tsx` is at 231 lines and `MatchGrid` at about 55: the planned changes pass the ESLint limits     | Important | Open   |
+| P-04 | RF-062 (the look of the light red cell) changes but is not in "Changes to spec 001" or T102                  | Minor     | Open   |
+| P-05 | A greyed «Deshacer» with no history is a disabled `Pressable`: it shows no hint (RF-105)                     | Minor     | Open   |
+| P-06 | The hint uses `accessibilityLiveRegion`, which is Android only: VoiceOver does not announce it               | Minor     | Open   |
+| P-07 | T104 exports colours the plan places in component files; the banner's `#fecaca` is a literal, not importable | Minor     | Open   |
+| P-08 | T112 is likely over three hours and leaves a branch state that locks but cannot unlock until T114            | Minor     | Open   |
+| P-09 | Android Back with `canGoBack()` false is not blocked; the plan says "every way of leaving"                   | Minor     | Open   |
+| P-10 | «Pantalla bloqueada» sits inside the vertical `ScrollView`, so it scrolls out of view                        | Minor     | Open   |
+| P-11 | The toolbar width on a 375-point phone with four buttons has no estimate (only the header has one)           | Minor     | Open   |
+| P-12 | Spec approval and the ADR-004 counter: bookkeeping to do before and in T101                                  | Minor     | Open   |
+
+### P-01 · T104 breaks the build and the tests
+
+`src/ui/theme/warning-colors.ts` exports `RED = "#b91c1c"`, the colour of the player's name. T104 replaces it with `RED_ROW = "#fca5a5"` and only renames the import in `player-column.tsx`. But `src/ui/grid/player-column.warnings.test.tsx` imports `RED` and asserts the name's `color` equals it (lines 10, 22, 69, 70); the task lists that file under T105, not T104. So after T104 the typecheck fails and the tests fail, and the name would be drawn in the pale pink `#fca5a5` on white (1.9:1) until T105. "Every task: green verification and one commit" is broken.
+
+Fix: T104 only adds the new constants (`RED_ROW`, `LIGHT_RED_BORDER`, the new `LIGHT_RED` value) and keeps `RED` until T105, which removes it together with `player-column.tsx` and its test; or move the `player-column.tsx` change and `player-column.warnings.test.tsx` into T104. Also, T104 changes `LIGHT_RED` to `#fee2e2`: `grid-cell.warnings.test.tsx` reads the constant, so it stays green, but `tests/e2e/us4-journeys.test.ts` and the Maestro flows must not hold the hex value (they do not, from the search).
+
+### P-02 · Plan decisions that belong in the spec
+
+Rule 6 of `AGENTS.md` and P-03 of spec 001: whatever is not in the spec is asked, answered and recorded in the spec. Three of the five "Pending" questions of `plan.md` change what the spec says:
+
+- **Pending 3** (where the coach ends up after the clear): the spec does not say. The answer becomes a requirement line or a clarification (for example D79) and RF-089 or US1 gets a criterion, and E-034 or a new example says "the details screen stays open, with the button inactive".
+- **Pending 4** (cell tint): the alternative "the cell keeps `#fecaca` and only gets the border" **contradicts RF-099**, which says the tint of the light red cell "differs from the row's and from the warning banner's". If Fernando chooses it, RF-099 and D63 must change first (or the banner changes colour instead). The recommended option follows RF-099.
+- **Pending 5** (header spacing 12/8 to 8/4): the spec's "Out" list says "spacing outside the grid". The recommended option is a small scope change; it needs a dated clarification in the spec (and RF-110 or "Scope" updated), not only a line in the plan.
+
+Fix: after Fernando answers, record each answer as D79–D81 in "Clarifications" and "Change history" of `spec.md` before approval, then update plan and tasks.
+
+### P-03 · File and function size limits
+
+`src/ui/grid/match-grid.tsx` is 231 lines and `MatchGrid` (lines 171–226) is about 55 lines; the limits are 250 lines per file and 60 per function (`docs/architecture.md`, "Conventions"). T105 (row background to every cell), T107 (corner and header look), T112 (`locked`, `onLockedPress`, the corner text) and T113 (wrapper) all add to this file, and no task extracts anything. Rule 5 of `tasks.md` only mentions `MatchScreen`. `match-session-call-up.ts` (230 lines) also gets three guard lines and stays under 250, but with little room; `grid-cell.tsx` gets a second render path (locked, border, light red) and its component function grows.
+
+Fix: add to T105 or T107 an extraction (for example `Rows`, `HeaderRow` and a new `GridCorner` into `grid-rows.tsx`) and say so in the task's files, so the Implementer is not forced to break the lint rule in the middle of a task.
+
+### P-04 · RF-062 changes and is not listed
+
+RF-099 and the plan change the fill of the light red cell from `#fecaca` to `#fee2e2` and add a 2-point border to every light red cell, in every row. That changes the look defined by RF-062 of spec 001, but "Changes to spec 001" and T102 list RF-063, RF-064, RF-061, RF-006, RF-072, RF-057, RF-076 and RF-087 only. Add RF-062 (and its dated note in T102, plus "Change history" of spec 001 saying nine notes). Also, a fill of `#fee2e2` on white is about 1.2:1, so the border is the only reliable marker of a light red cell; keep the 2-point border non-negotiable in T105 and T118.
+
+### P-05 · «Deshacer» inactive shows no hint
+
+`grid-toolbar.tsx` draws «Deshacer» with `disabled={!props.canUndo}`, which makes the `Pressable` itself disabled. With no history, locked, a press on it reaches nothing, so no hint appears, while RF-105 says a tap on a blocked control shows it. T112 ("«Deshacer» was already inactive and stays greyed") and T113 ("each of the five greyed buttons shows it") do not say which wins. Fix: state in T112 that while locked every blocked button stays pressable whatever its normal disabled state, and add the scenario (locked, no history, press «Deshacer», hint shown).
+
+### P-06 · The hint and screen readers on iOS
+
+The plan gives the hint `accessibilityLiveRegion="polite"`, which React Native supports on Android only. On iOS a VoiceOver user who taps a blocked cell gets no feedback at all. React Native's own `AccessibilityInfo.announceForAccessibility(t("grid.lockedHint"))` in `show()` covers iOS without a dependency. Add it to T113 and to the VoiceOver line of T118.
+
+### P-07 · Colour constants
+
+T104 exports `HINT_BACKGROUND`, `UNLOCK_PROGRESS`, `UNLOCK_TRACK` and `LOCKED_TEXT` from `grid-colors.ts`, while the "Colours" table of `plan.md` puts the hint and the progress colours in `lock-hint.tsx` and `unlock-control.tsx` and calls the grey "existing". Align them (the tasks' version is better: all colours in one file). Also the banner's `#fecaca` is a literal in `rule-impossible-banner.tsx`, so T104's test "three different reds" cannot import it; export it as a constant from `warning-colors.ts` (and use it in the banner) so the test and the banner cannot drift. I checked the contrast ratios `LIGHT_RED_BORDER` on `RED_ROW` (3.41:1) and `GRID_TEXT` on `RED_ROW` (9.35:1) by hand with the WCAG formula and they are right.
+
+### P-08 · Size and order of T112
+
+T112 touches about ten production files (`grid-toolbar`, `match-body-actions`, `match-header-buttons`, `use-match-actions`, `grid-cell`, `match-grid`, `use-match-lock`, `index.tsx`, `es.json`), three new test files and `tests/support/call-up-screen.ts` (a full Stryker run). That is likely over the three-hour limit (P-11 and P-27 of spec 001 are the precedent). It also leaves a commit where the screen can be locked and the UI has no way to unlock until T114 (the plan accepts it: "the tests here unlock through the store"). Suggest: T112a the controls and cells blocked and greyed (store-driven), T112b «Bloquear» and the corner text; or move T114 (`UnlockControl`) before the hint T113. Not blocking: the branch is not released before T119.
+
+### P-09 · Android Back when there is nothing to go back to
+
+`node_modules/expo-router/build/fork/useBackButton.native.js` handles `hardwareBackPress` by dispatching `goBack` only when `navigation.canGoBack()`; otherwise it returns `false` and the system closes the app. `usePreventRemove` therefore blocks Back as the plan says, but only while the match screen is not the root of the stack. A cold start always opens the list of teams (RF-073), so this cannot happen in normal use; a deep link (`+native-intent.ts`) could. Record it in "Risks" next to the deep-link row, and decide in T115 whether the `BackHandler` fallback (which returns `true` always while locked) is preferable from the start: it is also what makes the hint appear on Android with certainty. The iOS part (`preventNativeDismiss`) cannot be proved in Jest and stays on T117 and T118. No `headerBackButtonMenuEnabled` is set in `src/` (checked), so `useInvalidPreventRemoveError` will not fire.
+
+### P-10 · The lock indicator scrolls
+
+`match-grid.tsx` draws the corner above the player column as an empty `View` inside the vertical `ScrollView` (lines 194–199). The plan puts «Pantalla bloqueada» there, so on a phone in landscape, or with 12 players on a phone, it scrolls out of view. The plan already says the greyed buttons and «Desbloquear» show the state too, and «Desbloquear» is in the header or the toolbar, always visible, so RF-102 holds. Only say it explicitly in T112's "Done when" so no one expects the corner text to be always visible. The corner is 100 × 44 points; two lines of 12-point bold fit.
+
+### P-11 · Toolbar width on a phone
+
+The plan estimates the header (tablet and phone in landscape) but not the toolbar of a 375-point phone in portrait, which holds «Deshacer», «Bloquear», «Añadir prórroga» and «Quitar prórroga» (and «Desbloquear» in the place of «Bloquear»). By the plan's own letter width it wraps to two lines, as it already does today with three buttons (D59). T112's test "the grid container keeps its measured height" is configuration only in Jest. Add the estimate to "Interface" and put the phone toolbar in T118 line 5, so that a third line, which would take height from the grid, is caught.
+
+### P-12 · Bookkeeping
+
+- The spec is "Clarified"; phase 4 ends with "Approved by" and the date in `spec.md` and `plan.md` (a `002: approval recorded` commit), before T101 sets the spec "In progress".
+- ADR-004's counter line (RF-111, E-065, D78) must be updated in T101 **whatever Fernando decides about task IDs** (as on 2026-11-18). T101's last sentence, "decision 3 of ADR-008 is removed, the task-ID line is not added", should say that the counter is still updated.
+- `.agents/templates/review.md` and the ADR template were not changed; nothing to do.
+
+## Comments on the five open points
+
+1. **One branch and one PR.** Acceptable. ADR-004 asks for deliveries and a documentation-only PR only when the plan splits a spec, and this spec has 23 requirements and 19 tasks. The cost is that US3 (P1) reaches `main` only with everything; the benefit is one device check. One thing to keep: T102 edits the Closed spec 001 in the same PR; it follows `AGENTS.md` (a medium change that keeps "Closed", with a "Change history" row).
+2. **Task IDs.** Following ADR-004 (renumber T001–T019, ADR-008 only for the glossary and the colour file) is the smaller change: no reversal of an Accepted ADR, no edit of the planner role and the tasks template, a smaller T101. Costs to know: commits like `T001: …` and `T002: …` (tasks with no RF) and `git log` lines such as `T012 RF-098: …` are ambiguous with spec 001's tasks; the RF/E ID, which is global, mostly disambiguates, and `check-traceability.mjs` does not read task IDs (it reads only the IDs on ticked task lines). Mechanical work: `plan.md` and `tasks.md` have T101–T119 in many places; references to spec 001's tasks (T019, T064, T065, T096, T098) must stay "of spec 001". If kept, ADR-008 loses decision 3 and its "Discarded alternatives" entry and the filename `ADR-008-spec-002-glossary-and-task-ids.md` should change.
+3. **Stay on the details screen after the clear.** Recommended option is consistent with the format change (D50) and keeps unsaved text. It needs to be recorded in the spec (P-02). The details screen is a modal over the match screen (`src/app/_layout.tsx`), so "go back to the grid" is one tap away.
+4. **Three reds.** Recommended option follows RF-099. The alternative contradicts it (P-02). Note the light red cell becomes paler than the row it sits in (`#fee2e2` against `#fca5a5`): it reads as a "hole" in the row and is recognised by its 2-point border, which is why P-04 asks to keep the border mandatory.
+5. **Tighter header spacing.** Reasonable and measured on paper only; it touches the spec's "Out" list (P-02). Record the answer in the spec. The 44-point touch height is not affected by horizontal padding.
+
+## Checks with no finding
+
+- **Coverage.** Every RF-089–RF-111 and every E-034–E-065 is on at least one task line (header IDs) and in a "Done when": RF-089–RF-094 in T108–T110; RF-095–RF-097 in T107 (RF-096 also T104); RF-098–RF-101 and RF-111 in T103–T106; RF-102–RF-110 in T111–T115; examples as the tasks list them. `check-traceability.mjs` reads only the IDs on the ticked task line and requires each in a test name (Maestro `name` counts), and every ID on T116–T118 also appears in an earlier task, so a ticked T118 does not leave an untested ID. T101 and T102 carry no IDs, so ticking them needs nothing.
+- **Traceability script and spec 001.** T102 appends notes to spec 001 lines that mention RF-098…: `definedIds` reads only `- **RF-NNN**` at the start of a line and `| E-NNN |` table rows, so no ID is defined twice, and spec 001 stays Closed with all its IDs still tested.
+- **Layers and rules.** `clearMarks` and `hasAnyMark` in `src/domain/` (principle 16); `canClearGrid` and the lock in `src/state/` (no `react-native` import); `rowBackground` only reads a flag; `usePreventRemove` from `expo-router` in `src/ui/` (other `src/ui` files already import `expo-router`). Texts: the eleven keys of the spec table, in the tasks that use them; no new text found.
+- **Constitution.** Principles 1, 2 and 4 hold: the lock is memory only, the clear needs confirmation and is saved at once, undo of a clear restores X last so no period goes above 5 X (`undoLast` in `src/domain/undo.ts` already does it, and T108 has the property).
+- **Plan claims against the code.** `commitMarkChange` does read-then-write, one transaction and one history entry, so reusing it for the clear is sound; `cellChanges(before, after)` covers cells of overtimes; `usePreventRemove` exists in the installed `expo-router` 58 and the Android Back path is as the plan says (see P-09); `src/app/+native-intent.ts` exists, so the deep-link point is real and guarding the store is the right place; the spec 001 whole-session property and the `tests/support/` files named in T109 and T111 exist. `GridCell` already consumes a long press on every cell and only opens the menu on a marked one, so "long press on any cell shows the hint when locked" needs only the guard the plan describes.
+- **No new dependency.** `Animated`, `Pressable`, accessibility actions and `BackHandler` are React Native; no security review needed beyond T119. The plan reads the Expo SDK 58 docs as `AGENTS.md` asks.
+- **Level.** Large, with the spec in `specs/002-…`; touching `src/domain/` is covered. No reclassification.
+- **Existing tests.** The old legend text is read through `es.json` keys in `tests/support/us4-flow.ts`, `tests/app/match-screen.warnings.test.tsx` and `tests/e2e/us5-menu.test.ts`, so they follow the new text by themselves; T106 lists the literals in `e2e/us4-warnings.yaml`, `e2e/us5-subs.yaml`, `tests/support/warning-reading.ts` and `tests/support/call-up-screen.ts`.
+- **Tests green on first run (T103).** Same precedent as T019 of spec 001, with the reason recorded; accepted.
+- **Open `[DOUBT]`.** None in the spec. The Pending items of the plan are the open points above.
+
+## Verdict
+
+No blocking finding. The spec, plan and tasks are consistent and the coverage is complete. P-01, P-02 and P-03 should be fixed before approval (they change tasks or the spec); the minor findings can be fixed with them or recorded as accepted. After that, phase 4 can be approved and the approval recorded in `spec.md` and `plan.md`.
