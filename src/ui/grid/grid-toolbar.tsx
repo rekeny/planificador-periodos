@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { LOCKED_TEXT } from "@/ui/theme/grid-colors";
+
 export interface GridButtonsProps {
   readonly canUndo: boolean;
   readonly canRemoveOvertime: boolean;
@@ -78,5 +80,5 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   text: { fontSize: 16, fontWeight: "600", color: "#1d4ed8" },
-  disabled: { color: "#9ca3af" },
+  disabled: { color: LOCKED_TEXT },
 });
