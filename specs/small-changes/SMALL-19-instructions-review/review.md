@@ -75,10 +75,15 @@ Full file: [codex-review.md](codex-review.md)
 | #   | Finding | File | Severity | Status |
 | --- | ------- | ---- | -------- | ------ |
 
+Codex review at commit `3b4366b` (2026-12-03): no findings. BLOCKING: none. IMPORTANT: none. MINOR: none.
+
 ## Security (phase 8)
 
-| #   | Finding | Severity | Status |
-| --- | ------- | -------- | ------ |
+| #         | Finding                                                                                                                                                                                                                                                                                                                                                                          | Severity | Status |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ |
+| SEC-S19-1 | `e2e/README.md`, "How to run them", step 2: the Release build made with `npx expo run:*` does not set `APP_VARIANT=production`, so it keeps `android.permission.INTERNET` and the dev-client residue; it could be taken for the artifact to check or publish. Fix: say it is for testing only and that the release checks of `docs/security.md` run on the EAS production build. | Minor    | Open   |
+
+Security audit of `main...3b4366b` (2026-12-03): no blocking or important findings. No rule that protects data, dependencies, the device or CI was weakened or lost; the new texts agree with `docs/security.md`; `e2e/README.md` holds no secret, personal path or unsafe command.
 
 ## Maestro (phase 9)
 
