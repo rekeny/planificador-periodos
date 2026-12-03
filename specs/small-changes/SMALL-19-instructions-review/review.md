@@ -81,20 +81,15 @@ Codex review at commit `3b4366b` (2026-12-03): no findings. BLOCKING: none. IMPO
 
 | #         | Finding                                                                                                                                                                                                                                                                                                                                                                          | Severity | Status |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ |
-| SEC-S19-1 | `e2e/README.md`, "How to run them", step 2: the Release build made with `npx expo run:*` does not set `APP_VARIANT=production`, so it keeps `android.permission.INTERNET` and the dev-client residue; it could be taken for the artifact to check or publish. Fix: say it is for testing only and that the release checks of `docs/security.md` run on the EAS production build. | Minor    | Open   |
+| SEC-S19-1 | `e2e/README.md`, "How to run them", step 2: the Release build made with `npx expo run:*` does not set `APP_VARIANT=production`, so it keeps `android.permission.INTERNET` and the dev-client residue; it could be taken for the artifact to check or publish. Fix: say it is for testing only and that the release checks of `docs/security.md` run on the EAS production build. | Minor    | Fixed  |
 
 Security audit of `main...3b4366b` (2026-12-03): no blocking or important findings. No rule that protects data, dependencies, the device or CI was weakened or lost; the new texts agree with `docs/security.md`; `e2e/README.md` holds no secret, personal path or unsafe command.
 
 ## Maestro (phase 9)
 
-- Date and commit:
-- Build: <Release build and how it was made>
-- Platform: <simulator or emulator, model and OS version>
-
-| Flow | Result | Notes |
-| ---- | ------ | ----- |
+Not run: SMALL-19 changes only documentation, templates and comments. It touches no screen and no flow in `e2e/` (`AGENTS.md`, "Workflow").
 
 ## Verdict
 
-- [ ] No open blocking finding
-- [ ] Important findings fixed or accepted as pending by the developer
+- [x] No open blocking finding
+- [x] Important findings fixed or accepted as pending by the developer (there were none; the minor SEC-S19-1 is fixed)

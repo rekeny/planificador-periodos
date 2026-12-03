@@ -14,6 +14,8 @@ Each flow carries the RF and E IDs it covers in its `name`, because `scripts/che
    npx expo run:android --variant release
    ```
 
+   This build is for testing only. It is not the production artifact: it keeps `android.permission.INTERNET` and the dev-client residue, so the release checks of `docs/security.md` are done on the EAS production build.
+
 3. Run each flow, one after another:
 
    ```bash
