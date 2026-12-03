@@ -1,28 +1,21 @@
 # Codex review
 
-- Date: 2026-12-01 20:56
-- Branch: fix/dependency-advisories-2 against origin/main
-- Commit: 0e02317
+- Date: 2026-12-02 22:22
+- Branch: fix/expo-sdk-58-patches-3 against main
+- Commit: 9798dba
 
-Reviewed `git diff origin/main...HEAD` at commit `0e02317` (SMALL-15).
+Reviewed `9798dba` against `main` using `git diff main...HEAD`.
 
-**BLOCKING:** No findings.
+**BLOCKING:** None.  
+**IMPORTANT:** None.
 
-1. **IMPORTANT — Missing completion evidence.** [SMALL-15 form, line 51](/Users/fernandorequeninacher/code/planificador-periodos/.claude/worktrees/nifty-gagarin-84a253/specs/001-planificador-v1/small-change-form-dependency-advisories-2.md:51) lists the expected verification outcome, but the commit contains no SMALL-15 results in `review.md` or explanation in `summary.md`. AGENTS.md rules 13 and 17 require both. **Fix:** commit the actual `npm run verify` output, identify the verified commit and limitations, and add the implementation summary.
+1. **Requirements and examples:** No introduced findings. RF/E traceability passes; application code and tests are unchanged.
+2. **Constitution, layers, conventions and glossary:** No findings.
+3. **Test integrity:** No findings. No tests were deleted, skipped or weakened.
+4. **Security:** No introduced findings. Inspected packages introduce no installation hooks or native permission changes. Cached hashes matched for 69 of 76 updated or added package records; seven platform tarballs were unavailable.
+5. **Explanations and reports — MINOR:** The [SMALL-18 form, line 21](/Users/fernandorequeninacher/code/planificador-periodos/specs/001-planificador-v1/small-change-form-expo-sdk-58-patches-3.md:21) references nonexistent `small-change-form-expo-sdk58-patches.md`. Replace it with `small-change-expo-sdk58-patches.md`.
+6. **Simplicity, clarity and efficiency:** No findings.
 
-2. **MINOR — Incomplete update description.** [Same form, line 10](/Users/fernandorequeninacher/code/planificador-periodos/.claude/worktrees/nifty-gagarin-84a253/specs/001-planificador-v1/small-change-form-dependency-advisories-2.md:10) omits Expo’s separate `ws` update from `8.23.0` to `8.23.1`. **Fix:** include that copy. The uncommitted local edit already addresses this; it remains outside the reviewed commit.
+Validation independently passed traceability, focused/skipped-test detection, formatting and offline dependency compatibility. Types and lint passed when excluding the documented generated-route and stale-worktree artifacts.
 
-| Requested category                             | Result                                                                                                                             |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| RF/E implementation, coverage and scope        | No introduced findings. Traceability passes; no application behavior changes.                                                      |
-| Constitution, layers, conventions and glossary | No code findings. Required reporting gap noted above.                                                                              |
-| Test integrity                                 | No findings. No tests were deleted, changed, skipped or weakened.                                                                  |
-| Security                                       | No findings. Dependency ranges and licences remain compatible; the exception records justification, approval and an 89-day expiry. |
-| Explanations and reports                       | Two findings above.                                                                                                                |
-| Simplicity and efficiency                      | No findings.                                                                                                                       |
-
-The locked versions exceed the fixed-version thresholds in the [ws advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) and [Terser advisory](https://github.com/advisories/GHSA-6jpm-p5cq-9q44).
-
-**Validation:** TypeScript, ESLint, traceability, focused/skipped-test detection, whitespace checks and an in-memory Metro/Terser source-map smoke check passed.
-
-Full verification, fresh vulnerability scans and PR CI status remain unverified in this read-only, network-restricted environment.
+The reported full verification was **not independently reproduced**: Jest could not write its cache in this read-only environment. Fresh vulnerability scans, native builds, device tests and CI status remain unverified.

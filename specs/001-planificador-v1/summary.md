@@ -1210,3 +1210,23 @@ Before the merge, Codex reviewed the branch and found two blocking defects and o
 **What it means.** On Android a double tap on a match row (in «Todos los partidos» and on the team screen) leaves one screen, so one Back returns to the list or to the team; links to another match, to the open match or to an unknown address are ignored while the app runs, and the same links still work when they start the app. So the fixes of SMALL-11 and SMALL-12 hold on the emulator. Not checked: the code before the fix, a physical device, the tablet.
 
 **To check it.** Run the flow `e2e/us5-undo-after-call-up.yaml` on an Android emulator for data, then, with the call-up open, `adb shell am start -a android.intent.action.VIEW -d "planificadorperiodos://matches/999" com.fernando.planificadorperiodos`: the screen must not change.
+
+## SMALL-18: the Expo SDK 58 packages are updated (third round) (2026-12-02)
+
+**Before.** Expo published new SDK 58 releases on 2026-12-02, so `npx expo-doctor` failed one check (19 of 20) and `scripts/verify.sh` failed with no change of ours; it showed up on PR 45 (SMALL-17), whose tests passed. Three packages were out of date: `expo` 58.1.0, `expo-router` 58.0.33 and `@expo/ui` 58.0.30. It is the third time this happens within SDK 58.
+
+**What was done.** `npx expo install --fix` moved `expo` to ~58.1.1, `expo-router` to ~58.0.34 and `@expo/ui` to ~58.1.0 in `package.json`, and updated `package-lock.json` (76 entries: Expo's own packages, `@babel/*` to 7.29.17, `noxcturnal` to 0.2.2, a nested Metro 0.88.1 and a few small ones; the list is in `review.md`). No file in `src/` changes and nothing changes for the user of the app.
+
+**Decisions and why.**
+
+- Only the official command was used and `package.json` changed only in those three lines, as the form expected. The form was approved before running it.
+- `@expo/ui` is a minor release and the app uses it for the Android date and time pickers. Its changelog lists no change to those pickers, and the tests of `date-time-field` pass, but they do not draw the real Android component.
+- The full verification ran in a temporary clean worktree, because the working copy has a stale worktree under `.claude/worktrees` and a gitignored `.expo/types/router.d.ts` that break lint and Expo Doctor locally. Neither was touched.
+
+**To learn.** Expo checks that the installed packages match the SDK with `npx expo install --check` (the same check runs inside Expo Doctor). When Expo publishes a patch, `npx expo install --fix` aligns `package.json` and the lockfile with what the SDK expects. Moving a package can move many transitive entries in `package-lock.json` (here, the nested Metro); they are all recorded.
+
+**To check it.** `npm ci`, then `npx expo install --check` ("Dependencies are up to date"), `npx expo-doctor` (20/20) and `npm run verify`. To look at the pickers: build the app on an Android emulator and open the date and the time field of a match.
+
+**Pending.** The Android date and time pickers were not checked on a device (no emulator available here). The new versions are only hours old. PR 45 (SMALL-17) must be updated with `main` after this PR is merged.
+
+**Review.** Codex found no blocking or important finding; its one minor finding (a wrong file name in a link of the form) is fixed. The Security audit passed: the 76 lockfile entries match the registry checksums, none has an install script, and `noxcturnal` (a native addon moved from 0.1.14 to 0.2.2, only used by Metro at build time) was read and has no network or process code. Their sandbox could not run the full verification or the Android pickers; that evidence is the local clean-worktree `npm run verify` and the CI of the PR.
