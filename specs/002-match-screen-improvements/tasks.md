@@ -223,7 +223,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
 
 ## US1 · Clear the grid (P2)
 
-- [ ] **T009** · Domain: clear every mark, and know whether any mark is left (RF-089, RF-093, RF-094, E-034, E-035, E-041, E-042)
+- [x] **T009** · Domain: clear every mark, and know whether any mark is left (RF-089, RF-093, RF-094, E-034, E-035, E-041, E-042)
   - Layer and files: domain · `src/domain/clear-grid.ts` (new: `clearMarks`, `hasAnyMark`, signatures in `plan.md`), tests `src/domain/clear-grid.test.ts` and `src/domain/clear-grid.properties.test.ts` (new), using the existing fast-check generators of `tests/support/` without changing them. First change in `src/domain/`: the full local Stryker run of rule 1, with its time in the commit body.
   - Done when: `clearMarks` returns a grid with no marks and the same `format`, `overtimeCount` and `callUp` (the same references), never mutating its argument; `hasAnyMark` is true exactly when some existing cell holds X or a circled X; `undoLast(clearMarks(g), [undoEntryFor(g, clearMarks(g))])` gives `g` back for every valid grid `g` (no period of `g` has more than 5 X) and an empty history; coverage of the file 100 %, no surviving mutant in it.
   - Scenarios (14): `clear-grid.test.ts` (`it.each` tables) and `clear-grid.properties.test.ts` (fast-check, the generators of `tests/support/` unchanged). `[unit]` is a table row, `[property]` a fast-check property (1,000 runs). Stryker runs in full here.
@@ -236,7 +236,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
     - Outside the rules:
       - **S5** · property · RF-093 RF-055: for a grid with 5 X in every period (the fullest valid grid), undoing the clear never leaves a period with more than 5 X.
     - Odd data:
-      - **S6** · unit · RF-094: a `marks` key of a row that is not in the call-up, or of a column past `overtimeCount`, does not make `hasAnyMark` true, and does not appear in the undo entry of the clear.
+      - **S6** · unit · RF-094: a `marks` key of a row that is not in the call-up, or of a column past `overtimeCount`, does not make `hasAnyMark` true, and Undo of the clear never brings it back (`undoLast` skips non-existent cells). Decided by the orchestrator in phase 6: strays do not occur in practice; `undo.ts` unchanged.
       - **S7** · unit · RF-089: an empty call-up and a grid of one player: `clearMarks` and `hasAnyMark` work, false and unchanged.
       - **S8** · unit · RF-089: `clearMarks` never mutates its argument (a deeply frozen grid does not throw and is the same afterwards) and returns the same references for `callUp`, `format` and `overtimeCount`; `clearMarks(clearMarks(g))` equals `clearMarks(g)`.
       - **S9** · property · RF-089: for random valid grids of the three formats with 0–3 overtimes and 8–13 players, `clearMarks` keeps format, overtimes and call-up and leaves no mark.
@@ -248,7 +248,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
     - Mistakes:
       - **S13** · unit · RF-093 RF-086: the clear's entry is applied after an overtime was removed: the cells of that overtime are skipped, every other mark comes back and no period has more than 5 X.
       - **S14** · unit · RF-094: `hasAnyMark` is true for an X and for a circled X separately (kills a mutant that only looks at one of them), and `clearMarks` returns `marks: {}` and not `undefined`.
-  - Pending: nothing.
+  - Pending: nothing (the full local Stryker run is recorded in the commit body).
 
 - [ ] **T010** · State: `clearGrid`, saved at once in one transaction with one undo entry, its failures and its guards (RF-089, RF-091, RF-092, RF-093, RF-094, E-034, E-035, E-036, E-037, E-039, E-040, E-041, E-042, E-065)
   - Layer and files: state · `src/state/match-session-clear.ts` (new: `createClearActions`), `src/state/match-session-store.ts` (`clearGrid` in the type, the slice spread), `src/state/match-view.ts` (`canClearGrid` from `hasAnyMark`), tests `src/state/match-session-store.clear.test.ts`, `.clear.failures.test.ts`, `.clear.sequences.test.ts`, `src/state/match-session-store.questions.blocked.clear.test.ts` (new) and `src/state/match-view.grid-flags.test.ts` (`canClearGrid`); the whole-session property (T098 of spec 001, `src/state/match-session-store.sequences.properties.test.ts`) gets a `clearGrid` step through `tests/support/session-arbitraries.ts`, `session-interpreter.ts` and `session-reference.ts` (a `tests/support/` change: full local Stryker run).
