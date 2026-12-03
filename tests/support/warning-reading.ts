@@ -16,6 +16,9 @@
 //   - general warning: a Text with the text of `warning.ruleImpossible`, above the grid. The view that
 //     holds it and the call-up range banner has testID `warning-banners` (present whenever one of
 //     the two banners is drawn) and gets `onLayout` for `bannersHeight`.
+//   - screen reader (spec 002 T007, RF-111): the name's Text is read as its name, and as its name followed
+//     by `PLAYER_IN_RED_LABEL` while the row is in red; the label sits on the name's Text (or a view
+//     above it), see `readAs`. Number, counter and the cells' labels never carry the phrase.
 //   - legend: a view with testID `warning-legend` under the general warning, with `onLayout` for
 //     `legendHeight`, holding exactly one Text per legend item with the text of `warning.<item>` and
 //     no other Text (a swatch, if any, has no text). With nothing to explain it is not drawn.
@@ -29,12 +32,15 @@ import {
   RED_ROW,
 } from "@/ui/theme/warning-colors";
 
+/** What a screen reader adds to the name of a player in red (RF-111, `grid.playerInRedLabel`). */
+export const PLAYER_IN_RED_LABEL = "no cumple la regla del tramo";
+
 export const RULE_IMPOSSIBLE =
   "Con las casillas vacías que quedan en el tramo ya no se puede cumplir la regla para todos.";
 
 export const LEGEND_TEXT: Record<LegendItem, string> = {
   lightRedCell: "Si la marcas, no descansará el mínimo del tramo.",
-  playerInRed: "No cumple la regla del tramo.",
+  playerInRed: "Fila en rojo: no cumple la regla del tramo.",
   incompletePeriod: "Periodo incompleto: tiene menos de 5 titulares.",
   inconsistentPeriod:
     "Periodo incoherente: hay un cambio pero menos de 5 titulares. ¿Has quitado la X de quien salió?",
@@ -106,6 +112,28 @@ export function redPlayers(): string[] {
     .filter((name) => rowBackgroundOf(name) === RED_ROW)
     .map((name) => String(name.props.children))
     .sort();
+}
+
+/**
+ * What VoiceOver and TalkBack read for a name's Text (RF-111): the accessibility label of the Text or
+ * of the nearest enclosing view that has one, else the text itself. The separator between the name
+ * and `PLAYER_IN_RED_LABEL` is not pinned: tests read it through `readingOf`.
+ */
+export function readAs(name: Node): string {
+  for (let node: Node | null = name; node !== null; node = node.parent) {
+    const label = node.props.accessibilityLabel ?? node.props["aria-label"];
+    if (typeof label === "string") return label;
+  }
+  return String(name.props.children);
+}
+
+/** How a reading relates to the name and to the phrase of a player in red, to compare as data. */
+export function readingOf(read: string, name: string) {
+  return {
+    startsWithName: read.startsWith(name),
+    endsWithPhrase: read.endsWith(PLAYER_IN_RED_LABEL),
+    phrases: read.split(PLAYER_IN_RED_LABEL).length - 1,
+  };
 }
 
 /** The mark of every column that has one: { P1: "!", P3: "≠" }. */

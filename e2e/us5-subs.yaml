@@ -181,7 +181,7 @@ name: "RF-045 RF-046 RF-047 RF-048 RF-050 RF-051 RF-052 RF-053 RF-054 RF-055 RF-
     element:
       text: "Periodo incoherente: hay un cambio pero menos de 5 titulares. ¿Has quitado la X de quien salió?"
 - assertVisible: "Periodo incoherente: hay un cambio pero menos de 5 titulares. ¿Has quitado la X de quien salió?"
-- assertNotVisible: "No cumple la regla del tramo."
+- assertNotVisible: "Fila en rojo: no cumple la regla del tramo."
 - assertNotVisible: "Con las casillas vacías que quedan en el tramo ya no se puede cumplir la regla para todos."
 - assertVisible:
     text: "≠"

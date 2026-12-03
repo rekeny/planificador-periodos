@@ -32,7 +32,16 @@ export function PlayerColumn({
         >
           <View style={styles.identity}>
             <Text style={styles.number}>{row.number}</Text>
-            <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+            <Text
+              style={styles.name}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              accessibilityLabel={
+                row.isInRed
+                  ? `${row.name}, ${t("grid.playerInRedLabel")}`
+                  : undefined
+              }
+            >
               {row.name}
             </Text>
           </View>

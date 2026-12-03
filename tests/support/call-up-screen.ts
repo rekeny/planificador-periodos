@@ -39,7 +39,7 @@ const CHROME = [
   // The warnings of the grid (T059): a match with no mark already shows «!» and a legend line.
   "Con las casillas vacías que quedan en el tramo ya no se puede cumplir la regla para todos.",
   "Si la marcas, no descansará el mínimo del tramo.",
-  "No cumple la regla del tramo.",
+  "Fila en rojo: no cumple la regla del tramo.",
   "Periodo incompleto: tiene menos de 5 titulares.",
   "Periodo incoherente: hay un cambio pero menos de 5 titulares. ¿Has quitado la X de quien salió?",
 ];
