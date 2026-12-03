@@ -9,14 +9,16 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Cell } from "@/domain/grid";
 import type { CellView } from "@/state/match-view-grid";
-import { LIGHT_RED } from "@/ui/theme/warning-colors";
+import { GRID_TEXT } from "@/ui/theme/grid-colors";
 import { useColumnTitle } from "./column-header";
+import { cellStyle } from "./row-colors";
 
 export interface GridCellProps {
   readonly cell: CellView;
   readonly playerName: string;
   readonly cellWidth: number;
   readonly rowHeight: number;
+  readonly rowBackground: string;
   readonly onTapCell: (cell: Cell) => void;
   readonly onLongPressCell: (cell: Cell) => void;
 }
@@ -30,6 +32,7 @@ export function GridCell({
   playerName,
   cellWidth,
   rowHeight,
+  rowBackground,
   onTapCell,
   onLongPressCell,
 }: GridCellProps): ReactElement {
@@ -64,7 +67,7 @@ export function GridCell({
         style={[
           styles.cell,
           { width: cellWidth, height: rowHeight },
-          cell.isLightRed ? styles.lightRed : null,
+          cellStyle(cell, rowBackground),
         ]}
       >
         {cell.state === "empty" ? null : (
@@ -79,14 +82,14 @@ export function GridCell({
 
 const styles = StyleSheet.create({
   cell: { alignItems: "center", justifyContent: "center" },
-  lightRed: { backgroundColor: LIGHT_RED },
   circle: {
     width: 32,
     height: 32,
     borderRadius: 16,
     borderWidth: 2,
+    borderColor: GRID_TEXT,
     alignItems: "center",
     justifyContent: "center",
   },
-  mark: { fontSize: 20, fontWeight: "700" },
+  mark: { fontSize: 20, fontWeight: "700", color: GRID_TEXT },
 });

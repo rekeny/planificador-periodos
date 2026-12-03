@@ -13,6 +13,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import type { CellState } from "@/domain/grid";
 import { GridCell } from "@/ui/grid/grid-cell";
+import { ROW_BASE } from "@/ui/theme/grid-colors";
 import {
   hold,
   longPressId,
@@ -32,6 +33,7 @@ async function renderCell(options: CellOptions = {}) {
       <GridCell
         cell={view}
         playerName={name}
+        rowBackground={ROW_BASE}
         cellWidth={44}
         rowHeight={44}
         onTapCell={onTapCell}

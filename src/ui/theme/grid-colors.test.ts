@@ -17,7 +17,6 @@ import {
 import {
   LIGHT_RED,
   LIGHT_RED_BORDER,
-  RED,
   RED_ROW,
   WARNING_BANNER,
 } from "@/ui/theme/warning-colors";
@@ -73,7 +72,7 @@ const NEUTRALS = {
   UNLOCK_PROGRESS,
   LOCKED_TEXT,
 };
-const WARNINGS = { RED_ROW, LIGHT_RED, LIGHT_RED_BORDER, WARNING_BANNER, RED };
+const WARNINGS = { RED_ROW, LIGHT_RED, LIGHT_RED_BORDER, WARNING_BANNER };
 
 describe("grid colours, the values of the plan", () => {
   it.each(Object.entries(NEUTRALS))(

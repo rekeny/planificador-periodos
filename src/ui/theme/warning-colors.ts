@@ -7,5 +7,3 @@ export const LIGHT_RED_BORDER = "#b91c1c";
 export const RED_ROW = "#fca5a5";
 /** The general warning banner (RF-099). */
 export const WARNING_BANNER = "#fecaca";
-/** The name of a player in red. Removed by T006 of spec 002 with its last user. */
-export const RED = "#b91c1c";

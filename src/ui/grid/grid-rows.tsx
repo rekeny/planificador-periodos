@@ -6,6 +6,7 @@ import type { MatchView } from "@/state/match-view";
 import { ColumnHeader } from "./column-header";
 import { GridCell } from "./grid-cell";
 import type { ViewportLayout } from "./grid-layout";
+import { rowBackground } from "./row-colors";
 
 const HEADER_HEIGHT = 44;
 
@@ -31,7 +32,7 @@ export function Rows({
 }): ReactElement {
   return (
     <>
-      {view.rows.map((row) => (
+      {view.rows.map((row, index) => (
         <View key={row.entryId} style={styles.line}>
           {row.cells.map((cell) => (
             <GridCell
@@ -40,6 +41,7 @@ export function Rows({
               playerName={row.name}
               cellWidth={layout.cellWidth}
               rowHeight={layout.rowHeight}
+              rowBackground={rowBackground(index, row.isInRed)}
               onTapCell={onTapCell}
               onLongPressCell={onLongPressCell}
             />

@@ -12,6 +12,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { CellState } from "@/domain/grid";
 import es from "@/i18n/es.json";
 import { GridCell } from "@/ui/grid/grid-cell";
+import { ROW_BASE } from "@/ui/theme/grid-colors";
 import {
   cellOf,
   drawing,
@@ -30,6 +31,7 @@ function cellElement(options: CellOptions = {}, onTapCell = jest.fn()) {
     <GridCell
       cell={view}
       playerName={name}
+      rowBackground={ROW_BASE}
       cellWidth={44}
       rowHeight={44}
       onTapCell={onTapCell}
@@ -182,6 +184,7 @@ describe("grid cell", () => {
         <GridCell
           cell={view}
           playerName={name}
+          rowBackground={ROW_BASE}
           cellWidth={cellWidth}
           rowHeight={rowHeight}
           onTapCell={jest.fn()}

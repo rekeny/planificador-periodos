@@ -1,14 +1,14 @@
 // T059: the minimal colour file (docs/architecture.md, "Visual design"). It exports the colours
 // the warnings use, as `#rrggbb` strings: LIGHT_RED for the cells that should not be marked
-// (RF-062) and RED for the player breaking a minimum (RF-063, RF-064).
+// (RF-062).
 // T005 of spec 002 adds RED_ROW (the whole row of a player in red, RF-098), LIGHT_RED_BORDER (the
 // mandatory 2-point border of a light red cell, RF-099) and WARNING_BANNER (the general warning,
-// unchanged). RED stays until T006, which removes it with its last user.
+// unchanged). T006 removes RED, the old colour of the name of a player in red (RF-063, RF-064), with
+// its last user: the row is RED_ROW now and the name is never red (RF-100).
 import * as warning from "@/ui/theme/warning-colors";
 import {
   LIGHT_RED,
   LIGHT_RED_BORDER,
-  RED,
   RED_ROW,
   WARNING_BANNER,
 } from "@/ui/theme/warning-colors";
@@ -28,12 +28,11 @@ const brightness = (colour: string) => {
 describe("warning colours", () => {
   it.each([
     ["light red", LIGHT_RED],
-    ["red", RED],
     ["row in red", RED_ROW],
     ["border of the light red cell", LIGHT_RED_BORDER],
     ["warning banner", WARNING_BANNER],
   ])(
-    "RF-062 RF-063 RF-098 RF-099: the %s is a #rrggbb colour whose red channel is the strongest",
+    "RF-062 RF-098 RF-099: the %s is a #rrggbb colour whose red channel is the strongest",
     (_name, colour) => {
       expect(colour).toMatch(HEX);
       const [r, g, b] = channels(colour);
@@ -44,13 +43,7 @@ describe("warning colours", () => {
 
   it("RF-096: every export of warning-colors.ts is a #rrggbb string (no #fff, no rgb())", () => {
     expect(Object.keys(warning).sort()).toEqual(
-      [
-        "LIGHT_RED",
-        "LIGHT_RED_BORDER",
-        "RED",
-        "RED_ROW",
-        "WARNING_BANNER",
-      ].sort(),
+      ["LIGHT_RED", "LIGHT_RED_BORDER", "RED_ROW", "WARNING_BANNER"].sort(),
     );
     for (const colour of Object.values(warning)) {
       expect(colour).toMatch(/^#[0-9a-f]{6}$/);
@@ -69,10 +62,8 @@ describe("warning colours", () => {
     },
   );
 
-  it("RF-062 RF-063 RF-098 RF-099: the light red is a different, lighter colour than the red of the player and than the row in red, so the warnings are told apart", () => {
+  it("RF-062 RF-098 RF-099: the light red is a different, lighter colour than the row in red, so the warnings are told apart", () => {
     expect(RED_ROW).toMatch(HEX);
-    expect(LIGHT_RED.toLowerCase()).not.toBe(RED.toLowerCase());
-    expect(brightness(LIGHT_RED)).toBeGreaterThan(brightness(RED));
     expect(LIGHT_RED.toLowerCase()).not.toBe(RED_ROW.toLowerCase());
     expect(brightness(LIGHT_RED)).toBeGreaterThan(brightness(RED_ROW));
   });
@@ -84,7 +75,7 @@ describe("warning colours", () => {
     expect(new Set(fills).size).toBe(3);
   });
 
-  it("RF-099: RED, the old colour of the name of a player in red, still exists until T006 removes it with its last user", () => {
-    expect(RED).toBe("#b91c1c");
+  it("RF-098 RF-100: RED, the old colour of the name of a player in red, is gone: the row is RED_ROW and the name is never red", () => {
+    expect(warning).not.toHaveProperty("RED");
   });
 });
