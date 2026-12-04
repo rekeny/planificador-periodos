@@ -107,12 +107,15 @@ describe("player screen and the keyboard on Android (RF-076, F-A1)", () => {
     });
   });
 
-  it("RF-076 F-A1: the screen stops listening to the keyboard when it goes away", async () => {
+  it("RF-076 F-A1 SMALL-20: the screen stops listening to the keyboard showing and hiding when it goes away", async () => {
     const keyboard = recordKeyboard();
     await openOn("android");
-    expect(keyboard.listening()).toEqual(["keyboardDidShow"]);
+    expect(keyboard.listening()).toEqual([
+      "keyboardDidHide",
+      "keyboardDidShow",
+    ]);
     await screen.unmount();
-    expect(keyboard.removed).toHaveBeenCalledTimes(1);
+    expect(keyboard.stopped()).toEqual(["keyboardDidHide", "keyboardDidShow"]);
   });
 });
 

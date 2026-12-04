@@ -125,11 +125,14 @@ describe("match details and the keyboard on Android (RF-076, F-A1)", () => {
     expect(savedMatch(db, 1)).toMatchObject({ notes: "Nota larga" });
   });
 
-  it("RF-076 F-A1: the details stop listening to the keyboard when they go away", async () => {
+  it("RF-076 F-A1 SMALL-20: the details stop listening to the keyboard showing and hiding when they go away", async () => {
     const keyboard = recordKeyboard();
     await openOn("android");
-    expect(keyboard.listening()).toEqual(["keyboardDidShow"]);
+    expect(keyboard.listening()).toEqual([
+      "keyboardDidHide",
+      "keyboardDidShow",
+    ]);
     await screen.unmount();
-    expect(keyboard.removed).toHaveBeenCalledTimes(1);
+    expect(keyboard.stopped()).toEqual(["keyboardDidHide", "keyboardDidShow"]);
   });
 });
