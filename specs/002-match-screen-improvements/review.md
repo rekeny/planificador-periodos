@@ -350,3 +350,11 @@ New finding:
 ### Verdict (phase 8, Codex second run)
 
 No BLOCKING finding. One IMPORTANT finding remains open (F-C-01, partially fixed: the vertical and warning-strip scrolling of E-057 are not proved on the device). Two MINOR findings (F-C-03, F-C-04). T020 device checks and T021 remain pending; this review does not certify them. The phase 8 gate ("no blocking finding") is met; F-C-01 is pending a fix or the developer's acceptance as pending before closing, as in the first run.
+
+## Developer decisions on the phase 8 findings (2026-12-04)
+
+Fernando, 2026-12-04, chat (question card):
+
+- **F-C-01** (vertical and warning-strip scrolling while locked not proved by Maestro): **accepted as pending.** Vertical scrolling while locked is proved in Jest (`tests/app/match-screen.lock.scroll.test.tsx`, T015) and checked by hand in line 6 of `device-checklist.md` (T020); the Maestro flow proves the horizontal scroll.
+- **F-C-03** (the `UnlockControl` wrapper is no longer used by the app): **accepted, kept as it is.** Its 28 T013 tests exercise the same `useHold` and `UnlockTrack` that the lock slot uses.
+- **PR:** open it now, before the device check; the T020 results and `summary.md` are added to the same PR before merging.
