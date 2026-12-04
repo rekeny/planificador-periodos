@@ -10,8 +10,11 @@ import { join } from "node:path";
 import app from "../../app.json";
 import es from "@/i18n/es.json";
 import { flowFiles, idsIn, specIds, taskText } from "../support/e2e-flows";
-import { SPEC, SPEC_DIR, cellLabel, flowOf } from "../support/s002-flows";
+import { SPEC, SPEC_DIR, flowOf } from "../support/s002-flows";
 import {
+  ANA_PR3,
+  BEA_P2,
+  BEA_P6,
   EDGE_SWIPE,
   FLOW_IDS,
   HINT,
@@ -30,6 +33,7 @@ import {
   WAIT_LIST,
   WHOLE,
   hintGoneJourney,
+  lockCellLabel,
   lockJourney,
   setup,
   toButtons,
@@ -37,7 +41,6 @@ import {
   toHome,
   toLeave,
   toLongPress,
-  toScroll,
   toUndo,
   waitGone,
 } from "../support/s002-lock-flow";
@@ -89,7 +92,7 @@ describe("T019 Maestro flow of the lock (spec 002, US4)", () => {
     expect(es.grid.addOvertime).toBe("Añadir prórroga");
   });
 
-  it("RF-102 RF-103: every text the flow taps or asserts is in es.json, typed by the flow, the hint pattern or the Android up button, and every cell label names a typed player in P1", () => {
+  it("RF-102 RF-103: every text the flow taps or asserts is in es.json, typed by the flow, the hint pattern or the Android up button, and every cell label names a typed player in a period or overtime of the grid", () => {
     expect(flow.present()).toBe(true);
     expect(flow.inline()).toEqual([]);
     const known = [HINT, UP_BUTTON];
@@ -103,13 +106,16 @@ describe("T019 Maestro flow of the lock (spec 002, US4)", () => {
         const value = /^\s*notVisible:\s*"(.*)"\s*$/.exec(line)?.[1];
         return value === undefined ? [] : [value];
       });
-    expect(gone).toEqual([HINT]);
-    const cells = flow.shown().filter((value) => /, P\d+: /.test(value));
+    // The hint is waited for once after E-052, once before each leaving attempt and once before the swipes.
+    expect(gone.filter((value) => value !== HINT)).toEqual([]);
+    expect(gone).toHaveLength(4);
+    const cells = flow.shown().filter((value) => /, PR?\d+: /.test(value));
     expect(cells.length).toBeGreaterThanOrEqual(10);
-    expect(cells.filter((value) => !cellLabel(PLAYERS).test(value))).toEqual(
-      [],
+    expect(cells.filter((value) => !lockCellLabel.test(value))).toEqual([]);
+    // P1 is where the marks are; P2, P6 and PR3 are only the cells the swipes start on or bring into view.
+    expect(cells.filter((value) => !/, P1: /.test(value)).sort()).toEqual(
+      [ANA_PR3, ANA_PR3, ANA_PR3, BEA_P2, BEA_P6, BEA_P6].sort(),
     );
-    expect(cells.filter((value) => !/, P1: /.test(value))).toEqual([]);
   });
 
   it("RF-105: the hint is asserted only by its second sentence, never by «Pantalla bloqueada.» that starts the whole text", () => {
@@ -203,7 +209,8 @@ describe("T019 Maestro flow of the lock (spec 002, US4)", () => {
       missingStep([...setup, ...lockJourney, ...hintGoneJourney], flow.steps()),
     ).toBeNull();
     const all = flow.commands();
-    expect(all.filter((line) => waitGone(HINT).test(line))).toHaveLength(1);
+    // Four waits in all: after the blocked tap, before each of the two leaving attempts, before the swipes.
+    expect(all.filter((line) => waitGone(HINT).test(line))).toHaveLength(4);
     const wait = all.findIndex((line) => waitGone(HINT).test(line));
     expect(all[wait]).toMatch(/timeout: [3-9]\d{3}$/);
   });
@@ -221,10 +228,6 @@ describe("T019 Maestro flow of the lock (spec 002, US4)", () => {
 
   it("RF-103 RF-105 E-055: the swipe from the left edge on iOS or Back on Android, and the header back button, leave the grid locked and show the hint", () => {
     expect(missingStep(toLeave, flow.steps())).toBeNull();
-  });
-
-  it("RF-104 E-057: locked, the grid and the warning strip are scrolled, and the marks and the warning are the same", () => {
-    expect(missingStep(toScroll, flow.steps())).toBeNull();
   });
 
   it("RF-108 E-060: locked, the home screen and back leave «Desbloquear» and «Pantalla bloqueada» on screen", () => {

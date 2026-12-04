@@ -1,19 +1,28 @@
 appId: com.fernando.planificadorperiodos
 name: "RF-102 RF-103 RF-104 RF-105 RF-106 RF-108 RF-109 E-052 E-053 E-054 E-055 E-056 E-057 E-058 E-059 E-060: «Bloquear» locks the match screen, a blocked press changes nothing and shows the hint for about 3 seconds, leaving is blocked, the grid still scrolls, 1 second on «Desbloquear» does not unlock and 3 seconds do, Undo is kept, and a reopened match is unlocked"
 ---
-# Journey of the lock of spec 002 (T019), on a clean install. Written WITHOUT running it: Maestro is not run in
-# the session that writes it, so the first real run may need adjustments.
+# Journey of the lock of spec 002 (T019), on a clean install. Run on a Release build on both
+# platforms on 2026-12-04 (iPhone 17 simulator, Android 17 emulator): it passes on both.
 # Device size assumed: a phone in portrait (iPhone 17 simulator, an Android phone emulator), where the
 # buttons are in the toolbar under the grid. The only platform steps are the ways of leaving the match: on iOS
 # the swipe from the left edge and the header back button (named after the team screen), on Android Back and
 # the header's «Navigate up». Maestro cannot read colours: none is asserted.
 # The team has 3 players and the match is the default one, of 6 periods. Ana has an X in P1 when it is locked.
+# F-C-02: the hint stays 3 seconds after the last blocked press, so before every attempt that must show its own
+# hint the flow waits for the hint of the press before to be gone, and only then asserts it.
+# F-C-01 (E-057): 3 players and 6 periods never overflow a phone, so the scroll is proved late in the flow,
+# after the holds and the undo: three overtimes are added (9 columns of 44 points, the last one starts at 452
+# points, past the edge of every phone: 402 on the iPhone 17, 411 on the Android emulator), the screen is
+# locked and a swipe that starts on a cell scrolls the grid sideways. The overtimes are added there and not
+# at the start because «Quitar prórroga» wraps the toolbar and moves the unlock control up. Only the
+# horizontal scroll is proved: a vertical one needs about 15 players on a phone in portrait.
 # A Maestro text matches the whole text, so «Pantalla bloqueada» does not match the hint, which starts with
 # the same words: the hint is asserted by its second sentence.
 # The holds: a `swipe` that starts and ends on the same point presses and holds it. The point, 40%,97%, is where
-# the unlock control sits on a phone in portrait: in the toolbar, the last thing on the screen, after
-# «Deshacer», in a slot 128 points wide that starts about 100 points from the left edge (a screen 402
-# points wide: 100 to 228). If a platform turns the 1-second swipe into a tap, keep only the 3-second one
+# the unlock control sits on a phone in portrait, with the toolbar in one row: the last thing on the screen,
+# after «Deshacer», in a slot 128 points wide. Measured: iPhone 17 x 25-57 %, y 95-100 %; Android emulator
+# (1080 x 2400, gesture navigation) x 27-52 %, y 96-98.5 %, with the gesture bar just below. 40%,97% is
+# inside both. If a platform turns the 1-second swipe into a tap, keep only the 3-second one
 # there and say so in review.md.
 - launchApp:
     clearState: true
@@ -115,7 +124,11 @@ name: "RF-102 RF-103 RF-104 RF-105 RF-106 RF-108 RF-109 E-052 E-053 E-054 E-055 
 - assertVisible: "Ana, P1: X, titular"
 
 # E-055: leaving is blocked and shows the hint: the swipe from the left edge on iOS, Back on Android, and the
-# header back button on both. The grid is still there, locked.
+# header back button on both. The grid is still there, locked. Before each attempt the hint of the press
+# before («Editar», then the first attempt) is waited out, so the hint asserted is the attempt's own.
+- extendedWaitUntil:
+    notVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+    timeout: 5000
 - runFlow:
     when:
       platform: iOS
@@ -131,6 +144,9 @@ name: "RF-102 RF-103 RF-104 RF-105 RF-106 RF-108 RF-109 E-052 E-053 E-054 E-055 
 - assertVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
 - assertVisible: "Pantalla bloqueada"
 - assertVisible: "Ana, P1: X, titular"
+- extendedWaitUntil:
+    notVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+    timeout: 5000
 - runFlow:
     when:
       platform: iOS
@@ -144,30 +160,6 @@ name: "RF-102 RF-103 RF-104 RF-105 RF-106 RF-108 RF-109 E-052 E-053 E-054 E-055 
 - assertVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
 - assertVisible: "Pantalla bloqueada"
 - assertVisible: "Ana, P1: X, titular"
-
-# E-057: the grid and the warning strip still scroll while locked, and show the same. With 3 players and 6
-# periods nothing overflows on a phone, so this proves that the gestures neither unlock nor change anything;
-# the overflow itself is looked at in the device check (T020).
-- scrollUntilVisible:
-    element:
-      text: "Carla, P1: casilla vacía"
-- scrollUntilVisible:
-    element:
-      text: "Convocatoria fuera del rango: con 6 periodos deben ser de 9 a 12 jugadores, y hay 3."
-- swipe:
-    direction: UP
-- swipe:
-    direction: DOWN
-- swipe:
-    start: 90%, 50%
-    end: 30%, 50%
-- swipe:
-    start: 30%, 50%
-    end: 90%, 50%
-- assertVisible: "Pantalla bloqueada"
-- assertVisible: "Ana, P1: X, titular"
-- assertVisible: "Bea, P1: casilla vacía"
-- assertVisible: "Convocatoria fuera del rango: con 6 periodos deben ser de 9 a 12 jugadores, y hay 3."
 
 # E-060 (an extra on top of the device check): the home screen and back, without the app being closed, keep
 # the screen locked.
@@ -197,9 +189,51 @@ name: "RF-102 RF-103 RF-104 RF-105 RF-106 RF-108 RF-109 E-052 E-053 E-054 E-055 
 - assertVisible: "Ana, P1: casilla vacía"
 - assertNotVisible: "Ana, P1: X, titular"
 
-# E-059: locked again, the app is closed and opened (the list of teams comes first) and the match is opened
-# through its team: unlocked, and with nothing to undo.
+# E-057 (F-C-01): the grid still scrolls while locked. Ana's P1 is marked again and three overtimes are added
+# (unlocked), so the grid is wider than a phone; then it is locked.
+- tapOn: "Ana, P1: casilla vacía"
+- assertVisible: "Ana, P1: X, titular"
+- tapOn: "Añadir prórroga"
+- tapOn: "Añadir prórroga"
+- tapOn: "Añadir prórroga"
+- assertVisible: "Quitar prórroga"
 - tapOn: "Bloquear"
+- assertVisible: "Pantalla bloqueada"
+
+# The last overtime is off screen. A blocked «Añadir prórroga» adds no fourth one (it would show at the end of
+# the scroll), and its hint is waited out so it covers nothing when the swipe starts.
+- assertVisible: "Bea, P6: casilla vacía"
+- assertNotVisible: "Ana, PR3: casilla vacía"
+- tapOn: "Añadir prórroga"
+- extendedWaitUntil:
+    notVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+    timeout: 5000
+# A swipe that starts on a cell and goes left scrolls the grid to its end: PR3 comes into view, the lock stays.
+- swipe:
+    from:
+      text: "Bea, P2: casilla vacía"
+    direction: LEFT
+- assertVisible: "Ana, PR3: casilla vacía"
+- assertNotVisible: "PR4"
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Desbloquear"
+# And back: PR3 is off screen again and the marks are where they were.
+- swipe:
+    from:
+      text: "Bea, P6: casilla vacía"
+    direction: RIGHT
+- assertNotVisible: "Ana, PR3: casilla vacía"
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Ana, P1: X, titular"
+- assertVisible: "Bea, P1: casilla vacía"
+# The warning strip: scrolled into view, it shows the same warning.
+- scrollUntilVisible:
+    element:
+      text: "Convocatoria fuera del rango: con 6 periodos deben ser de 9 a 12 jugadores, y hay 3."
+- assertVisible: "Convocatoria fuera del rango: con 6 periodos deben ser de 9 a 12 jugadores, y hay 3."
+
+# E-059: still locked, the app is closed and opened (the list of teams comes first) and the match is opened
+# through its team: unlocked, and with nothing to undo.
 - assertVisible: "Pantalla bloqueada"
 - stopApp
 - launchApp

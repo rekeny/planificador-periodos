@@ -158,9 +158,9 @@ All twelve findings are fixed, RF-112 and E-066 are covered, and I found no cont
 
 ### F-M-03 · While locked, a tap on a cell or a greyed button shows no hint on Android
 
-| #      | Finding                                                                   | Severity  | Status                                                                                |
-| ------ | ------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------- |
-| F-M-03 | While locked, a tap on a cell or a greyed button shows no hint on Android | Important | Fixed in the commit `F-M-03 RF-103`; to be re-checked with Maestro on Android and iOS |
+| #      | Finding                                                                   | Severity  | Status                                                                            |
+| ------ | ------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------- |
+| F-M-03 | While locked, a tap on a cell or a greyed button shows no hint on Android | Important | Fixed in `53369af`; re-checked: `002-lock` passes on Android and iOS (2026-12-04) |
 
 - **Found:** 2026-12-04, running `e2e/002-lock.yaml` on a Release APK, Android 17 emulator.
 - **Cause:** React Native Android maps `accessibilityState.disabled` to `view.setEnabled(false)` (`BaseViewManager.java`), and `TouchTargetHelper.kt` never makes a disabled view a touch target, so the press never reached `onLockedPress`. Jest cannot see it.
@@ -187,7 +187,30 @@ Release build of commit `0326d8a` (`npx expo run:ios --configuration Release --n
 | `002-lock`               | iPhone 17                   | failed first (F-M-01); after `5c2bd9a`, passes, including the 1 s hold (still locked), the 3 s hold, the edge swipe and `pressKey: home` |
 
 - **F-M-02 · `us1-form-interruption` asserts «Luis» but the row reads «7, Luis».** Pre-existing, not caused by spec 002 (no file of the flow's screens changed here): the player row is one accessible element that merges the number and the name, as the tip "One element, many texts" of `e2e/README.md` says; the other US1 flow already asserts with a pattern (`Iker|.*, Iker.*`). Severity: minor (a flow defect, not an app defect). Left for a small change outside this spec.
-- **Not covered yet:** Android (the emulator is not installed on this Mac; pending the developer's decision), a real iPhone or iPad (T020).
+- **`002-lock` re-run (2026-12-04):** with the F-C-01 and F-C-02 changes (E-057 scrolls for real, the hint is waited out before each leaving attempt) and the F-M-03 fix `53369af`, it passes on iOS too.
+- **Not covered yet:** a real iPhone or iPad (T020). Android is in the next section.
+
+## Maestro on Android (phase 6 runs, 2026-12-04)
+
+Release APK (`expo prebuild` + `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`), Android 17 emulator `Medium_Phone_API_37.0` (1080×2400, English), animations off, Maestro 2.12.1. Run by the orchestrator, one flow after another.
+
+| Flow                     | Result                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `002-red-row`            | passes                                                                                                |
+| `002-clear-grid`         | passes                                                                                                |
+| `002-lock`               | failed first (F-M-03); passes after `53369af`, with the F-C-01 and F-C-02 changes                     |
+| `us1-teams-and-players`  | passes                                                                                                |
+| `us1-form-interruption`  | passes                                                                                                |
+| `us2-match-and-call-up`  | fails at `assertVisible: "123"` after typing 1234 in «Resultado final» on «Nuevo partido»: see F-M-04 |
+| `us3-planning`           | passes                                                                                                |
+| `us3-interruption`       | passes                                                                                                |
+| `us5-subs`               | passes                                                                                                |
+| `us5-undo-after-call-up` | passes                                                                                                |
+| `us6-matches`            | passes                                                                                                |
+| `us7-squad`              | passes                                                                                                |
+| `us4-warnings`           | not run: it needs a tablet (spec 001 did not run it on Android either)                                |
+
+- **F-M-04 · `us2-match-and-call-up` cannot see «123» after typing 1234 in «Resultado final».** The number keyboard covers the field on «Nuevo partido», so its text is off screen. Pre-existing, not caused by spec 002 (the new-match form is untouched). Severity: minor (a flow defect, not an app defect). Left for a small change outside this spec.
 
 ## Verification (phase 7)
 
@@ -280,21 +303,21 @@ Source: `codex-review.md` in this folder, reviewed at commit `963bdef` (`git dif
 - **Where:** `e2e/002-lock.yaml:148`
 - **What:** the flow uses three players, six periods and no overtime, so the grid fits entirely. Its assertions only check content already visible, so it can pass with scrolling broken while locked. The static Jest check preserves that gap.
 - **Fix suggested by Codex:** exercise E-057 with eight periods, two overtimes and enough rows to overflow. Assert that targets start offscreen and become visible after horizontal, vertical and warning-strip scrolling, while marks and lock state stay unchanged.
-- **Status:** Open
+- **Status:** Fixed in <this commit>; flow passes on iOS and Android (2026-12-04)
 
 ### F-C-02 · Navigation hints can pass using an earlier hint · IMPORTANT
 
 - **Where:** `e2e/002-lock.yaml:131` (the header-back assertion has the same pattern)
 - **What:** the flow checks for the hint after navigation without first waiting for the hint from «Editar» to disappear. These checks do not prove that each navigation attempt shows its own hint, as RF-105 requires.
 - **Fix suggested by Codex:** wait until the hint disappears before each navigation attempt, then assert that it reappears. Require those waits in the static flow test too.
-- **Status:** Open
+- **Status:** Fixed in <this commit>; flow passes on iOS and Android (2026-12-04)
 
 ### F-C-03 · The standalone unlock component is unused · MINOR
 
 - **Where:** `src/ui/grid/unlock-control.tsx:99`
 - **What:** `UnlockControl` is exported, but production code renders `LockSlot` with `useHold` and `UnlockTrack`. The unused wrapper duplicates accessibility and rendering logic.
 - **Fix suggested by Codex:** remove the unused wrapper and move its remaining test scenarios to `LockSlot` or `useHold`, preserving coverage.
-- **Status:** Open
+- **Status:** Accepted by the orchestrator, pending the developer's confirmation: the 28 T013 tests exercise through it the same `useHold`/`UnlockTrack` that the lock slot uses; removing it would rewrite them for no behaviour gain
 
 ### Codex notes (not findings)
 
