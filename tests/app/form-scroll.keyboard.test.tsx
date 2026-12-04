@@ -9,10 +9,18 @@
 // focused field above it (small-change-form-android-keyboard.md). The tests give the form a
 // keyboard event and a focused field at a chosen height, and read the scroll it asks for.
 //
-// SMALL-20 (F-M-04, Maestro run of spec 002 on Android): after a fling the scroll position the form
-// remembered from its scroll events was stale, so it scrolled near the top and left the field under
-// the keyboard. The tests describe where things really are (the form's top on the screen, the field
-// on the screen and inside the scrollable content) and the form must scroll from the real position.
+// SMALL-20 (F-M-04, Maestro run of spec 002 on Android): the cause seen on the emulator is a race.
+// `keyboardDidShow` starts an animated scroll while the form still has its full height, and the
+// KeyboardAvoidingView then shrinks the form, which cancels the animation halfway and leaves the
+// field under the keyboard. The form now scrolls again when its ScrollView's layout changes while
+// the keyboard is open. Two groups of tests cover it:
+// - the "real position" tests describe where things really are (the form's top on the screen, the
+//   field on the screen and inside the scrollable content) and check that the form scrolls from the
+//   position it is really at, not one remembered from scroll events. The re-scroll needs this,
+//   wherever the first scroll stopped;
+// - the layout tests check the re-scroll itself: a layout change with the keyboard open scrolls the
+//   field above it again, and nothing scrolls once it is visible, after the keyboard hides, before
+//   any keyboard, or on iOS.
 //
 // The rendered native views do not carry `behavior`, so KeyboardAvoidingView is replaced by a spy
 // that renders a plain view and records the props it is given.
@@ -139,9 +147,9 @@ describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
     });
   });
 
-  // Run A of SMALL-20: the form under a header (its top at 100) is really scrolled by 600 after a
-  // fling, but the scroll events that reached it say nothing, 0, a position it passed, or one
-  // beyond the real one.
+  // The form under a header (its top at 100) is really scrolled by 600, for instance after a fling
+  // or a scroll the layout cut short, but the scroll events that reached it say nothing, 0, a
+  // position it passed, or one beyond the real one.
   it.each([
     ["no scroll event reached the form", []],
     ["the last scroll event said 0", [0]],
