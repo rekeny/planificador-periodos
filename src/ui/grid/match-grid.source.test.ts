@@ -4,7 +4,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const FILES = ["src/ui/grid/match-grid.tsx", "src/ui/grid/player-column.tsx"];
+const FILES = [
+  "src/ui/grid/match-grid.tsx",
+  "src/ui/grid/grid-rows.tsx",
+  "src/ui/grid/player-column.tsx",
+];
 const ROOT = join(__dirname, "..", "..", "..");
 const read = (file: string): string => readFileSync(join(ROOT, file), "utf8");
 

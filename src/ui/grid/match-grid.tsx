@@ -19,15 +19,16 @@ import type {
 
 import type { Cell } from "@/domain/grid";
 import type { MatchView } from "@/state/match-view";
-import { ColumnHeader } from "./column-header";
-import { GridCell } from "./grid-cell";
 import { gridLayout, viewportLayout, type ViewportLayout } from "./grid-layout";
+import { GridCorner, HeaderRow, Rows } from "./grid-rows";
 import { PlayerColumn } from "./player-column";
 
 export interface MatchGridProps {
   readonly view: MatchView;
   readonly onTapCell: (cell: Cell) => void;
   readonly onLongPressCell: (cell: Cell) => void;
+  readonly locked?: boolean;
+  readonly onLockedPress?: () => void;
   // What the screen measures above the rows, in points.
   readonly chromeHeight?: number;
   readonly bannersHeight?: number;
@@ -35,7 +36,6 @@ export interface MatchGridProps {
 }
 
 const PLAYER_COLUMN_WIDTH = 100;
-const HEADER_HEIGHT = 44;
 
 type Size = { readonly width: number; readonly height: number };
 
@@ -108,65 +108,6 @@ function useOffsetInRange(
   return { scrollRef, onScroll };
 }
 
-function Rows({
-  view,
-  layout,
-  onTapCell,
-  onLongPressCell,
-}: {
-  readonly view: MatchView;
-  readonly layout: ViewportLayout;
-  readonly onTapCell: (cell: Cell) => void;
-  readonly onLongPressCell: (cell: Cell) => void;
-}): ReactElement {
-  return (
-    <>
-      {view.rows.map((row) => (
-        <View key={row.entryId} style={styles.line}>
-          {row.cells.map((cell) => (
-            <GridCell
-              key={cell.key}
-              cell={cell}
-              playerName={row.name}
-              cellWidth={layout.cellWidth}
-              rowHeight={layout.rowHeight}
-              onTapCell={onTapCell}
-              onLongPressCell={onLongPressCell}
-            />
-          ))}
-        </View>
-      ))}
-    </>
-  );
-}
-
-function HeaderRow({
-  view,
-  cellWidth,
-  onMeasured,
-}: {
-  readonly view: MatchView;
-  readonly cellWidth: number;
-  readonly onMeasured: (height: number) => void;
-}): ReactElement {
-  return (
-    <View
-      testID="grid-header-row"
-      style={styles.line}
-      onLayout={(event) => onMeasured(event.nativeEvent.layout.height)}
-    >
-      {view.columns.map((column) => (
-        <ColumnHeader
-          key={column.key}
-          column={column}
-          cellWidth={cellWidth}
-          height={HEADER_HEIGHT}
-        />
-      ))}
-    </View>
-  );
-}
-
 /** The grid: the player column stays fixed while the headers and cells scroll sideways (RF-076, RF-077). */
 export function MatchGrid(props: MatchGridProps): ReactElement {
   const { view, onTapCell, onLongPressCell } = props;
@@ -193,8 +134,10 @@ export function MatchGrid(props: MatchGridProps): ReactElement {
       >
         <View style={styles.line}>
           <View style={{ width: PLAYER_COLUMN_WIDTH }}>
-            {/* Same height as the header row, so the rows of both sides line up. */}
-            <View style={{ height: headerRowHeight }} />
+            <GridCorner
+              height={headerRowHeight}
+              locked={props.locked === true}
+            />
             <PlayerColumn rows={view.rows} rowHeight={layout.rowHeight} />
           </View>
           <ScrollView
@@ -216,6 +159,8 @@ export function MatchGrid(props: MatchGridProps): ReactElement {
                 layout={layout}
                 onTapCell={onTapCell}
                 onLongPressCell={onLongPressCell}
+                locked={props.locked}
+                onLockedPress={props.onLockedPress}
               />
             </View>
           </ScrollView>

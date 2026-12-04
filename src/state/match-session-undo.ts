@@ -8,6 +8,7 @@ import {
   publish,
   type CallUpHost,
 } from "@/state/match-session-call-up";
+import { isLocked } from "@/state/match-session-lock";
 import { hasPendingQuestion } from "@/state/match-session-pending";
 import type { MatchSessionState } from "@/state/match-session-store";
 import type { SaveResult } from "@/state/save-result";
@@ -15,6 +16,9 @@ import type { SaveResult } from "@/state/save-result";
 type Actions = Pick<MatchSessionState, "undo">;
 
 function undo(host: CallUpHost): SaveResult {
+  if (isLocked(host)) {
+    return { kind: "unchanged" };
+  }
   if (hasPendingQuestion(host)) {
     return { kind: "unchanged" };
   }

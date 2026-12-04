@@ -5,8 +5,10 @@
 // It draws one Text from `warning.ruleImpossible` when true and nothing when false.
 import "@/i18n";
 import { render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import es from "@/i18n/es.json";
+import { WARNING_BANNER } from "@/ui/theme/warning-colors";
 import { RuleImpossibleBanner } from "@/ui/warnings/rule-impossible-banner";
 import { viewOf } from "../../../tests/support/match-view-grid";
 import { RULE_IMPOSSIBLE } from "../../../tests/support/warning-reading";
@@ -57,5 +59,22 @@ describe("rule impossible banner", () => {
     expect(screen.getByText(RULE_IMPOSSIBLE)).toBeOnTheScreen();
     await screen.rerender(<RuleImpossibleBanner ruleImpossible={false} />);
     expect(screen.queryByText(RULE_IMPOSSIBLE)).toBeNull();
+  });
+
+  it("RF-099: the banner looks as in spec 001, background #fecaca", async () => {
+    await render(<RuleImpossibleBanner ruleImpossible />);
+    const style = StyleSheet.flatten(
+      screen.getByText(RULE_IMPOSSIBLE).props.style,
+    );
+    expect(style.backgroundColor).toBe("#fecaca");
+  });
+
+  it("RF-099: the banner draws WARNING_BANNER, the constant that the three-reds test reads", async () => {
+    await render(<RuleImpossibleBanner ruleImpossible />);
+    const style = StyleSheet.flatten(
+      screen.getByText(RULE_IMPOSSIBLE).props.style,
+    );
+    expect(WARNING_BANNER).toBe("#fecaca");
+    expect(style.backgroundColor).toBe(WARNING_BANNER);
   });
 });

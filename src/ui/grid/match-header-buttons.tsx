@@ -7,7 +7,7 @@ import { ActionButton } from "./match-body-actions";
 import { GridButtons } from "./grid-toolbar";
 import type { GridButtonsProps } from "./grid-toolbar";
 
-/** The native header's content: «Convocatoria», «Editar» and the three grid buttons (RF-076). */
+/** The native header's content: «Convocatoria», «Editar» and the grid buttons (RF-076). */
 export function MatchHeaderButtons({
   id,
   buttons,
@@ -23,17 +23,21 @@ export function MatchHeaderButtons({
         label={t("callUp.title")}
         onPress={() => router.push(`/matches/${id}/call-up`)}
         inHeader
+        locked={buttons.locked}
+        onLockedPress={buttons.onLockedPress}
       />
       <ActionButton
         label={t("common.edit")}
         onPress={() => router.push(`/matches/${id}/edit`)}
         inHeader
+        locked={buttons.locked}
+        onLockedPress={buttons.onLockedPress}
       />
-      <GridButtons {...buttons} />
+      <GridButtons {...buttons} inHeader />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

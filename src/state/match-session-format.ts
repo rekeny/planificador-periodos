@@ -9,6 +9,7 @@ import {
   publish,
   type CallUpHost,
 } from "@/state/match-session-call-up";
+import { isLocked } from "@/state/match-session-lock";
 import type { MatchSessionState } from "@/state/match-session-store";
 import type { SaveResult } from "@/state/save-result";
 
@@ -22,6 +23,9 @@ type Actions = Pick<MatchSessionState, "changeFormat">;
  * write that throws publishes nothing, keeps the history and closes the question (D3-4).
  */
 function change(host: CallUpHost, format: Format): SaveResult {
+  if (isLocked(host)) {
+    return { kind: "unchanged" };
+  }
   const current = openMatchOf(host);
   if (current === null || current.grid.format === format) {
     return { kind: "unchanged" };

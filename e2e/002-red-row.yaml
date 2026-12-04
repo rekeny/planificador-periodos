@@ -1,0 +1,178 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-098 RF-101 E-043 E-046: a player with an X in P1 to P4 and P6 of a 6-period match is in red and the legend says «Fila en rojo», his P5 stays an empty cell, and the legend line goes when he stops being in red"
+---
+# Journey of the row in red of spec 002 (T018), on a clean install. Written WITHOUT running it: Maestro is not
+# run in the session that writes it, so the first real run may need adjustments.
+# Device size assumed: a phone in portrait, iOS and Android. No step differs by platform. Maestro cannot read
+# colours, so the red row is proved through the legend line and the cell labels; its colours are in Jest and
+# in the device check (T020).
+# The team has 10 players, Juan with number 1 so his is the first row. The match is the default one, of 6
+# periods. E-043: Juan has an X in P1, P2, P3, P4 and P6 and no other cell is marked; the legend explains the
+# row in red, and his P5 is still an empty cell (it is light red, which only the colour tells). E-046: the
+# tap on his X in P4 (no sub there) ends the red row, and the legend line goes.
+- launchApp:
+    clearState: true
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Alevín A"
+- tapOn: "Nombre"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Alevín A"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Juan"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "1"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Ana"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "2"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Bea"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "3"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Carla"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "4"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Dani"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "5"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Eva"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "6"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Fran"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "7"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Gala"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "8"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Hugo"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "9"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Iker"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "10"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- assertVisible: "Iker|.*, Iker.*"
+- tapOn: "Nuevo partido"
+- tapOn: "6 periodos"
+- scrollUntilVisible:
+    element:
+      text: "Guardar"
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Convocatoria"
+    timeout: 20000
+
+# E-043: Juan's marks, each checked as it lands. The first four make him break the rule of the window, the
+# X in P6 (a free period) does not change that and is part of his row.
+- tapOn: "Juan, P1: casilla vacía"
+- assertVisible: "Juan, P1: X, titular"
+- tapOn: "Juan, P2: casilla vacía"
+- assertVisible: "Juan, P2: X, titular"
+- tapOn: "Juan, P3: casilla vacía"
+- assertVisible: "Juan, P3: X, titular"
+- tapOn: "Juan, P4: casilla vacía"
+- assertVisible: "Juan, P4: X, titular"
+- tapOn: "Juan, P6: casilla vacía"
+- assertVisible: "Juan, P6: X, titular"
+# The legend is found by scrolling in the strip above the grid, as in the flows of spec 001.
+- scrollUntilVisible:
+    element:
+      text: "Fila en rojo: no cumple la regla del tramo."
+- assertVisible: "Fila en rojo: no cumple la regla del tramo."
+- assertVisible: "Juan, P5: casilla vacía"
+
+# E-046: Juan's X in P4 is tapped (no sub in P4, so it is removed at once). He is no longer in red and the
+# legend line of the row in red is gone.
+- tapOn: "Juan, P4: X, titular"
+- assertVisible: "Juan, P4: casilla vacía"
+- assertNotVisible: "Fila en rojo: no cumple la regla del tramo."

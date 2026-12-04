@@ -115,7 +115,9 @@ export function runSessionAction(
     case "changeFormat":
       return state.changeFormat(action.format);
     case "cancelQuestion":
-      state.cancelQuestion();
+    case "lock":
+    case "unlock":
+      state[action.type]();
       return UNCHANGED;
     case "reopen":
       state.closeMatch();
