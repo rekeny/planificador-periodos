@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { useFocusEffect, usePreventRemove } from "expo-router";
+import { useCallback, useEffect } from "react";
+import { BackHandler } from "react-native";
 import { useStore } from "zustand";
 
 import { useLockHint } from "@/ui/grid/lock-hint";
@@ -24,6 +26,25 @@ export function useMatchLock(
   useEffect(() => {
     if (!locked) hide();
   }, [locked, hide]);
+  const { show } = hint;
+  // Leaving while locked is refused and shows the hint: the header back button and the iOS swipe
+  // end in a pop that `usePreventRemove` stops (RF-103, RF-105).
+  usePreventRemove(locked, show);
+  // Android Back: while this screen is focused and locked the press is consumed here, before the
+  // router's own listener, which would let the app close when this is the only route (P-09).
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => {
+          if (!store.getState().locked) return false;
+          show();
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [store, show]),
+  );
   return {
     locked,
     onLock: () => store.getState().lock(),

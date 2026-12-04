@@ -26,6 +26,7 @@ import { MatchGrid } from "@/ui/grid/match-grid";
 import { MatchQuestions } from "@/ui/grid/match-questions";
 import { useMatchActions } from "@/ui/grid/use-match-actions";
 import { useMatchLock } from "@/ui/grid/use-match-lock";
+import { LOCKED_TEXT } from "@/ui/theme/grid-colors";
 import { NotFound } from "@/ui/not-found";
 import { SaveErrorBanner } from "@/ui/save-error-banner";
 import { WarningStrip } from "@/ui/warnings/warning-strip";
@@ -103,6 +104,8 @@ export default function MatchScreen(): ReactElement {
   // The header is native, so its buttons are set again whenever what they show changes.
   useLayoutEffect(() => {
     navigation.setOptions({
+      // The back button is greyed while locked (RF-103); undefined is the navigator's default.
+      headerTintColor: lock.locked ? LOCKED_TEXT : undefined,
       headerRight:
         showing && inHeader
           ? () => <MatchHeaderButtons id={id} buttons={buttons} />
