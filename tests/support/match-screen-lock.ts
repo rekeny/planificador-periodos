@@ -48,17 +48,30 @@ export const cornerShown = (): boolean =>
 export const isLockedLook = (): boolean =>
   unlockButtons().length === 1 && lockButtons().length === 0;
 
+/** A touch on «Bloquear»: the finger goes down, comes up, and the press follows, as React Native sends it. */
 export async function pressLock(): Promise<void> {
+  await fireEvent(lockButton(), "pressIn");
+  await fireEvent(lockButton(), "pressOut");
   await fireEvent.press(lockButton());
 }
 
-/** The finger on «Desbloquear» for `ms`; with `release` it lifts afterwards. */
+/**
+ * Lifts the finger that is down on the lock place: `pressOut`, then `press`, which is how a touch
+ * ends. The place holds one and the same control locked or unlocked, so it is whichever shows now
+ * (F-M-01). A touch that began on «Desbloquear» must end before the next touch on the place begins.
+ */
+export async function liftFinger(): Promise<void> {
+  const place = unlockButtons()[0] ?? lockButtons()[0];
+  if (place === undefined) throw new Error("No lock place on the screen");
+  await fireEvent(place, "pressOut");
+  await fireEvent.press(place);
+}
+
+/** The finger on «Desbloquear» for `ms`; with `release` it lifts afterwards, even if it unlocked. */
 export async function holdUnlock(ms: number, release = true): Promise<void> {
   await fireEvent(unlockButton(), "pressIn");
   await advance(ms);
-  if (release && unlockButtons().length === 1) {
-    await fireEvent(unlockButton(), "pressOut");
-  }
+  if (release) await liftFinger();
 }
 
 /** A quick press and release, as the double tap of a screen reader sends it. */

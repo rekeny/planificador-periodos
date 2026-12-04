@@ -25,7 +25,7 @@ export interface UnlockControlProps {
   readonly inHeader?: boolean;
 }
 
-interface Hold {
+export interface Hold {
   readonly progress: Animated.Value;
   readonly onPressIn: () => void;
   readonly onPressOut: () => void;
@@ -33,7 +33,7 @@ interface Hold {
 }
 
 /** The two-second hold: the animation, the finger state and the newest `onUnlock`. */
-function useHold(onUnlock: () => void): Hold {
+export function useHold(onUnlock: () => void): Hold {
   const [progress] = useState(() => new Animated.Value(0));
   const holding = useRef(false);
   const onUnlockRef = useRef(onUnlock);
@@ -72,6 +72,26 @@ function useHold(onUnlock: () => void): Hold {
   return { progress, onPressIn, onPressOut, unlockNow };
 }
 
+/** The bar that fills while the control is held. */
+export function UnlockTrack({
+  progress,
+}: {
+  readonly progress: Animated.Value;
+}): ReactElement {
+  const width = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0%", "100%"],
+  });
+  return (
+    <View testID="unlock-track" style={styles.track}>
+      <Animated.View
+        testID="unlock-progress"
+        style={[styles.progress, { width }]}
+      />
+    </View>
+  );
+}
+
 /**
  * The unlock control: held for two seconds, with a progress bar, it calls `onUnlock`. Letting
  * go early empties the bar. The accessible action `unlock` unlocks at once (RF-107).
@@ -82,11 +102,6 @@ export function UnlockControl({
 }: UnlockControlProps): ReactElement {
   const { t } = useTranslation();
   const { progress, onPressIn, onPressOut, unlockNow } = useHold(onUnlock);
-  const width = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0%", "100%"],
-  });
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -101,12 +116,7 @@ export function UnlockControl({
       style={[styles.button, inHeader === true && styles.headerButton]}
     >
       <Text style={styles.label}>{t("grid.unlock")}</Text>
-      <View testID="unlock-track" style={styles.track}>
-        <Animated.View
-          testID="unlock-progress"
-          style={[styles.progress, { width }]}
-        />
-      </View>
+      <UnlockTrack progress={progress} />
     </Pressable>
   );
 }

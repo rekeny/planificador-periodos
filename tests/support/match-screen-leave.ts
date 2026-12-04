@@ -10,7 +10,12 @@ import { screen, waitFor } from "expo-router/testing-library";
 import { AccessibilityInfo } from "react-native";
 
 import es from "@/i18n/es.json";
-import { HOLD_MS, holdUnlock, lockButtons } from "./match-screen-lock";
+import {
+  HOLD_MS,
+  holdUnlock,
+  liftFinger,
+  lockButtons,
+} from "./match-screen-lock";
 
 export const HINT = es.grid.lockedHint;
 
@@ -38,4 +43,5 @@ export function headerTint(): unknown {
 export async function unlockByHolding(): Promise<void> {
   await holdUnlock(HOLD_MS, false);
   await waitFor(() => expect(lockButtons()).toHaveLength(1));
+  await liftFinger();
 }

@@ -35,6 +35,7 @@ import {
   cornerShown,
   headerNames,
   holdUnlock,
+  liftFinger,
   isLockedLook,
   lockButton,
   lockButtons,
@@ -81,6 +82,7 @@ afterEach(async () => {
 async function unlockByHolding(): Promise<void> {
   await holdUnlock(HOLD_MS, false);
   await waitFor(() => expect(lockButtons()).toHaveLength(1));
+  await liftFinger();
 }
 
 describe("match screen, lock sequences", () => {

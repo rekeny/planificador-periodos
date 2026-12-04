@@ -143,3 +143,15 @@ By the reviewer subagent, with a clean context. Inputs: `spec.md`, `plan.md` ("R
 All twelve findings are fixed, RF-112 and E-066 are covered, and I found no contradiction between spec, plan, tasks, ADR-008 and ADR-004. There is no blocking or important finding open. P-13 and P-14 are minor and can be fixed in the plan or accepted. Phase 4 can be approved: record the approval in `spec.md` and `plan.md` with the "002: approval recorded" commit, then start T001.
 
 **Approval, 2026-12-03.** Fernando approved the spec and the plan in the chat («Sí, apruebo»), with P-13 fixed as proposed: «Bloquear» and «Desbloquear» share one slot with the same minimum width (plan.md "Review fixes", T014, T020). P-14 is closed by the commit "002: approval recorded", which sets the spec and the plan to "Approved"; T001 sets the spec to "In progress".
+
+## Findings of the phase 6 Maestro runs
+
+### F-M-01 · The first tap after holding «Desbloquear» is lost
+
+| #      | Finding                                                                                                      | Severity  | Status                                                                    |
+| ------ | ------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------- |
+| F-M-01 | After holding «Desbloquear» past 2 s with the finger still down, the first tap after the unlock does nothing | Important | Fixed in the commit `F-M-01 RF-106`; to be re-checked with Maestro on iOS |
+
+- **Found:** 2026-12-04, running `e2e/002-lock.yaml` on a Release build, iPhone 17 simulator, iOS 26.5. A tap on «Deshacer» did nothing; a tap on Bea's P2 did nothing and the next one on P3 worked.
+- **Cause:** `LockSlot` unmounted `UnlockControl`, which held the touch responder, and mounted the «Bloquear» `Pressable` at the unlock, while the finger was still down. React Native was left with a dead responder and swallowed the next tap. Jest has no responder system, so T013 to T019 could not see it.
+- **Fix:** `LockSlot` keeps one `Pressable` mounted from locked to unlocked; only its label, hint, accessibility actions and progress bar change. The hold (`useHold`) and the bar (`UnlockTrack`) are exported from `unlock-control.tsx`. A touch that began locked is remembered (`startedLocked`) so its release does not press «Bloquear» and lock again. Tests: `src/ui/grid/grid-toolbar.lock-slot.test.tsx`.

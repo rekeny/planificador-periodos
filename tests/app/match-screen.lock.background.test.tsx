@@ -19,6 +19,7 @@ import {
   HOLD_MS,
   advance,
   holdUnlock,
+  liftFinger,
   isLockedLook,
   lockButtons,
   pressLock,
@@ -108,6 +109,7 @@ describe("match screen, locked: background and sleep", () => {
     expect(savedMarks(s.db, s.matchId)).toEqual([]);
     await holdUnlock(HOLD_MS, false);
     expect(lockButtons()).toHaveLength(1);
+    await liftFinger();
     expect(s.store.getState().locked).toBe(false);
   });
 

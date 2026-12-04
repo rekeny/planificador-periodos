@@ -27,6 +27,7 @@ import {
   cornerShown,
   headerNames,
   holdUnlock,
+  liftFinger,
   isLockedLook,
   lockButtons,
   pressLock,
@@ -114,6 +115,7 @@ describe("match screen, locking and unlocking", () => {
     expect(cornerShown()).toBe(true);
     await holdUnlock(HOLD_MS, false);
     await waitFor(() => expect(lockButtons()).toHaveLength(1));
+    await liftFinger();
     expect(unlockButtons()).toHaveLength(0);
     expect(cornerShown()).toBe(false);
     expect(s.store.getState().locked).toBe(false);
@@ -157,6 +159,7 @@ describe("match screen, locking and unlocking", () => {
       expect(isLockedLook()).toBe(true);
       await holdUnlock(HOLD_MS, false);
       await waitFor(() => expect(lockButtons()).toHaveLength(1));
+      await liftFinger();
       await tap("Jugador 1", "P1");
       expect(cellState("Jugador 1", "P1")).toBe("starter");
     },
@@ -189,6 +192,7 @@ describe("match screen, the buttons in the header", () => {
       ]);
       await holdUnlock(HOLD_MS, false);
       await waitFor(() => expect(headerNames()).toContain(LOCK));
+      await liftFinger();
       expect(headerNames()).toEqual([
         "Convocatoria",
         "Editar",

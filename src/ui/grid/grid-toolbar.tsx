@@ -1,9 +1,10 @@
 import type { ReactElement } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { LOCKED_TEXT } from "@/ui/theme/grid-colors";
-import { UnlockControl } from "./unlock-control";
+import { GRID_TEXT, LOCKED_TEXT } from "@/ui/theme/grid-colors";
+import { UnlockTrack, useHold } from "./unlock-control";
 
 /** One width for «Bloquear» and «Desbloquear», wide enough for the longer one, so locking moves nothing (P-13). */
 export const LOCK_SLOT_MIN_WIDTH = 128;
@@ -62,25 +63,57 @@ function ToolbarButton({
   );
 }
 
-/** The place right after «Deshacer»: «Bloquear», or the unlock control while locked (RF-102, RF-106). */
+/**
+ * The place right after «Deshacer»: «Bloquear», or the unlock control while locked (RF-102, RF-106).
+ * One `Pressable` serves both states and only its props change: if the control under the finger
+ * were unmounted at the unlock, React Native would swallow the next tap (F-M-01).
+ */
 function LockSlot(props: GridButtonsProps): ReactElement {
   const { t } = useTranslation();
+  const locked = props.locked === true;
   const inHeader = props.inHeader === true;
   const minWidth = inHeader ? LOCK_SLOT_MIN_WIDTH_HEADER : LOCK_SLOT_MIN_WIDTH;
+  const hold = useHold(() => props.onUnlock?.());
+  // A touch that began locked ends on «Bloquear» after the unlock: its release must not lock.
+  const startedLocked = useRef(false);
   return (
     <View style={{ minWidth }}>
-      {props.locked === true ? (
-        <UnlockControl
-          onUnlock={() => props.onUnlock?.()}
-          inHeader={inHeader}
-        />
-      ) : (
-        <ToolbarButton
-          label={t("grid.lock")}
-          onPress={() => props.onLock?.()}
-          inHeader={inHeader}
-        />
-      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t(locked ? "grid.unlock" : "grid.lock")}
+        accessibilityHint={locked ? t("grid.unlockHint") : undefined}
+        accessibilityActions={
+          locked ? [{ name: "unlock", label: t("grid.unlock") }] : undefined
+        }
+        accessibilityState={{ disabled: false }}
+        onAccessibilityAction={(event) => {
+          if (locked && event.nativeEvent.actionName === "unlock") {
+            hold.unlockNow();
+          }
+        }}
+        onPressIn={() => {
+          startedLocked.current = locked;
+          if (locked) hold.onPressIn();
+        }}
+        onPressOut={hold.onPressOut}
+        onPress={() => {
+          if (locked) return;
+          if (startedLocked.current) {
+            startedLocked.current = false;
+            return;
+          }
+          props.onLock?.();
+        }}
+        style={[styles.button, inHeader && styles.headerButton]}
+      >
+        <Text
+          numberOfLines={inHeader ? 1 : 2}
+          style={[styles.text, locked && styles.lockedLabel]}
+        >
+          {t(locked ? "grid.unlock" : "grid.lock")}
+        </Text>
+        {locked ? <UnlockTrack progress={hold.progress} /> : null}
+      </Pressable>
     </View>
   );
 }
@@ -143,4 +176,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   disabled: { color: LOCKED_TEXT },
+  lockedLabel: { color: GRID_TEXT },
 });
