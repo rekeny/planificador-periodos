@@ -260,3 +260,37 @@ Domain coverage: the 90 % threshold for `src/domain/` is checked by Jest's cover
 ### Verdict (phase 8, Security)
 
 No blocking or important finding. SEC-002-01 is informational and SEC-002-02 closes with the device and Android runs of T020. Security accepts the branch as far as dependencies, data, navigation and configuration go.
+
+## Codex review (phase 8)
+
+Source: `codex-review.md` in this folder, reviewed at commit `963bdef` (`git diff main...HEAD`). The review is by Codex; severities are as Codex gave them. Blocking findings: none.
+
+### F-C-01 · E-057 does not test actual scrolling · IMPORTANT
+
+- **Where:** `e2e/002-lock.yaml:148`
+- **What:** the flow uses three players, six periods and no overtime, so the grid fits entirely. Its assertions only check content already visible, so it can pass with scrolling broken while locked. The static Jest check preserves that gap.
+- **Fix suggested by Codex:** exercise E-057 with eight periods, two overtimes and enough rows to overflow. Assert that targets start offscreen and become visible after horizontal, vertical and warning-strip scrolling, while marks and lock state stay unchanged.
+- **Status:** Open
+
+### F-C-02 · Navigation hints can pass using an earlier hint · IMPORTANT
+
+- **Where:** `e2e/002-lock.yaml:131` (the header-back assertion has the same pattern)
+- **What:** the flow checks for the hint after navigation without first waiting for the hint from «Editar» to disappear. These checks do not prove that each navigation attempt shows its own hint, as RF-105 requires.
+- **Fix suggested by Codex:** wait until the hint disappears before each navigation attempt, then assert that it reappears. Require those waits in the static flow test too.
+- **Status:** Open
+
+### F-C-03 · The standalone unlock component is unused · MINOR
+
+- **Where:** `src/ui/grid/unlock-control.tsx:99`
+- **What:** `UnlockControl` is exported, but production code renders `LockSlot` with `useHold` and `UnlockTrack`. The unused wrapper duplicates accessibility and rendering logic.
+- **Fix suggested by Codex:** remove the unused wrapper and move its remaining test scenarios to `LockSlot` or `useHold`, preserving coverage.
+- **Status:** Open
+
+### Codex notes (not findings)
+
+- Codex's sandbox could not start Jest (read-only cache write denied) and reported a TypeScript failure at `tests/app/not-found.test.tsx:92`, which it attributed to the documented generated-route issue. Neither was re-run in this phase; the phase 7 verification stands as recorded above.
+- `summary.md` is absent and T021 is pending, so Codex could not assess the closing explanation. Android runs and device checks remain pending (T018 to T021).
+
+### Verdict (phase 8, Codex)
+
+No blocking finding. Two IMPORTANT findings (F-C-01, F-C-02) must be fixed, or accepted by the developer as pending, before closing. F-C-03 is a suggestion. All three are Open.
