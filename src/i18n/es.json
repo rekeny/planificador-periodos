@@ -60,6 +60,7 @@
     "clear": "Limpiar cuadrícula",
     "lock": "Bloquear",
     "locked": "Pantalla bloqueada",
+    "lockedHint": "Pantalla bloqueada. Mantén pulsado “Desbloquear” para desbloquearla.",
     "unlock": "Desbloquear",
     "unlockHint": "Mantén pulsado dos segundos para desbloquear.",
     "header": {

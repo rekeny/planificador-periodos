@@ -21,6 +21,7 @@ import { TABLET_MIN_SHORT_SIDE, buttonsInHeader } from "@/ui/grid/grid-layout";
 import { GridButtons } from "@/ui/grid/grid-toolbar";
 import { MatchBodyActions } from "@/ui/grid/match-body-actions";
 import { MatchHeaderButtons } from "@/ui/grid/match-header-buttons";
+import { LockHint } from "@/ui/grid/lock-hint";
 import { MatchGrid } from "@/ui/grid/match-grid";
 import { MatchQuestions } from "@/ui/grid/match-questions";
 import { useMatchActions } from "@/ui/grid/use-match-actions";
@@ -122,15 +123,18 @@ export default function MatchScreen(): ReactElement {
         onBannersLayout={heights.onBannersLayout}
         onLegendLayout={heights.onLegendLayout}
       />
-      <MatchGrid
-        view={view}
-        bannersHeight={heights.bannersHeight}
-        legendHeight={heights.legendHeight}
-        locked={lock.locked}
-        onLockedPress={lock.onLockedPress}
-        onTapCell={(cell) => void store.getState().tapCell(cell)}
-        onLongPressCell={(cell) => void store.getState().openCellMenu(cell)}
-      />
+      <View style={styles.gridArea}>
+        <MatchGrid
+          view={view}
+          bannersHeight={heights.bannersHeight}
+          legendHeight={heights.legendHeight}
+          locked={lock.locked}
+          onLockedPress={lock.onLockedPress}
+          onTapCell={(cell) => void store.getState().tapCell(cell)}
+          onLongPressCell={(cell) => void store.getState().openCellMenu(cell)}
+        />
+        <LockHint visible={lock.hintVisible} />
+      </View>
       {inHeader ? null : <GridButtons {...buttons} />}
       {dialog}
       <MatchQuestions />
@@ -140,4 +144,6 @@ export default function MatchScreen(): ReactElement {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  // Holds the grid and the hint that floats over its bottom, apart from the buttons (RF-105).
+  gridArea: { flex: 1 },
 });
