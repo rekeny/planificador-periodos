@@ -1,6 +1,6 @@
 # Summary · 002 Match screen improvements
 
-One delivery, branch `002-match-screen-improvements`, PR rekeny/planificador-periodos#48. Requested by Fernando on 2026-12-03 after testing the app on the iPad; spec and plan approved the same day.
+Closed on 2026-12-04. One delivery, branch `002-match-screen-improvements`, PR rekeny/planificador-periodos#48. Requested by Fernando on 2026-12-03 after testing the app on the iPad; spec and plan approved the same day.
 
 ## What was done and what changes for the user
 
@@ -49,11 +49,10 @@ One delivery, branch `002-match-screen-improvements`, PR rekeny/planificador-per
 - **Codex:** two runs, no blocking finding. F-C-02 and F-C-04 fixed; F-C-01 partly fixed and accepted as pending by Fernando; F-C-03 accepted.
 - **Security:** no blocking or important finding; SEC-002-01 and SEC-002-02 minor (SEC-002-02 closes with the device check).
 - **Maestro (2026-12-04):** every flow passes on the iPhone 17 simulator, the iPad Pro 11-inch in landscape and an Android 17 emulator, except two pre-existing flow issues outside this spec: F-M-02 (`us1-form-interruption` on iOS) and F-M-04 (`us2-match-and-call-up` on Android).
-- **Device check (T020):** pending, by Fernando.
+- **Device check (T020):** not done; waived by Fernando on 2026-12-04 to close the spec.
 
 ## Pending
 
-- T020: the device check by Fernando on an iPhone, the 5th-generation iPad and an Android phone; its results go to `review.md`, and any failing line is a finding `F-002-NN`.
-- T021: after T020, the spec goes to "Closed" and the PR is merged with Fernando's yes.
-- Outside this spec: F-M-02 and F-M-04 (small changes proposed), the local typed-routes typecheck of `tests/app/not-found.test.tsx` (small change proposed).
-- Risk: the lock slot widths (128 and 112 points) are estimates checked on simulators; line 5 of the device checklist checks them on the iPad.
+- **No device check by hand (T020 waived by Fernando, 2026-12-04).** Not checked on real devices: colours and contrast on a real screen, sizes on the 5th-generation iPad and a 375-point phone, the lock slot widths (128 and 112 points, estimates), VoiceOver and TalkBack, sleep and wake while locked, dark mode, and the iOS back-button long-press menu while locked (SEC-002-02). `device-checklist.md` is the guide if you test it later on the iPad.
+- F-C-01 accepted as pending: vertical scrolling while locked is proved in Jest only.
+- Outside this spec: F-M-02 (`us1-form-interruption` on iOS) and F-M-04 (`us2-match-and-call-up` on Android, a small change in progress), and the local typed-routes typecheck of `tests/app/not-found.test.tsx`.

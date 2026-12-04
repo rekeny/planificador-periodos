@@ -358,3 +358,15 @@ Fernando, 2026-12-04, chat (question card):
 - **F-C-01** (vertical and warning-strip scrolling while locked not proved by Maestro): **accepted as pending.** Vertical scrolling while locked is proved in Jest (`tests/app/match-screen.lock.scroll.test.tsx`, T015) and checked by hand in line 6 of `device-checklist.md` (T020); the Maestro flow proves the horizontal scroll.
 - **F-C-03** (the `UnlockControl` wrapper is no longer used by the app): **accepted, kept as it is.** Its 28 T013 tests exercise the same `useHold` and `UnlockTrack` that the lock slot uses.
 - **PR:** open it now, before the device check; the T020 results and `summary.md` are added to the same PR before merging.
+
+## Device check (T020)
+
+**Not done.** Fernando decided on 2026-12-04, in the chat («Olvidemos la prueba a mano para cerrar el spec 002»), to close spec 002 without the device check by hand. `device-checklist.md` stays as a guide for a later check.
+
+Accepted as not checked on a real device: the colours and contrast of the grid lines, the row in red and the light red cell border (proved by the WCAG test in Jest); sizes on the 5th-generation iPad and a 375-point phone, and the lock slot widths of 128 and 112 points (Maestro passed on the iPhone 17 and the iPad Pro 11-inch simulators); VoiceOver and TalkBack (Jest only); sleep and wake while locked; dark mode; the iOS back-button long-press menu while locked (SEC-002-02, which stays open). F-M-01 and F-M-03 were confirmed on simulators only.
+
+## Close (T021, 2026-12-04)
+
+Spec 002 set to "Closed". Open items at the close, all accepted: F-C-01 (pending, Fernando), F-C-03 (accepted, Fernando), SEC-002-01 (informational), SEC-002-02 (not checked on a device), T020 waived; outside this spec: F-M-02 and F-M-04 (pre-existing flow issues, separate small changes).
+
+Close verification: `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` with the spec "Closed", exit 0 in 863 s (`ios/`, `android/` and `.expo/types` moved aside): 437 suites and 5,222 tests passed, coverage 98.9 % statements and 99.15 % lines, traceability OK (4 specs), Expo Doctor 20/20, mutation score 94.98 % with 27 survivors (the classified set of spec 001), all checks passed.

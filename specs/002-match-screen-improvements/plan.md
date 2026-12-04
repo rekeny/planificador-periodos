@@ -269,5 +269,9 @@ The findings of `review.md`, "Pre-implementation analysis (phase 4)", and where 
 
 ## Deviations
 
-| Date | What changes from the plan | Reason | Approved by |
-| ---- | -------------------------- | ------ | ----------- |
+| Date       | What changes from the plan                                                             | Reason                                                        | Approved by                                          |
+| ---------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------- |
+| 2026-12-04 | T020 (device check by hand) not done                                                   | Fernando chose to close the spec without it                   | Fernando, 2026-12-04, chat                           |
+| 2026-12-04 | Locked controls carry no native disabled state (was `accessibilityState.disabled`)     | F-M-03: on Android it stops touches, so the hint never showed | Orchestrator, phase 6 finding                        |
+| 2026-12-04 | One `Pressable` in the lock slot for «Bloquear» and «Desbloquear» (was two components) | F-M-01: the first tap after the unlock was lost               | Orchestrator, phase 6 finding                        |
+| 2026-12-04 | The lock flow adds three overtimes after the holds to prove a real scroll              | F-C-01 (Codex)                                                | Orchestrator; partly accepted as pending by Fernando |

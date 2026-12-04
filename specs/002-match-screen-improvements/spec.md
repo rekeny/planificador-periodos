@@ -1,6 +1,6 @@
 # Spec 002 · Match screen improvements
 
-- **Status:** In progress <!-- Draft | Clarified | Approved | In progress | Closed -->
+- **Status:** Closed <!-- Draft | Clarified | Approved | In progress | Closed -->
 - **Level:** Large
 - **Date:** 2026-12-03
 - **Approved by:** Fernando, 2026-12-03 (chat, «Sí, apruebo»), together with the plan and the fix of review P-13
@@ -304,6 +304,7 @@ All the doubts below, D53–D81, were answered by Fernando on 2026-12-03 in the 
 
 | Date       | Change                                                                                                                                                                                                                                      | Level |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 2026-12-04 | Closed (T021): every RF-089–RF-112 and E-034–E-066 has a test; the device check by hand (T020) waived by Fernando (chat, 2026-12-04)                                                                                                        | Large |
 | 2026-12-03 | First draft from Fernando's request after the iPad test, with his first answers on the lock recorded; RF-089–RF-110, E-034–E-063 and doubts D53–D76                                                                                         | Large |
 | 2026-12-03 | Clarified: doubts D53–D78 answered by Fernando with «Aceptar todo (Rec.)»; D59 added by the orchestrator; D77, D78 added by the Clarifier; RF-111, E-064 and E-065 added from D66 and D78; «Limpiar cuadrícula» moved to the details screen | Large |
 | 2026-12-03 | Review finding P-02 and P-04: D79 (stay on the details screen after the clear), D80 (three reds, mandatory border on the light red cell), D81 (tighter header spacing, RF-112, E-066) recorded; RF-062 added to "Changes to spec 001"       | Large |
