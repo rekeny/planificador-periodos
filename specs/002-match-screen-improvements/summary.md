@@ -1,0 +1,59 @@
+# Summary · 002 Match screen improvements
+
+One delivery, branch `002-match-screen-improvements`, PR rekeny/planificador-periodos#48. Requested by Fernando on 2026-12-03 after testing the app on the iPad; spec and plan approved the same day.
+
+## What was done and what changes for the user
+
+- **Row in red (US3).** A player who breaks the rule of the window (the same conditions as RF-063 and RF-064 of spec 001) now has the whole row shaded red, from the name to the last overtime, instead of only the name in red. A light red cell inside that row keeps its own paler red and a 2-point dark red border, so it is still recognisable. Text and marks stay dark and easy to read. The legend says «Fila en rojo: no cumple la regla del tramo.» and VoiceOver and TalkBack read the player's name followed by «no cumple la regla del tramo».
+- **Grid lines (US2).** Every cell, the player column and the header have a thin grey line on the right and at the bottom; rows alternate white and very light grey, and the header row and its corner are a slightly darker grey. The X no longer float "in limbo". No size changed.
+- **Clear the grid (US1).** The match details screen («Editar») has «Limpiar cuadrícula», between «Guardar» and «Borrar partido», inactive when there is no mark. It asks «¿Limpiar la cuadrícula?» and, on «Limpiar», empties every mark (the overtime columns, the call-up, the format and the details stay) and leaves the coach on the details. Back on the grid, one press of «Deshacer» brings every mark back. The clear is saved at once, in one transaction; if the save fails, nothing changes and the error shows.
+- **Lock (US4).** «Bloquear», next to «Deshacer», locks the match screen at once. While locked: cells and buttons are greyed and change nothing; a tap on any of them shows, for about 3 seconds, «Pantalla bloqueada. Mantén pulsado “Desbloquear” para desbloquearla.», also read aloud; the grid and the warnings still scroll; leaving the match is blocked (header back button and swipe-back on iOS, header back button, Back button and Back gesture on Android). Holding «Desbloquear» for 2 seconds, with a bar that fills, unlocks; screen readers have a «Desbloquear» action that unlocks at once. Going to the home screen or letting the device sleep keeps the lock; leaving the match or closing the app removes it. «Pantalla bloqueada» shows in the corner above the names. On the iPad in portrait, the header buttons sit a little closer so all six fit with an overtime.
+
+## How: files and new pieces
+
+- **Domain:** `src/domain/clear-grid.ts` (new): `clearMarks` returns the grid with no marks; `hasAnyMark` says whether any existing cell has a mark. The only change in `src/domain/`.
+- **State:** `src/state/match-session-clear.ts` (new) saves the clear through the existing `commitMarkChange` (one transaction, one undo entry); `src/state/match-session-lock.ts` (new) holds `lock`, `unlock` and `isLocked`; the ten actions that change something check `isLocked` first (`match-session-marks.ts`, `-menu.ts`, `-format.ts`, `-undo.ts`, `-call-up.ts`, `-clear.ts`); `match-session-store.ts` adds `locked`, reset when a match opens or closes; `match-view.ts` adds `canClearGrid`.
+- **Interface:** `src/ui/theme/grid-colors.ts` (new, every grid colour as a constant) and `warning-colors.ts` (`RED_ROW`, `LIGHT_RED`, `LIGHT_RED_BORDER`, `WARNING_BANNER`); `src/ui/grid/grid-rows.tsx` (new: rows, header row and the corner, split out of `match-grid.tsx`); `row-colors.ts` (new: row background and cell style); `unlock-control.tsx` (new: the 2-second hold and its bar); `lock-hint.tsx` (new: the hint); `use-match-lock.tsx` (new: the lock for the screen, the hint, `usePreventRemove` and the Android `BackHandler`); `grid-toolbar.tsx` (the lock slot with one `Pressable` for «Bloquear» and «Desbloquear»); `grid-cell.tsx`, `player-column.tsx`, `column-header.tsx`, `match-body-actions.tsx`, `match-header-buttons.tsx`; `src/ui/match-clear-grid.tsx` (new: the clear button and its dialog); `src/app/matches/[matchId]/index.tsx` and `edit.tsx`; eight new texts in `src/i18n/es.json`.
+- **Tests:** about 700 new Jest tests (5,222 in all), a WCAG contrast test of every colour pair, fast-check properties for the clear and the lock, three new Maestro flows (`e2e/002-red-row.yaml`, `002-clear-grid.yaml`, `002-lock.yaml`) with their static tests, and a test double for the Android Back button (`tests/support/back-handler-double.ts`).
+- **Documents:** ADR-008 (glossary terms and the grid colour file), ADR-004's ID counter, nine dated notes in spec 001 (it stays Closed), `device-checklist.md`.
+- No new dependency.
+
+## Why: decisions made along the way
+
+- **The lock lives in the session store, next to the Undo history,** because it must live exactly as long: through rotation and the background, gone when leaving the match. Every action checks it first, so nothing changes while locked even if some button forgets to check.
+- **Clearing is one more change of marks,** saved by the same `commitMarkChange` as a tap: one transaction, one undo entry, the same failure handling. No new database code.
+- **Leaving is blocked by two pieces:** `usePreventRemove` (Expo Router, SDK 58) covers the header back button and the iOS swipe; a `BackHandler` listener covers Android Back even when the match is the only screen.
+- **F-M-01 (found with Maestro on iOS):** the first tap after holding «Desbloquear» was lost, because the control under the finger was replaced by «Bloquear» at the unlock. Fixed by keeping one `Pressable` in the lock slot whose label changes.
+- **F-M-03 (found with Maestro on Android):** on Android, a greyed control marked "disabled" for screen readers stops receiving touches (React Native turns it into `setEnabled(false)`), so the hint never showed. Locked controls are now only greyed, with no native disabled state, on both platforms; screen-reader users hear the hint instead.
+- **Colours chosen by numbers:** three different reds (row, light red cell, warning banner) and a test that computes the WCAG contrast of every pair.
+- **Body buttons greyed with a grey fill** while locked, because grey text on the blue fill would not read as inactive.
+
+## To learn, with the real code
+
+- **Store state that outlives a screen:** `locked` in `match-session-store.ts` against `useState` in a screen.
+- **Guards:** `if (isLocked(host)) return { kind: "unchanged" };` as the first line of each action.
+- **Animated hold:** `Animated.timing(progress, { toValue: 1, duration: 2000, easing: Easing.linear, useNativeDriver: false })` in `unlock-control.tsx`; its completion callback unlocks only when `finished`.
+- **Accessibility:** `accessibilityActions` and `onAccessibilityAction` for «Desbloquear»; `AccessibilityInfo.announceForAccessibility` for the hint; an `accessibilityLabel` that adds the reason to a player in red.
+- **Platform differences learnt on devices:** a React Native `accessibilityState.disabled` is only a label on iOS but turns the view off for touches on Android (F-M-03); replacing the view under a finger loses the next touch (F-M-01).
+- **Tests:** Jest fake timers prove "1 second does not unlock, 2 seconds do"; a property "clear, then undo, gives the same grid back"; Maestro holds a button with a swipe that does not move.
+
+## To check it
+
+- `npm run verify` (or with `FORCE_MUTATION=1` for mutation testing).
+- Maestro, on Release builds (see `e2e/README.md`): `maestro test e2e/002-red-row.yaml`, `e2e/002-clear-grid.yaml`, `e2e/002-lock.yaml`.
+- By hand: `device-checklist.md` (T020).
+
+## Results
+
+- **Verification:** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` green at `d7499ec`: 437 suites, 5,222 tests, coverage 98.9 % statements, mutation score 94.98 % with the 27 survivors classified in spec 001 (matched one by one in phase 7).
+- **Codex:** two runs, no blocking finding. F-C-02 and F-C-04 fixed; F-C-01 partly fixed and accepted as pending by Fernando; F-C-03 accepted.
+- **Security:** no blocking or important finding; SEC-002-01 and SEC-002-02 minor (SEC-002-02 closes with the device check).
+- **Maestro (2026-12-04):** every flow passes on the iPhone 17 simulator, the iPad Pro 11-inch in landscape and an Android 17 emulator, except two pre-existing flow issues outside this spec: F-M-02 (`us1-form-interruption` on iOS) and F-M-04 (`us2-match-and-call-up` on Android).
+- **Device check (T020):** pending, by Fernando.
+
+## Pending
+
+- T020: the device check by Fernando on an iPhone, the 5th-generation iPad and an Android phone; its results go to `review.md`, and any failing line is a finding `F-002-NN`.
+- T021: after T020, the spec goes to "Closed" and the PR is merged with Fernando's yes.
+- Outside this spec: F-M-02 and F-M-04 (small changes proposed), the local typed-routes typecheck of `tests/app/not-found.test.tsx` (small change proposed).
+- Risk: the lock slot widths (128 and 112 points) are estimates checked on simulators; line 5 of the device checklist checks them on the iPad.
