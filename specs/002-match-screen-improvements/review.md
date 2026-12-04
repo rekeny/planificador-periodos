@@ -148,9 +148,9 @@ All twelve findings are fixed, RF-112 and E-066 are covered, and I found no cont
 
 ### F-M-01 · The first tap after holding «Desbloquear» is lost
 
-| #      | Finding                                                                                                      | Severity  | Status                                                                    |
-| ------ | ------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------- |
-| F-M-01 | After holding «Desbloquear» past 2 s with the finger still down, the first tap after the unlock does nothing | Important | Fixed in the commit `F-M-01 RF-106`; to be re-checked with Maestro on iOS |
+| #      | Finding                                                                                                      | Severity  | Status                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------ | --------- | -------------------------------------------------------- |
+| F-M-01 | After holding «Desbloquear» past 2 s with the finger still down, the first tap after the unlock does nothing | Important | Fixed in `5c2bd9a`; to be re-checked with Maestro on iOS |
 
 - **Found:** 2026-12-04, running `e2e/002-lock.yaml` on a Release build, iPhone 17 simulator, iOS 26.5. A tap on «Deshacer» did nothing; a tap on Bea's P2 did nothing and the next one on P3 worked.
 - **Cause:** `LockSlot` unmounted `UnlockControl`, which held the touch responder, and mounted the «Bloquear» `Pressable` at the unlock, while the finger was still down. React Native was left with a dead responder and swallowed the next tap. Jest has no responder system, so T013 to T019 could not see it.
