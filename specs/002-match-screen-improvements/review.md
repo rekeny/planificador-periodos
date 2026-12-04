@@ -303,14 +303,14 @@ Source: `codex-review.md` in this folder, reviewed at commit `963bdef` (`git dif
 - **Where:** `e2e/002-lock.yaml:148`
 - **What:** the flow uses three players, six periods and no overtime, so the grid fits entirely. Its assertions only check content already visible, so it can pass with scrolling broken while locked. The static Jest check preserves that gap.
 - **Fix suggested by Codex:** exercise E-057 with eight periods, two overtimes and enough rows to overflow. Assert that targets start offscreen and become visible after horizontal, vertical and warning-strip scrolling, while marks and lock state stay unchanged.
-- **Status:** Fixed in <this commit>; flow passes on iOS and Android (2026-12-04)
+- **Status:** Fixed in `d7499ec`; flow passes on iOS and Android (2026-12-04)
 
 ### F-C-02 · Navigation hints can pass using an earlier hint · IMPORTANT
 
 - **Where:** `e2e/002-lock.yaml:131` (the header-back assertion has the same pattern)
 - **What:** the flow checks for the hint after navigation without first waiting for the hint from «Editar» to disappear. These checks do not prove that each navigation attempt shows its own hint, as RF-105 requires.
 - **Fix suggested by Codex:** wait until the hint disappears before each navigation attempt, then assert that it reappears. Require those waits in the static flow test too.
-- **Status:** Fixed in <this commit>; flow passes on iOS and Android (2026-12-04)
+- **Status:** Fixed in `d7499ec`; flow passes on iOS and Android (2026-12-04)
 
 ### F-C-03 · The standalone unlock component is unused · MINOR
 
