@@ -42,11 +42,15 @@ export function Rows({
   layout,
   onTapCell,
   onLongPressCell,
+  locked,
+  onLockedPress,
 }: {
   readonly view: MatchView;
   readonly layout: ViewportLayout;
   readonly onTapCell: (cell: Cell) => void;
   readonly onLongPressCell: (cell: Cell) => void;
+  readonly locked?: boolean;
+  readonly onLockedPress?: () => void;
 }): ReactElement {
   return (
     <>
@@ -62,6 +66,8 @@ export function Rows({
               rowBackground={rowBackground(index, row.isInRed)}
               onTapCell={onTapCell}
               onLongPressCell={onLongPressCell}
+              locked={locked}
+              onLockedPress={onLockedPress}
             />
           ))}
         </View>

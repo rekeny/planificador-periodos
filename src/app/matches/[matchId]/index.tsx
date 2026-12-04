@@ -114,7 +114,7 @@ export default function MatchScreen(): ReactElement {
   return (
     <View style={styles.screen}>
       {saveFailed ? <SaveErrorBanner /> : null}
-      {inHeader ? null : <MatchBodyActions id={id} />}
+      {inHeader ? null : <MatchBodyActions id={id} {...lock} />}
       <WarningStrip
         view={view}
         compact={inHeader}
@@ -127,6 +127,7 @@ export default function MatchScreen(): ReactElement {
         bannersHeight={heights.bannersHeight}
         legendHeight={heights.legendHeight}
         locked={lock.locked}
+        onLockedPress={lock.onLockedPress}
         onTapCell={(cell) => void store.getState().tapCell(cell)}
         onLongPressCell={(cell) => void store.getState().openCellMenu(cell)}
       />

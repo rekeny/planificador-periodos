@@ -23,11 +23,15 @@ export function MatchHeaderButtons({
         label={t("callUp.title")}
         onPress={() => router.push(`/matches/${id}/call-up`)}
         inHeader
+        locked={buttons.locked}
+        onLockedPress={buttons.onLockedPress}
       />
       <ActionButton
         label={t("common.edit")}
         onPress={() => router.push(`/matches/${id}/edit`)}
         inHeader
+        locked={buttons.locked}
+        onLockedPress={buttons.onLockedPress}
       />
       <GridButtons {...buttons} inHeader />
     </View>

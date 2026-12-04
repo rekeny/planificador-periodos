@@ -6,6 +6,8 @@ export interface MatchLock {
   readonly locked: boolean;
   readonly onLock: () => void;
   readonly onUnlock: () => void;
+  // A press on anything blocked; the hint of T016 hangs from here, until then it shows nothing.
+  readonly onLockedPress: () => void;
 }
 
 /** The lock of the match screen: `locked` from the session store and the two actions (RF-102, RF-106). */
@@ -17,5 +19,6 @@ export function useMatchLock(
     locked,
     onLock: () => store.getState().lock(),
     onUnlock: () => store.getState().unlock(),
+    onLockedPress: () => undefined,
   };
 }

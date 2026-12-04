@@ -21,6 +21,9 @@ export interface GridCellProps {
   readonly rowBackground: string;
   readonly onTapCell: (cell: Cell) => void;
   readonly onLongPressCell: (cell: Cell) => void;
+  // While locked a tap or a long press only reaches `onLockedPress` (RF-103).
+  readonly locked?: boolean;
+  readonly onLockedPress?: () => void;
 }
 
 // The basketball mark itself, not a user text: it is the same in every language.
@@ -35,6 +38,8 @@ export function GridCell({
   rowBackground,
   onTapCell,
   onLongPressCell,
+  locked,
+  onLockedPress,
 }: GridCellProps): ReactElement {
   const { t } = useTranslation();
   const period = useColumnTitle(cell.cell.column);
@@ -47,13 +52,15 @@ export function GridCell({
     onActivate: () => {
       longPressed.current = true;
       // Consumed on every cell so the release is never a tap; only a marked cell has a menu (RF-052).
-      if (cell.state !== "empty") onLongPressCell(cell.cell);
+      if (locked === true) onLockedPress?.();
+      else if (cell.state !== "empty") onLongPressCell(cell.cell);
     },
   });
   return (
     <GestureDetector gesture={longPress}>
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: locked === true }}
         accessibilityLabel={t(`grid.cell.${cell.state}`, {
           name: playerName,
           period,
@@ -62,7 +69,9 @@ export function GridCell({
           longPressed.current = false;
         }}
         onPress={() => {
-          if (!longPressed.current) onTapCell(cell.cell);
+          if (longPressed.current) return;
+          if (locked === true) onLockedPress?.();
+          else onTapCell(cell.cell);
         }}
         style={[
           styles.cell,

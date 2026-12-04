@@ -19,6 +19,7 @@ export interface GridButtonsProps {
   readonly locked?: boolean;
   readonly onLock?: () => void;
   readonly onUnlock?: () => void;
+  readonly onLockedPress?: () => void;
   // The native header is tighter than the toolbar under the grid (RF-112).
   readonly inHeader?: boolean;
 }
@@ -28,6 +29,9 @@ interface ButtonProps {
   readonly onPress: () => void;
   readonly disabled?: boolean;
   readonly inHeader?: boolean;
+  // Blocked: greyed but pressable, so a press reaches `onLockedPress` only (RF-103, P-05).
+  readonly locked?: boolean;
+  readonly onLockedPress?: () => void;
 }
 
 function ToolbarButton({
@@ -35,18 +39,22 @@ function ToolbarButton({
   onPress,
   disabled,
   inHeader,
+  locked,
+  onLockedPress,
 }: ButtonProps): ReactElement {
+  const isLocked = locked === true;
+  const greyed = isLocked || disabled === true;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: disabled === true }}
-      disabled={disabled}
-      onPress={onPress}
+      accessibilityState={{ disabled: greyed }}
+      disabled={isLocked ? undefined : disabled}
+      onPress={isLocked ? () => onLockedPress?.() : onPress}
       style={[styles.button, inHeader === true && styles.headerButton]}
     >
       <Text
         numberOfLines={inHeader === true ? 1 : 2}
-        style={[styles.text, disabled === true && styles.disabled]}
+        style={[styles.text, greyed && styles.disabled]}
       >
         {label}
       </Text>
@@ -87,18 +95,24 @@ export function GridButtons(props: GridButtonsProps): ReactElement {
         label={t("grid.undo")}
         onPress={props.onUndo}
         disabled={!props.canUndo}
+        locked={props.locked}
+        onLockedPress={props.onLockedPress}
         inHeader={inHeader}
       />
       <LockSlot {...props} />
       <ToolbarButton
         label={t("grid.addOvertime")}
         onPress={props.onAddOvertime}
+        locked={props.locked}
+        onLockedPress={props.onLockedPress}
         inHeader={inHeader}
       />
       {props.canRemoveOvertime ? (
         <ToolbarButton
           label={t("grid.removeOvertime")}
           onPress={props.onRemoveOvertime}
+          locked={props.locked}
+          onLockedPress={props.onLockedPress}
           inHeader={inHeader}
         />
       ) : null}
