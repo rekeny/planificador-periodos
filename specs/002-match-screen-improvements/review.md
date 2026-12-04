@@ -178,3 +178,43 @@ Release build of commit `0326d8a` (`npx expo run:ios --configuration Release --n
 
 - **F-M-02 · `us1-form-interruption` asserts «Luis» but the row reads «7, Luis».** Pre-existing, not caused by spec 002 (no file of the flow's screens changed here): the player row is one accessible element that merges the number and the name, as the tip "One element, many texts" of `e2e/README.md` says; the other US1 flow already asserts with a pattern (`Iker|.*, Iker.*`). Severity: minor (a flow defect, not an app defect). Left for a small change outside this spec.
 - **Not covered yet:** Android (the emulator is not installed on this Mac; pending the developer's decision), a real iPhone or iPad (T020).
+
+## Verification (phase 7)
+
+- **Date and commit:** 2026-12-04, on `002-match-screen-improvements` at `b5944d2` (the working tree was clean before the run).
+- **Command:** `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, as at the close of a spec. `ios/` and `.expo/types` were moved aside with `mv` for the run and moved back afterwards (Stryker fails copying `ios/Pods`; the local typed routes break typecheck on an unrelated test). Both are back in place.
+- **Result:** exit 0, "All checks passed". **Verdict: green.**
+
+| Stage | Result |
+| --- | --- |
+| Types (`tsc --noEmit`) | passed |
+| Lint (`eslint . --max-warnings 0`) | passed |
+| Format (`prettier --check .`) | passed, all files |
+| Focused or skipped tests | none |
+| Tests (`jest --ci --coverage`) | **435 of 435 suites, 5207 of 5207 tests passed** (313 s) |
+| Coverage (global, all of `src/`) | statements 98.90 % (2081/2104), branches 95.95 % (997/1039), functions 98.84 % (682/690), lines 99.15 % (1875/1891) |
+| Traceability (`check-traceability.mjs`) | OK, 4 specs checked |
+| Database (`drizzle-kit check`) | "Everything's fine" |
+| Expo Doctor | 20/20 checks passed |
+| Mutation testing (Stryker, `src/domain/`) | ran (forced); 840 mutants, 1220 tests, 26 files; **score 94.98 %** (489 killed, 22 timed out, 27 survived, 0 no coverage, 302 compile errors); threshold 80 % met; 6 min 19 s |
+| Dependencies (`npm audit`, `osv-scanner`) | passed (`check-npm-audit.mjs`: no issues; osv-scanner clean) |
+| Secrets (`gitleaks`) | no leaks found |
+| Static analysis (`semgrep`) | passed, no findings |
+
+Domain coverage: the 90 % threshold for `src/domain/` is checked by Jest's coverage run; the table above is the global one printed by Jest, and the per-file domain figures are in the Stryker table (see below). The run did not print a separate `src/domain/` coverage line.
+
+**Mutation survivors compared with spec 001 (`specs/001-planificador-v1/review.md`, "The 19 survivors outside `undo.ts`" and the undo list).** The 27 survivors of this run are the same 27 mutants of spec 001, one by one, with the same file, line and mutation:
+
+| File | Survivors (line:col, mutation) | Spec 001 class |
+| --- | --- | --- |
+| `bounded-flow.ts` (9) | 62:27, 62:72, 63:18, 64:20, 66:24, 91:18, 105:9, 108:16 (two: `else if (true)` and `value <= 0`) | equivalent |
+| `column.ts` (1) | 48:5 `column.number >= 1` → `true` | defence only |
+| `marking.ts` (5) | 68:7, 79:21 (two), 81:7, 103:7 | defence only |
+| `overtime.ts` (1) | 11:7 | equivalent |
+| `player-order.ts` (1) | 21:12 `<` → `<=` | equivalent |
+| `rule-feasibility.ts` (2) | 12:7 (two) | equivalent |
+| `undo.ts` (8) | 32:45, 97:8, 97:33, 98:8, 98:33, 105:7, 112:9, 123:20 | equivalent (97, 98, 105, 123, 32), defence only (112) |
+
+**New survivors: none.** No mutant outside the 27 classified in spec 001 survived, so there is no finding from the survivors check. The per-file score table of Stryker shows `team-order.ts` with no mutants (n/a, 2 errors), as in spec 001 (minor M1 there), and `column.ts` 94.74 %, `undo.ts` 88.73 %, `bounded-flow.ts` 86.57 %, `marking.ts` 89.80 %, all above the 80 % threshold.
+
+**Not covered by this run:** the Maestro flows (phase 9, run by the orchestrator on a Release build; the iOS results are in "Maestro on iOS" above), the Android flows and the device check (T020). F-M-02 stays open as recorded above.
