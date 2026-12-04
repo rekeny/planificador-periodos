@@ -57,6 +57,7 @@
     "reactivate": "Reactivar"
   },
   "grid": {
+    "clear": "Limpiar cuadrícula",
     "header": {
       "period": "P{{number}}",
       "overtime": "PR{{number}}",
@@ -136,6 +137,11 @@
     "addEmpty": "No quedan jugadores activos por añadir. Puedes crear uno nuevo."
   },
   "confirm": {
+    "clearGrid": {
+      "title": "¿Limpiar la cuadrícula?",
+      "message": "Se borrarán todas las marcas del partido.",
+      "confirm": "Limpiar"
+    },
     "formatChange": {
       "title": "¿Cambiar la variante?",
       "message": "Cambiar la variante puede hacer perder información: se borrarán las marcas de los periodos que desaparezcan.",

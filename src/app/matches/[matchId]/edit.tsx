@@ -9,6 +9,7 @@ import type { MatchView } from "@/state/match-view";
 import { parseMatchId } from "@/state/route-params";
 import { useMatchDetailsActions } from "@/ui/match-details-actions";
 import { MatchDetailsSave } from "@/ui/match-details-save";
+import { ClearGridButton } from "@/ui/match-clear-grid";
 import { MatchForm } from "@/ui/match-form";
 import { NotFound } from "@/ui/not-found";
 
@@ -62,6 +63,7 @@ function Details({
       onFormatChange={actions.onFormatChange}
     >
       <MatchDetailsSave draft={draft} onSaved={onSaved} />
+      <ClearGridButton canClear={view.canClearGrid} />
       {actions.footer}
     </MatchForm>
   );
