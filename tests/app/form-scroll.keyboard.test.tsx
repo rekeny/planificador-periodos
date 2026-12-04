@@ -18,12 +18,17 @@
 // that renders a plain view and records the props it is given.
 import "@/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Keyboard, Platform, ScrollView, TextInput } from "react-native";
-import type { KeyboardEvent } from "react-native";
+import { Platform, TextInput } from "react-native";
 
 import { TeamForm } from "@/ui/team-form";
 
-import { layOut } from "../support/keyboard-spies";
+import {
+  KEYBOARD_MARGIN as MARGIN,
+  KEYBOARD_TOP,
+  layOut,
+  recordKeyboard,
+  watchScroll,
+} from "../support/keyboard-spies";
 
 const AVOIDING_MODULE =
   "react-native/Libraries/Components/Keyboard/KeyboardAvoidingView";
@@ -97,41 +102,6 @@ describe("form keyboard room (F-01, RF-076)", () => {
     }).toEqual({ behavior: "height", adjusts: false });
   });
 });
-
-const KEYBOARD_TOP = 600;
-const MARGIN = 16;
-
-type Handler = (event: KeyboardEvent) => void;
-
-/** Records what the form listens to on `Keyboard`, so a test can send the event itself. */
-function recordKeyboard(): {
-  show: (screenY?: number) => void;
-  listening: () => string[];
-  removed: jest.Mock;
-} {
-  const handlers = new Map<string, Handler>();
-  const removed = jest.fn();
-  jest.spyOn(Keyboard, "addListener").mockImplementation((name, handler) => {
-    handlers.set(name, handler as Handler);
-    return { remove: removed };
-  });
-  return {
-    show: (screenY = KEYBOARD_TOP) => {
-      handlers.get("keyboardDidShow")?.({
-        endCoordinates: { screenY, screenX: 0, width: 1080, height: 400 },
-      } as KeyboardEvent);
-    },
-    listening: () => [...handlers.keys()],
-    removed,
-  };
-}
-
-/** The scroll the form asks for. The ScrollView mock shares one `scrollTo` between tests, so it starts clean. */
-function watchScroll(): jest.SpyInstance {
-  const spy = jest.spyOn(ScrollView.prototype, "scrollTo");
-  spy.mockClear();
-  return spy;
-}
 
 /** The scroll events that reached the form, in order, as offsets from the top. */
 async function scrollEvents(offsets: readonly number[]): Promise<void> {
@@ -214,12 +184,15 @@ describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
-  it("RF-076 F-A1: on Android the form stops listening to the keyboard when it goes away", async () => {
+  it("RF-076 F-A1 SMALL-20: on Android the form stops listening to the keyboard showing and hiding when it goes away", async () => {
     const keyboard = recordKeyboard();
     await renderOn("android");
-    expect(keyboard.listening()).toEqual(["keyboardDidShow"]);
+    expect(keyboard.listening()).toEqual([
+      "keyboardDidHide",
+      "keyboardDidShow",
+    ]);
     await screen.unmount();
-    expect(keyboard.removed).toHaveBeenCalledTimes(1);
+    expect(keyboard.stopped()).toEqual(["keyboardDidHide", "keyboardDidShow"]);
   });
 
   it("RF-076 F-A1: on iOS the form does not listen to the keyboard, the system adjusts the insets", async () => {
@@ -228,6 +201,104 @@ describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
     await renderOn("ios");
     layOut({ formTop: 100, fieldScreenTop: 700, fieldContentTop: 1200 });
     keyboard.show();
+    expect(keyboard.listening()).toEqual([]);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+/** The form's ScrollView gets a new size, as when the KeyboardAvoidingView shrinks it. */
+async function formLaidOut(height: number): Promise<void> {
+  await fireEvent(screen.getByTestId("form-scroll"), "layout", {
+    nativeEvent: { layout: { x: 0, y: 0, width: 1080, height } },
+  });
+}
+
+// SMALL-20, the race seen on the emulator: the keyboard shows while the form still has its full
+// height, the form starts to scroll, and the KeyboardAvoidingView then shrinks the form, which
+// cancels the animation. Here the keyboard's top is 500, and the form's top is at 100 on the screen.
+describe("form scrolls again when its layout changes with the keyboard open (SMALL-20, RF-076)", () => {
+  // Before the keyboard: the form is not scrolled and the field's bottom (850) plus the margin is
+  // 366 under the keyboard. After the layout change the form is where the cut animation left it.
+  it.each([
+    ["stayed at 0", 0],
+    ["stopped at 85", 85],
+  ])(
+    "RF-076 SMALL-20: on Android, when the form shrinks after the keyboard shows and its scroll %s, the form scrolls the field above the keyboard again",
+    async (_case, stoppedAt: number) => {
+      const scrollTo = watchScroll();
+      const keyboard = recordKeyboard();
+      await renderOn("android");
+      layOut({ formTop: 100, fieldScreenTop: 800, fieldContentTop: 700 });
+      keyboard.show(500);
+      layOut({
+        formTop: 100,
+        fieldScreenTop: 800 - stoppedAt,
+        fieldContentTop: 700,
+      });
+      await formLaidOut(578);
+      expect(scrollTo).toHaveBeenCalledTimes(2);
+      expect(scrollTo).toHaveBeenLastCalledWith({
+        y: 800 + 50 + MARGIN - 500,
+        animated: true,
+      });
+    },
+  );
+
+  it("RF-076 SMALL-20: on Android, a layout change once the field sits just above the keyboard does not scroll again", async () => {
+    const scrollTo = watchScroll();
+    const keyboard = recordKeyboard();
+    await renderOn("android");
+    layOut({ formTop: 100, fieldScreenTop: 800, fieldContentTop: 700 });
+    keyboard.show(500);
+    layOut({ formTop: 100, fieldScreenTop: 434, fieldContentTop: 700 });
+    await formLaidOut(578);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("RF-076 SMALL-20: on Android, after the keyboard hides, a layout change does not scroll the form", async () => {
+    const scrollTo = watchScroll();
+    const keyboard = recordKeyboard();
+    await renderOn("android");
+    expect(keyboard.listening()).toContain("keyboardDidHide");
+    layOut({ formTop: 100, fieldScreenTop: 800, fieldContentTop: 700 });
+    keyboard.show(500);
+    keyboard.hide();
+    await formLaidOut(834);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("RF-076 SMALL-20: on Android, when the keyboard shows again after hiding, a layout change scrolls to the new keyboard's top", async () => {
+    const scrollTo = watchScroll();
+    const keyboard = recordKeyboard();
+    await renderOn("android");
+    layOut({ formTop: 100, fieldScreenTop: 800, fieldContentTop: 700 });
+    keyboard.show(500);
+    keyboard.hide();
+    keyboard.show(400);
+    await formLaidOut(478);
+    expect(scrollTo).toHaveBeenCalledTimes(3);
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      y: 800 + 50 + MARGIN - 400,
+      animated: true,
+    });
+  });
+
+  it("RF-076 SMALL-20: on Android, a layout change before any keyboard has shown does not scroll the form", async () => {
+    const scrollTo = watchScroll();
+    recordKeyboard();
+    await renderOn("android");
+    layOut({ formTop: 100, fieldScreenTop: 800, fieldContentTop: 700 });
+    await formLaidOut(834);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("RF-076 SMALL-20: on iOS a layout change does not scroll the form and the form listens to no keyboard event", async () => {
+    const scrollTo = watchScroll();
+    const keyboard = recordKeyboard();
+    await renderOn("ios");
+    layOut({ formTop: 100, fieldScreenTop: 800, fieldContentTop: 700 });
+    keyboard.show(500);
+    await formLaidOut(578);
     expect(keyboard.listening()).toEqual([]);
     expect(scrollTo).not.toHaveBeenCalled();
   });

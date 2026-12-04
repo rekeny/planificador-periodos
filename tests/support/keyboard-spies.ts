@@ -1,8 +1,7 @@
 // Spies of the keyboard tests of the forms inside a route (T072). This file holds no test calls.
-// tests/app/form-scroll.keyboard.test.tsx keeps its own copies of `recordKeyboard` and
-// `watchScroll` and shares `layOut`. Jest has no real keyboard, so a test gives the form a keyboard
-// event and a focused field laid out at chosen places, and reads the scroll the form asks for
-// (RF-076, F-01, F-A1, SMALL-20).
+// tests/app/form-scroll.keyboard.test.tsx uses them too. Jest has no real keyboard or layout, so a
+// test gives the form keyboard events and a focused field laid out at chosen places, and reads the
+// scroll the form asks for (RF-076, F-01, F-A1, SMALL-20).
 import { Keyboard, ScrollView, TextInput } from "react-native";
 import type { KeyboardEvent } from "react-native";
 
@@ -11,17 +10,26 @@ export const KEYBOARD_MARGIN = 16;
 
 type Handler = (event: KeyboardEvent) => void;
 
-/** Records what the form listens to on `Keyboard`, so a test can send the event itself. */
+/**
+ * Records what the form listens to on `Keyboard`, so a test can send the events itself. `listening`
+ * and `stopped` give the event names sorted, so they do not depend on the order of subscription.
+ */
 export function recordKeyboard(): {
   show: (screenY?: number) => void;
+  hide: () => void;
   listening: () => string[];
+  stopped: () => string[];
   removed: jest.Mock;
 } {
   const handlers = new Map<string, Handler>();
   const removed = jest.fn();
   jest.spyOn(Keyboard, "addListener").mockImplementation((name, handler) => {
     handlers.set(name, handler as Handler);
-    return { remove: removed };
+    return {
+      remove: () => {
+        removed(name);
+      },
+    };
   });
   return {
     show: (screenY = KEYBOARD_TOP) => {
@@ -29,7 +37,13 @@ export function recordKeyboard(): {
         endCoordinates: { screenY, screenX: 0, width: 1080, height: 400 },
       } as KeyboardEvent);
     },
-    listening: () => [...handlers.keys()],
+    hide: () => {
+      handlers.get("keyboardDidHide")?.({
+        endCoordinates: { screenY: 2400, screenX: 0, width: 1080, height: 0 },
+      } as KeyboardEvent);
+    },
+    listening: () => [...handlers.keys()].sort(),
+    stopped: () => removed.mock.calls.map((call) => String(call[0])).sort(),
     removed,
   };
 }
