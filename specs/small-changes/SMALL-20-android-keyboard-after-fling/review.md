@@ -42,3 +42,7 @@ Logs of the temporary build (dp): at `keyboardDidShow` the form still measured 8
 The iPhone 17 with iOS 27.2 used by earlier runs is listed as unavailable (runtime not found) since the app restarted on 2026-12-04, so the iOS 26.5 one was used. Not run: the Android tablet, a real device, and the other flows. The team and player forms share the component; on Android they were only covered by Jest in this change.
 
 After the runs the Android emulator got back the spec 002 build that was installed before them.
+
+## Verification (final revision)
+
+`scripts/verify.sh` on `e7c44db` (2026-12-04): exit 0, "All checks passed". Types, lint, format, no focused or skipped tests, 380 of 380 suites and 4557 of 4557 tests, traceability OK, database "Everything's fine", Expo Doctor 20/20, mutation testing skipped (no change in `src/domain/`), no dependency issues, no leaks, static analysis passed. A first run on the same commit failed only the format check, on this file while it was being written; it was formatted and the run repeated. Earlier runs: green on `2dcbe2a` and on `b44995c`.
