@@ -1,7 +1,8 @@
 // T015 of spec 002 (RF-103, RF-110, E-052, E-053, E-054, E-061): the controls and the cells of the
 // assembled match screen while it is locked, with Jest fake timers. «Deshacer», «Añadir prórroga»,
 // «Quitar prórroga», «Convocatoria» and «Editar» stay visible, in `LOCKED_TEXT` and with
-// `accessibilityState.disabled`, and every one stays pressable whatever its normal state (P-05): a
+// no native disabled state (F-M-03: on Android a disabled view is never a touch target, so the press
+// would not arrive), and every one stays pressable whatever its normal state (P-05): a
 // press changes nothing and reaches only `onLockedPress`, which the hint of T016 will use. A tap or a
 // long press on any cell does the same. To see which handler a press reaches, the hook of the lock is
 // wrapped so that its `onLockedPress` is one spy (`mockLockedPress`); the rest of the hook is real.
@@ -38,6 +39,7 @@ import {
   styleOf,
   unlockButton,
 } from "../support/match-screen-lock";
+import { nativeDisabled } from "../support/native-disabled";
 import { restoreWindow, setWindow } from "../support/window-size";
 import { LOCKED_TEXT } from "@/ui/theme/grid-colors";
 
@@ -113,7 +115,8 @@ const pressable = (name: string): boolean =>
   buttonNamed(name).props.onStartShouldSetResponder?.() === true;
 
 function greyedAndPressable(name: string): void {
-  expect(buttonNamed(name)).toBeDisabled();
+  expect(buttonNamed(name)).toBeEnabled();
+  expect(nativeDisabled(buttonNamed(name))).toBe(false);
   expect(colorOf(name)).toBe(LOCKED_TEXT);
   expect(pressable(name)).toBe(true);
 }
@@ -137,7 +140,7 @@ function expectNothingChanged(s: Session, before: ReturnType<typeof snapshot>) {
 }
 
 describe("match screen, locked: the cells", () => {
-  it("RF-103 E-052: P1 with 3 X, locked: a tap on Jugador 1's empty P1 leaves it empty and P1 at 3 X, the database and the history as they were, and reaches only onLockedPress; the cell gets the disabled state", async () => {
+  it("RF-103 E-052: P1 with 3 X, locked: a tap on Jugador 1's empty P1 leaves it empty and P1 at 3 X, the database and the history as they were, and reaches only onLockedPress; the cells carry no disabled state", async () => {
     const s = await openPlan(9, fillColumn("P1", [1, 2, 3]));
     const before = snapshot(s);
     expect(buttonNamed("Jugador 1, P1: casilla vacía")).toBeEnabled();
@@ -148,10 +151,10 @@ describe("match screen, locked: the cells", () => {
     expect(snapshot(s)).toEqual(before);
     expect(
       screen.getByRole("button", { name: /^Jugador 1, P1: / }),
-    ).toBeDisabled();
+    ).toBeEnabled();
     expect(
       screen.getByRole("button", { name: /^Jugador 2, P1: / }),
-    ).toBeDisabled();
+    ).toBeEnabled();
   });
 
   it("RF-103 E-053: a long press on Jugador 1's X in P2 opens no menu and leaves the X; one on an empty cell changes nothing; each reaches only onLockedPress", async () => {

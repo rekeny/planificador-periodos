@@ -23,14 +23,14 @@ Reviewed `git diff main...HEAD` at `963bdef`, including the required documents a
 
    **Fix:** remove the unused wrapper and move its remaining test scenarios to `LockSlot` or `useHold`, preserving coverage.
 
-| Review category | Result |
-|---|---|
-| Requirements, examples and scope | E-057 coverage gap above. No additional implementation or scope findings. |
-| Constitution, layers, conventions and glossary | No findings. |
-| Test preservation and effectiveness | Two gaps above. No deleted, skipped or weakened existing tests found. |
-| Security | No findings in the diff: no new network calls, player logging, dependencies or permissions; clearing uses existing parameterised repository queries. |
-| Explanations and reports | Available task reports match the changes. `summary.md` is absent, with T021 still pending, so its explanation cannot yet be assessed. |
-| Simplicity and efficiency | Unused component noted above; no additional findings. |
+| Review category                                | Result                                                                                                                                               |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requirements, examples and scope               | E-057 coverage gap above. No additional implementation or scope findings.                                                                            |
+| Constitution, layers, conventions and glossary | No findings.                                                                                                                                         |
+| Test preservation and effectiveness            | Two gaps above. No deleted, skipped or weakened existing tests found.                                                                                |
+| Security                                       | No findings in the diff: no new network calls, player logging, dependencies or permissions; clearing uses existing parameterised repository queries. |
+| Explanations and reports                       | Available task reports match the changes. `summary.md` is absent, with T021 still pending, so its explanation cannot yet be assessed.                |
+| Simplicity and efficiency                      | Unused component noted above; no additional findings.                                                                                                |
 
 Independent checks passed: traceability, focused/skipped-test scan and ESLint on changed TypeScript files. Jest could not start because its cache write was denied by the read-only sandbox. TypeScript failed at the unchanged `tests/app/not-found.test.tsx:92`, consistent with the documented generated-route issue.
 

@@ -60,7 +60,6 @@ export function GridCell({
     <GestureDetector gesture={longPress}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: locked === true }}
         accessibilityLabel={t(`grid.cell.${cell.state}`, {
           name: playerName,
           period,

@@ -156,6 +156,16 @@ All twelve findings are fixed, RF-112 and E-066 are covered, and I found no cont
 - **Cause:** `LockSlot` unmounted `UnlockControl`, which held the touch responder, and mounted the «Bloquear» `Pressable` at the unlock, while the finger was still down. React Native was left with a dead responder and swallowed the next tap. Jest has no responder system, so T013 to T019 could not see it.
 - **Fix:** `LockSlot` keeps one `Pressable` mounted from locked to unlocked; only its label, hint, accessibility actions and progress bar change. The hold (`useHold`) and the bar (`UnlockTrack`) are exported from `unlock-control.tsx`. A touch that began locked is remembered (`startedLocked`) so its release does not press «Bloquear» and lock again. Tests: `src/ui/grid/grid-toolbar.lock-slot.test.tsx`.
 
+### F-M-03 · While locked, a tap on a cell or a greyed button shows no hint on Android
+
+| #      | Finding                                                                   | Severity  | Status                                                                                |
+| ------ | ------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------- |
+| F-M-03 | While locked, a tap on a cell or a greyed button shows no hint on Android | Important | Fixed in the commit `F-M-03 RF-103`; to be re-checked with Maestro on Android and iOS |
+
+- **Found:** 2026-12-04, running `e2e/002-lock.yaml` on a Release APK, Android 17 emulator.
+- **Cause:** React Native Android maps `accessibilityState.disabled` to `view.setEnabled(false)` (`BaseViewManager.java`), and `TouchTargetHelper.kt` never makes a disabled view a touch target, so the press never reached `onLockedPress`. Jest cannot see it.
+- **Fix:** while locked, blocked controls keep the greyed look (D70) but carry no native disabled state, on both platforms: `GridCell` and `ActionButton` drop `accessibilityState`; `ToolbarButton` sets `disabled: disabled === true && !isLocked`. Unlocked behaviour is as in spec 001. Tests: `tests/app/match-screen.lock.native-state.test.tsx` and the locked tests of the three components.
+
 ## Maestro on iOS (phase 6 runs, 2026-12-04)
 
 Release build of commit `0326d8a` (`npx expo run:ios --configuration Release --no-bundler`), Maestro 2.12.1, iOS 26.5 simulators. Run by the orchestrator, one flow after another.

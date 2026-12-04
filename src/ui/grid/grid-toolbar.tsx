@@ -44,11 +44,13 @@ function ToolbarButton({
   onLockedPress,
 }: ButtonProps): ReactElement {
   const isLocked = locked === true;
+  // Locked it is greyed but carries no native disabled state: on Android that state
+  // makes the view untouchable and the press would never reach `onLockedPress` (F-M-03).
   const greyed = isLocked || disabled === true;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: greyed }}
+      accessibilityState={{ disabled: disabled === true && !isLocked }}
       disabled={isLocked ? undefined : disabled}
       onPress={isLocked ? () => onLockedPress?.() : onPress}
       style={[styles.button, inHeader === true && styles.headerButton]}

@@ -2,7 +2,7 @@
 // is locked, on the assembled screen with Jest fake timers. 8 periods and 2 overtimes at 375 × 667,
 // with a warning legend: the vertical and horizontal scroll flags of the grid and the flag of the
 // warning strip are the same locked and unlocked, every text (marks, counters, warnings, legend) is
-// the same, the cells' accessible labels are the same (only the disabled state is added), and a
+// the same, the cells' accessible labels are the same (no disabled state is added, F-M-03), and a
 // scroll event on any of the three scroll views never reaches `onLockedPress`. As in
 // match-screen.lock.blocked.test.tsx, the hook of the lock is wrapped so that its `onLockedPress` is
 // one spy (`mockLockedPress`). The hint is T016.
@@ -20,6 +20,7 @@ import {
 } from "../support/match-screen-lock";
 import { LEGEND, legendTexts } from "../support/warning-reading";
 import { STRIP_SCROLL } from "../support/warning-strip";
+import { nativeDisabled } from "../support/native-disabled";
 import { restoreWindow, setWindow } from "../support/window-size";
 
 jest.mock("expo-sqlite", () => {
@@ -119,7 +120,7 @@ describe("match screen, locked: scrolling and reading", () => {
     expect(scrollFlags()).toEqual(unlocked);
   });
 
-  it("RF-104 E-057: every text of the screen (marks, counters, warnings, legend) and every cell label is the same after locking, and each cell gets only the disabled state", async () => {
+  it("RF-104 E-057: every text of the screen (marks, counters, warnings, legend) and every cell label is the same after locking, and no cell gets a disabled state", async () => {
     await openBusyScreen();
     const texts = readTexts();
     const labels = cellLabels();
@@ -129,7 +130,11 @@ describe("match screen, locked: scrolling and reading", () => {
     expect(readTexts()).toEqual(texts);
     expect(cellLabels()).toEqual(labels);
     expect(cellButtons().length).toBe(labels.length);
-    for (const cell of cellButtons()) expect(cell).toBeDisabled();
+    for (const cell of cellButtons()) {
+      expect(cell).toBeEnabled();
+      expect(cell.props.accessibilityState?.disabled).not.toBe(true);
+      expect(nativeDisabled(cell)).toBe(false);
+    }
   });
 
   it.each([VERTICAL, HORIZONTAL, STRIP_SCROLL])(

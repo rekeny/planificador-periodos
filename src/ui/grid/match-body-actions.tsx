@@ -21,11 +21,10 @@ export function ActionButton({
   onLockedPress,
 }: ActionButtonProps): ReactElement {
   const isLocked = locked === true;
-  // Locked it is greyed but stays pressable, so the press reaches `onLockedPress` (RF-103).
+  // Locked it is greyed but stays pressable and has no native disabled state, so the press reaches `onLockedPress` on Android too (RF-103, F-M-03).
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: isLocked }}
       onPress={isLocked ? () => onLockedPress?.() : onPress}
       style={[
         inHeader ? styles.headerAction : styles.action,

@@ -29,6 +29,7 @@ import {
   pressLock,
   styleOf,
 } from "../support/match-screen-lock";
+import { nativeDisabled } from "../support/native-disabled";
 import { restoreWindow, setWindow } from "../support/window-size";
 import { LOCKED_TEXT } from "@/ui/theme/grid-colors";
 
@@ -104,7 +105,8 @@ const pressable = (name: string): boolean =>
   buttonNamed(name).props.onStartShouldSetResponder?.() === true;
 
 function greyedAndPressable(name: string): void {
-  expect(buttonNamed(name)).toBeDisabled();
+  expect(buttonNamed(name)).toBeEnabled();
+  expect(nativeDisabled(buttonNamed(name))).toBe(false);
   expect(colorOf(name)).toBe(LOCKED_TEXT);
   expect(pressable(name)).toBe(true);
 }

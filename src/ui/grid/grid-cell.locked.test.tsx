@@ -2,7 +2,8 @@
 // API of src/ui/grid/grid-cell.tsx, on top of the one of T054 and T065: two new optional props,
 // `locked?: boolean` and `onLockedPress?: () => void`. While `locked` is true a tap and a long press
 // on any cell, empty or marked, call `onLockedPress` once and never `onTapCell` or `onLongPressCell`;
-// the cell keeps its look and gets `accessibilityState.disabled`. The release that ends a long press
+// the cell keeps its look and carries no native disabled state (F-M-03: on Android a disabled view is
+// never a touch target, so the press would not arrive). The release that ends a long press
 // is not also a tap. Unlocked (the prop missing or false) `onLockedPress` is never called. The hint
 // itself is T016. The gesture is driven as in grid-cell.long-press.test.tsx.
 import "react-native-gesture-handler/jestSetup";
@@ -13,6 +14,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import type { CellState } from "@/domain/grid";
 import { GridCell } from "@/ui/grid/grid-cell";
 import { ROW_BASE } from "@/ui/theme/grid-colors";
+import { nativeDisabled } from "../../../tests/support/native-disabled";
 import { hold, longPressId } from "../../../tests/support/cell-long-press";
 import {
   cellOf,
@@ -134,7 +136,7 @@ describe("grid cell, locked", () => {
   );
 
   it.each(STATES)(
-    "RF-103 RF-104 E-052: a locked %s cell keeps the look it had and gets the disabled state, with the same label",
+    "RF-103 RF-104 E-052: a locked %s cell keeps the look it had and the same label, and carries no disabled state",
     async (state) => {
       const fn = handlers();
       await render(element({ state }, false, fn));
@@ -143,13 +145,28 @@ describe("grid cell, locked", () => {
       expect(button()).toBeEnabled();
       expect(button().props.accessibilityState?.disabled).not.toBe(true);
       await screen.rerender(element({ state }, true, fn));
-      expect(button()).toBeDisabled();
-      expect(button().props.accessibilityState).toMatchObject({
-        disabled: true,
-      });
+      expect(button()).toBeEnabled();
+      expect(button().props.accessibilityState?.disabled).not.toBe(true);
       expect(button().props.accessibilityLabel).toBe(label);
       expect(look()).toBe(unlockedLook);
       expect(screen.getAllByRole("button")).toHaveLength(1);
+    },
+  );
+});
+
+describe("grid cell, locked, native state", () => {
+  it.each(STATES)(
+    "F-M-03 RF-103 RF-105: a locked %s cell has no accessibilityState.disabled, no aria-disabled and no disabled prop, so on Android it is a touch target and a press reaches onLockedPress",
+    async (state) => {
+      const fn = await renderCell({ state }, true);
+      const props = button().props;
+      expect(props.accessibilityState?.disabled).not.toBe(true);
+      expect(props["aria-disabled"]).not.toBe(true);
+      expect(props.disabled).not.toBe(true);
+      expect(nativeDisabled(button())).toBe(false);
+      expect(button().props.onStartShouldSetResponder?.()).toBe(true);
+      await tapOnce();
+      expect(fn.onLockedPress).toHaveBeenCalledTimes(1);
     },
   );
 });
