@@ -31,6 +31,8 @@ Two earlier runs failed for reasons outside the change, both fixed before the ru
 
 iPhone 17 simulator, iOS 26.5, Release build of this branch (`npx expo run:ios --configuration Release --no-bundler`), Maestro 2.12.1.
 
+The first Release build also failed outside the change: `pod install` stopped because the shell did not use UTF-8 (CocoaPods 1.17, `unicode_normalize` error), and `xcodebuild` then reported the Pods sandbox out of sync with `Podfile.lock`. Running `pod install` with `LANG=en_US.UTF-8` and building again worked.
+
 | Flow                    | Run                                      | Result                                                                                 |
 | ----------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------- |
 | `us1-form-interruption` | 1 (`~/.maestro/tests/2026-12-05_002456`) | **passes**, exit 0, 64 completed steps; the three «Luis» and two «Ana» row checks pass |
@@ -40,7 +42,14 @@ Not run on Android: the emulator may be in use by the spec 002 session, and the 
 
 ## Codex review (phase 8)
 
-Pending.
+- Source: `codex-review.md` in this folder (commit 5ec30f4, branch `fix/us1-form-interruption-flow` against `main`).
+- Codex verdict: **no blocking or important finding**. One minor finding.
+- Note: the IDs F-SC-01 onwards are assigned here for traceability; Codex did not give IDs.
+- Note: Codex's sandbox could not start Jest (read-only cache), so it did not rerun full verification or the Android Maestro flow.
+
+| ID      | Severity | File:line                                                             | Summary                                                                                                                                                                                                                 | Decision                                             |
+| ------- | -------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| F-SC-01 | Minor    | specs/small-changes/SMALL-21-us1-form-interruption-flow/summary.md:23 | The summary says both the CocoaPods locale problem and the Stryker problem are recorded in `review.md`; only the Stryker problem is recorded there. Fix: add the CocoaPods note to `review.md` or narrow the statement. | Fixed: the CocoaPods note is now in "Maestro" above. |
 
 ## Security
 
