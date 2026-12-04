@@ -308,7 +308,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
       - **S13** · screen · RF-092 E-039: `saveCellChanges` throws: the dialog closes, «No se ha podido guardar el cambio. Inténtalo de nuevo.» shows under the button, the three X of P1 stay, and the button is still active; a second try that works hides the message.
       - **S14** · screen · RF-092: the same with `listPlayers` throwing before the write.
       - **S15** · screen · RF-089 E-065: a question pending in the session (set through the store; in the real app its dialog covers the screen, as D3-7 of spec 001 says) and the details open: «Limpiar» changes nothing, the question is still open, and after `cancelQuestion()` the clear works. Whether «Editar» itself must refuse is a question for the orchestrator (see the report); until it is answered the test only asserts that the question dialog is a visible `Modal` over the grid.
-  - Pending: whether «Editar» itself must refuse while a question is pending (S15) is a question for the orchestrator; until answered, only the question dialog being a visible `Modal` is asserted.
+  - Pending: nothing. Whether «Editar» itself must refuse while a question is pending (S15) was decided by the orchestrator in phase 5 (2026-12-03): no guard on «Editar», as D3-7 of spec 001; the open question's `Modal` covers the screen, the store refuses the clear, and T020 checks on a device that the dialog covers «Editar».
 
 **US1 checkpoint:** from «Editar», «Limpiar cuadrícula» asks first, empties every cell (overtimes kept, details and call-up untouched), is saved at once, leaves the coach on the details, and one «Deshacer» on the grid brings every mark back.
 
