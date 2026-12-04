@@ -1,7 +1,8 @@
-// Spies of the keyboard tests of the forms inside a route (T072). This file holds no test calls. They
-// are the helpers of tests/app/form-scroll.keyboard.test.tsx, which keeps its own private copies:
-// Jest has no real keyboard, so a test gives the form a keyboard event and a focused field at a
-// chosen height and reads the scroll the form asks for (RF-076, F-01, F-A1).
+// Spies of the keyboard tests of the forms inside a route (T072). This file holds no test calls.
+// tests/app/form-scroll.keyboard.test.tsx keeps its own copies of `recordKeyboard` and
+// `watchScroll` and shares `layOut`. Jest has no real keyboard, so a test gives the form a keyboard
+// event and a focused field laid out at chosen places, and reads the scroll the form asks for
+// (RF-076, F-01, F-A1, SMALL-20).
 import { Keyboard, ScrollView, TextInput } from "react-native";
 import type { KeyboardEvent } from "react-native";
 
@@ -40,13 +41,75 @@ export function watchScroll(): jest.SpyInstance {
   return spy;
 }
 
-/** The field the coach is typing in, drawn from `top` down for `height` points. */
-export function focusFieldAt(top: number, height = 50): void {
+type Measured = (x: number, y: number, width: number, height: number) => void;
+
+/**
+ * Where things sit, in points. `formTop` is the top of the form's scroll area on the screen; the
+ * focused field is drawn from `fieldScreenTop` on the screen and from `fieldContentTop` inside the
+ * scrollable content. The form is really scrolled by `fieldContentTop - (fieldScreenTop - formTop)`,
+ * whatever its scroll events said.
+ */
+export interface Layout {
+  readonly formTop: number;
+  readonly fieldScreenTop: number;
+  readonly fieldContentTop: number;
+  readonly fieldHeight?: number;
+}
+
+/**
+ * Lays the form out as `layout` says and focuses the field. The ScrollView answers for its own
+ * place on the screen, its content view (`getInnerViewRef`) for where the content starts on the
+ * screen, and the field for where it is on the screen (`measureInWindow`) and inside that content
+ * view (`measureLayout`).
+ */
+export function layOut(layout: Layout): void {
+  const { formTop, fieldScreenTop, fieldContentTop } = layout;
+  const height = layout.fieldHeight ?? 50;
+  const formInWindow = (done: Measured): void => {
+    done(0, formTop, 1080, 1600);
+  };
+  const content = {
+    measureInWindow: (done: Measured) => {
+      done(0, fieldScreenTop - fieldContentTop, 1080, 3000);
+    },
+  };
+  jest
+    .spyOn(ScrollView.prototype, "measureInWindow")
+    .mockImplementation((...args: unknown[]) => {
+      formInWindow(args[0] as Measured);
+    });
+  jest
+    .spyOn(ScrollView.prototype, "getNativeScrollRef")
+    .mockReturnValue({ measureInWindow: formInWindow });
+  jest.spyOn(ScrollView.prototype, "getInnerViewRef").mockReturnValue(content);
   jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue({
-    measureInWindow: (
-      done: (x: number, y: number, w: number, h: number) => void,
+    measureInWindow: (done: Measured) => {
+      done(0, fieldScreenTop, 300, height);
+    },
+    measureLayout: (
+      relativeTo: unknown,
+      onSuccess: Measured,
+      onFail?: () => void,
     ) => {
-      done(0, top, 300, height);
+      if (relativeTo === content) {
+        onSuccess(0, fieldContentTop, 300, height);
+      } else {
+        onFail?.();
+      }
     },
   } as never);
+}
+
+/**
+ * The field the coach is typing in, drawn from `top` down for `height` points, in a form whose
+ * scroll area starts at the top of the screen and is not scrolled: the field's place in the
+ * content is its place on the screen.
+ */
+export function focusFieldAt(top: number, height = 50): void {
+  layOut({
+    formTop: 0,
+    fieldScreenTop: top,
+    fieldContentTop: top,
+    fieldHeight: height,
+  });
 }

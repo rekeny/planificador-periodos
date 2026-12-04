@@ -8,13 +8,7 @@ import {
   StyleSheet,
   TextInput,
 } from "react-native";
-import type {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  ScrollViewInstance,
-  StyleProp,
-  ViewStyle,
-} from "react-native";
+import type { ScrollViewInstance, StyleProp, ViewStyle } from "react-native";
 
 interface FormScrollProps {
   readonly children: ReactNode;
@@ -34,40 +28,49 @@ interface FormScrollProps {
 // KeyboardAvoidingView with "height" shrinks the visible area, but the field that was tapped was in
 // view before the keyboard opened and nothing scrolled it again, so it stayed under the keyboard.
 // Once the keyboard has shown, the form scrolls the focused field to just above it.
+//
+// How far to scroll (SMALL-20). F-A1 added what the keyboard hides to the scroll position the form
+// remembered from its onScroll events. After a fling (a fast swipe that keeps moving after the
+// finger lifts) those events did not bring the final position, so the remembered one was stale and
+// the form jumped near the top. Now the form asks the native views at that moment instead:
+// - the field on the screen (measureInWindow) says how much of it the keyboard hides;
+// - the field inside the scrollable content (measureLayout against the content view) and the top
+//   of the ScrollView on the screen give the real scroll position: how far the content has moved
+//   up is the field's place in the content minus its distance from the ScrollView's top.
 const KEYBOARD_MARGIN = 16;
 
-function useScrollToFocusedField(): {
-  scrollRef: RefObject<ScrollViewInstance | null>;
-  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-} {
+function useScrollToFocusedField(): RefObject<ScrollViewInstance | null> {
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const offset = useRef(0);
   useEffect(() => {
     if (Platform.OS !== "android") {
       return undefined;
     }
     const subscription = Keyboard.addListener("keyboardDidShow", (event) => {
-      TextInput.State.currentlyFocusedInput()?.measureInWindow(
-        (_x, y, _width, height) => {
-          const hidden =
-            y + height + KEYBOARD_MARGIN - event.endCoordinates.screenY;
-          if (hidden > 0) {
-            scrollRef.current?.scrollTo({
-              y: offset.current + hidden,
-              animated: true,
-            });
-          }
-        },
-      );
+      const field = TextInput.State.currentlyFocusedInput();
+      const scroll = scrollRef.current;
+      const content = scroll?.getInnerViewRef();
+      if (field == null || scroll == null || content == null) {
+        return;
+      }
+      field.measureInWindow((_x, fieldTop, _width, height) => {
+        const hidden =
+          fieldTop + height + KEYBOARD_MARGIN - event.endCoordinates.screenY;
+        if (hidden <= 0) {
+          return;
+        }
+        field.measureLayout(content, (_left, fieldInContent) => {
+          scroll.measureInWindow((_sx, scrollTop) => {
+            const realOffset = fieldInContent - (fieldTop - scrollTop);
+            scroll.scrollTo({ y: realOffset + hidden, animated: true });
+          });
+        });
+      });
     });
     return () => {
       subscription.remove();
     };
   }, []);
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
-    offset.current = event.nativeEvent.contentOffset.y;
-  };
-  return { scrollRef, onScroll };
+  return scrollRef;
 }
 
 export function FormScroll({
@@ -75,7 +78,7 @@ export function FormScroll({
   contentStyle,
 }: FormScrollProps): ReactElement {
   const ios = Platform.OS === "ios";
-  const { scrollRef, onScroll } = useScrollToFocusedField();
+  const scrollRef = useScrollToFocusedField();
   return (
     <KeyboardAvoidingView
       testID="form-keyboard-avoiding"
@@ -85,8 +88,6 @@ export function FormScroll({
       <ScrollView
         ref={scrollRef}
         testID="form-scroll"
-        onScroll={onScroll}
-        scrollEventThrottle={16}
         automaticallyAdjustKeyboardInsets={ios}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={contentStyle}

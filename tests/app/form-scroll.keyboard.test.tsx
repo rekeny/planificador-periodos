@@ -9,6 +9,11 @@
 // focused field above it (small-change-form-android-keyboard.md). The tests give the form a
 // keyboard event and a focused field at a chosen height, and read the scroll it asks for.
 //
+// SMALL-20 (F-M-04, Maestro run of spec 002 on Android): after a fling the scroll position the form
+// remembered from its scroll events was stale, so it scrolled near the top and left the field under
+// the keyboard. The tests describe where things really are (the form's top on the screen, the field
+// on the screen and inside the scrollable content) and the form must scroll from the real position.
+//
 // The rendered native views do not carry `behavior`, so KeyboardAvoidingView is replaced by a spy
 // that renders a plain view and records the props it is given.
 import "@/i18n";
@@ -17,6 +22,8 @@ import { Keyboard, Platform, ScrollView, TextInput } from "react-native";
 import type { KeyboardEvent } from "react-native";
 
 import { TeamForm } from "@/ui/team-form";
+
+import { layOut } from "../support/keyboard-spies";
 
 const AVOIDING_MODULE =
   "react-native/Libraries/Components/Keyboard/KeyboardAvoidingView";
@@ -126,15 +133,13 @@ function watchScroll(): jest.SpyInstance {
   return spy;
 }
 
-/** The field the coach is typing in, drawn from `top` down for `height` points. */
-function focusFieldAt(top: number, height = 50): void {
-  jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue({
-    measureInWindow: (
-      done: (x: number, y: number, w: number, h: number) => void,
-    ) => {
-      done(0, top, 300, height);
-    },
-  } as never);
+/** The scroll events that reached the form, in order, as offsets from the top. */
+async function scrollEvents(offsets: readonly number[]): Promise<void> {
+  for (const y of offsets) {
+    await fireEvent.scroll(screen.getByTestId("form-scroll"), {
+      nativeEvent: { contentOffset: { x: 0, y } },
+    });
+  }
 }
 
 describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
@@ -142,7 +147,7 @@ describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
     const scrollTo = watchScroll();
     const keyboard = recordKeyboard();
     await renderOn("android");
-    focusFieldAt(700);
+    layOut({ formTop: 0, fieldScreenTop: 700, fieldContentTop: 700 });
     keyboard.show();
     expect(scrollTo).toHaveBeenCalledTimes(1);
     expect(scrollTo).toHaveBeenCalledWith({
@@ -155,10 +160,8 @@ describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
     const scrollTo = watchScroll();
     const keyboard = recordKeyboard();
     await renderOn("android");
-    await fireEvent.scroll(screen.getByTestId("form-scroll"), {
-      nativeEvent: { contentOffset: { x: 0, y: 200 } },
-    });
-    focusFieldAt(700);
+    await scrollEvents([200]);
+    layOut({ formTop: 0, fieldScreenTop: 700, fieldContentTop: 900 });
     keyboard.show();
     expect(scrollTo).toHaveBeenCalledWith({
       y: 200 + 700 + 50 + MARGIN - KEYBOARD_TOP,
@@ -166,11 +169,36 @@ describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
     });
   });
 
-  it("RF-076 F-A1: on Android a field that is already above the keyboard does not scroll the form", async () => {
+  // Run A of SMALL-20: the form under a header (its top at 100) is really scrolled by 600 after a
+  // fling, but the scroll events that reached it say nothing, 0, a position it passed, or one
+  // beyond the real one.
+  it.each([
+    ["no scroll event reached the form", []],
+    ["the last scroll event said 0", [0]],
+    ["the last scroll event stopped halfway, at 150", [0, 150]],
+    ["the last scroll event said 900, past the real position", [900]],
+  ])(
+    "RF-076 SMALL-20: on Android after a fling where %s, the form scrolls from its real position plus what the keyboard hides",
+    async (_case, offsets: readonly number[]) => {
+      const scrollTo = watchScroll();
+      const keyboard = recordKeyboard();
+      await renderOn("android");
+      await scrollEvents(offsets);
+      layOut({ formTop: 100, fieldScreenTop: 700, fieldContentTop: 1200 });
+      keyboard.show();
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+      expect(scrollTo).toHaveBeenCalledWith({
+        y: 600 + 700 + 50 + MARGIN - KEYBOARD_TOP,
+        animated: true,
+      });
+    },
+  );
+
+  it("RF-076 F-A1 SMALL-20: on Android a field that is already above the keyboard does not scroll the form, wherever it is scrolled", async () => {
     const scrollTo = watchScroll();
     const keyboard = recordKeyboard();
     await renderOn("android");
-    focusFieldAt(300);
+    layOut({ formTop: 100, fieldScreenTop: 300, fieldContentTop: 800 });
     keyboard.show();
     expect(scrollTo).not.toHaveBeenCalled();
   });
@@ -198,7 +226,7 @@ describe("form scrolls to the focused field on Android (F-A1, RF-076)", () => {
     const scrollTo = watchScroll();
     const keyboard = recordKeyboard();
     await renderOn("ios");
-    focusFieldAt(700);
+    layOut({ formTop: 100, fieldScreenTop: 700, fieldContentTop: 1200 });
     keyboard.show();
     expect(keyboard.listening()).toEqual([]);
     expect(scrollTo).not.toHaveBeenCalled();
