@@ -327,3 +327,26 @@ Source: `codex-review.md` in this folder, reviewed at commit `963bdef` (`git dif
 ### Verdict (phase 8, Codex)
 
 No blocking finding. Two IMPORTANT findings (F-C-01, F-C-02) must be fixed, or accepted by the developer as pending, before closing. F-C-03 is a suggestion. All three are Open.
+
+## Codex re-review (phase 8, second run)
+
+Run on 2026-12-04 at commit `8cecf68` (`git diff main...HEAD`), after the fixes `53369af` (F-M-03), `d7499ec` (F-C-01, F-C-02) and `fef569f`, and the device checklist `c9c5cca`. The first run is kept unchanged in `codex-review-1.md`; the second run is in `codex-review.md`. Severities are as Codex gave them.
+
+Status of the findings of the first run, as Codex sees them now:
+
+- **F-C-01 · IMPORTANT · Open (partially fixed).** Codex: the flow now proves horizontal scrolling, but it uses three players, so it cannot prove vertical scrolling, and the warning-strip target is never asserted offscreen before `scrollUntilVisible`. Location: `e2e/002-lock.yaml:229`. Fix suggested by Codex: a locked scenario with eight periods, two overtimes, enough players and overflowing warnings; assert the targets are offscreen first, then visible after vertical and warning-strip scrolling, with marks and lock unchanged; run on both platforms and keep these steps in the static tests.
+- **F-C-02 · IMPORTANT · Fixed.** Not raised again by Codex; its verdict (MINOR 3 below) lists it as fixed.
+- **F-C-03 · MINOR · Open, awaiting the developer.** Codex: `UnlockControl` is still unused (`src/ui/grid/unlock-control.tsx:99`); production renders `LockSlot`. The orchestrator's decision (accepted pending the developer's confirmation) is recorded in the first section above.
+
+New finding:
+
+### F-C-04 · The current verdict contradicts the finding statuses · MINOR
+
+- **Where:** `specs/002-match-screen-improvements/review.md:329` (verdict of the first run) and line 325 (the note on Android runs)
+- **What:** the first verdict says all three findings are Open, while their entries mark F-C-02 as fixed and F-C-03 as awaiting the developer. Line 325 says Android runs remain pending, although the Android Maestro results are recorded in the section "Maestro on Android".
+- **Fix suggested by Codex:** update the verdict and the pending-work notes: F-C-01 partially fixed, F-C-02 fixed, F-C-03 awaiting the developer's decision.
+- **Status:** Open
+
+### Verdict (phase 8, Codex second run)
+
+No BLOCKING finding. One IMPORTANT finding remains open (F-C-01, partially fixed: the vertical and warning-strip scrolling of E-057 are not proved on the device). Two MINOR findings (F-C-03, F-C-04). T020 device checks and T021 remain pending; this review does not certify them. The phase 8 gate ("no blocking finding") is met; F-C-01 is pending a fix or the developer's acceptance as pending before closing, as in the first run.
