@@ -1,0 +1,219 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-102 RF-103 RF-104 RF-105 RF-106 RF-108 RF-109 E-052 E-053 E-054 E-055 E-056 E-057 E-058 E-059 E-060: «Bloquear» locks the match screen, a blocked press changes nothing and shows the hint for about 3 seconds, leaving is blocked, the grid still scrolls, 1 second on «Desbloquear» does not unlock and 3 seconds do, Undo is kept, and a reopened match is unlocked"
+---
+# Journey of the lock of spec 002 (T019), on a clean install. Written WITHOUT running it: Maestro is not run in
+# the session that writes it, so the first real run may need adjustments.
+# Device size assumed: a phone in portrait (iPhone 17 simulator, an Android phone emulator), where the
+# buttons are in the toolbar under the grid. The only platform steps are the ways of leaving the match: on iOS
+# the swipe from the left edge and the header back button (named after the team screen), on Android Back and
+# the header's «Navigate up». Maestro cannot read colours: none is asserted.
+# The team has 3 players and the match is the default one, of 6 periods. Ana has an X in P1 when it is locked.
+# A Maestro text matches the whole text, so «Pantalla bloqueada» does not match the hint, which starts with
+# the same words: the hint is asserted by its second sentence.
+# The holds: a `swipe` that starts and ends on the same point presses and holds it. The point, 40%,97%, is where
+# the unlock control sits on a phone in portrait: in the toolbar, the last thing on the screen, after
+# «Deshacer», in a slot 128 points wide that starts about 100 points from the left edge (a screen 402
+# points wide: 100 to 228). If a platform turns the 1-second swipe into a tap, keep only the 3-second one
+# there and say so in review.md.
+- launchApp:
+    clearState: true
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Alevín A"
+- tapOn: "Nombre"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Alevín A"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Ana"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "1"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Bea"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "2"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Carla"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "3"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- assertVisible: "Carla|.*, Carla.*"
+- tapOn: "Nuevo partido"
+- tapOn: "6 periodos"
+- scrollUntilVisible:
+    element:
+      text: "Guardar"
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Convocatoria"
+    timeout: 20000
+
+# Ana's P1 is marked, then the screen is locked: «Pantalla bloqueada» shows in the corner of the grid.
+- tapOn: "Ana, P1: casilla vacía"
+- assertVisible: "Ana, P1: X, titular"
+- tapOn: "Bloquear"
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Desbloquear"
+
+# E-052: a tap on Bea's empty P1 changes nothing and shows the hint. It is asserted first, because it goes
+# away by itself after about 3 seconds.
+- tapOn: "Bea, P1: casilla vacía"
+- assertVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+- assertVisible: "Bea, P1: casilla vacía"
+- assertNotVisible: "Bea, P1: X, titular"
+
+# RF-105: the hint goes away by itself (it stays 3 seconds after the last blocked press).
+- extendedWaitUntil:
+    notVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+    timeout: 5000
+- assertNotVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+
+# E-053: a long press on Ana's X opens no menu and the X stays.
+- longPressOn: "Ana, P1: X, titular"
+- assertNotVisible: "Titular"
+- assertNotVisible: "Entró de cambio"
+- assertNotVisible: "Quitar"
+- assertVisible: "Ana, P1: X, titular"
+
+# E-054: the four greyed buttons change nothing and open nothing. «Deshacer» would take Ana's X away,
+# «Añadir prórroga» would add the column PR1, «Convocatoria» would open the call-up (with its count) and
+# «Editar» the details (with «Variante»).
+- tapOn: "Deshacer"
+- assertVisible: "Ana, P1: X, titular"
+- tapOn: "Añadir prórroga"
+- assertNotVisible: "PR1"
+- tapOn: "Convocatoria"
+- assertNotVisible: "3 convocados"
+- tapOn: "Editar"
+- assertNotVisible: "Variante"
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Ana, P1: X, titular"
+
+# E-055: leaving is blocked and shows the hint: the swipe from the left edge on iOS, Back on Android, and the
+# header back button on both. The grid is still there, locked.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 1%, 50%
+          end: 80%, 50%
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- assertVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Ana, P1: X, titular"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Alevín A"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Navigate up"
+- assertVisible: ".*Mantén pulsado “Desbloquear” para desbloquearla.*"
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Ana, P1: X, titular"
+
+# E-057: the grid and the warning strip still scroll while locked, and show the same. With 3 players and 6
+# periods nothing overflows on a phone, so this proves that the gestures neither unlock nor change anything;
+# the overflow itself is looked at in the device check (T020).
+- scrollUntilVisible:
+    element:
+      text: "Carla, P1: casilla vacía"
+- scrollUntilVisible:
+    element:
+      text: "Convocatoria fuera del rango: con 6 periodos deben ser de 9 a 12 jugadores, y hay 3."
+- swipe:
+    direction: UP
+- swipe:
+    direction: DOWN
+- swipe:
+    start: 90%, 50%
+    end: 30%, 50%
+- swipe:
+    start: 30%, 50%
+    end: 90%, 50%
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Ana, P1: X, titular"
+- assertVisible: "Bea, P1: casilla vacía"
+- assertVisible: "Convocatoria fuera del rango: con 6 periodos deben ser de 9 a 12 jugadores, y hay 3."
+
+# E-060 (an extra on top of the device check): the home screen and back, without the app being closed, keep
+# the screen locked.
+- pressKey: home
+- launchApp:
+    stopApp: false
+- assertVisible: "Desbloquear"
+- assertVisible: "Pantalla bloqueada"
+
+# E-056: held for 1 second it is still locked; held for 3 seconds it unlocks (after 2) and «Bloquear» is back.
+- swipe:
+    start: 40%, 97%
+    end: 40%, 97%
+    duration: 1000
+- assertVisible: "Pantalla bloqueada"
+- assertVisible: "Desbloquear"
+- swipe:
+    start: 40%, 97%
+    end: 40%, 97%
+    duration: 3000
+- assertVisible: "Bloquear"
+- assertNotVisible: "Pantalla bloqueada"
+- assertNotVisible: "Desbloquear"
+
+# E-058: the history was kept while locked, so «Deshacer» takes Ana's X back.
+- tapOn: "Deshacer"
+- assertVisible: "Ana, P1: casilla vacía"
+- assertNotVisible: "Ana, P1: X, titular"
+
+# E-059: locked again, the app is closed and opened (the list of teams comes first) and the match is opened
+# through its team: unlocked, and with nothing to undo.
+- tapOn: "Bloquear"
+- assertVisible: "Pantalla bloqueada"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 20000
+- assertVisible: "Alevín A"
+- tapOn: "Alevín A"
+- tapOn: ".*Local – Visitante.*"
+- extendedWaitUntil:
+    visible: "Bloquear"
+    timeout: 20000
+- assertNotVisible: "Pantalla bloqueada"
+- assertNotVisible: "Desbloquear"
+- assertVisible:
+    text: "Deshacer"
+    enabled: false
