@@ -1,3 +1,4 @@
+import { hasAnyMark } from "@/domain/clear-grid";
 import { playersToAdd } from "@/domain/call-up";
 import type { CallUpRangeWarning } from "@/domain/call-up-range";
 import { playerCounter, type PlayerCounter } from "@/domain/counter";
@@ -41,6 +42,7 @@ export interface MatchView {
   readonly columns: readonly ColumnView[]; // periods, then overtimes (RF-042)
   readonly rows: readonly RowView[];
   readonly canUndo: boolean; // RF-055
+  readonly canClearGrid: boolean; // some cell holds a mark (RF-094)
   readonly canRemoveOvertime: boolean; // only with an overtime (RF-059)
   readonly lastOvertimeHasMarks: boolean; // decides the removal confirmation (RF-059)
   readonly ruleImpossible: boolean; // the general warning (RF-067)
@@ -72,6 +74,7 @@ export function buildMatchView({
     format: grid.format,
     columns,
     canUndo: history.length > 0,
+    canClearGrid: hasAnyMark(grid),
     canRemoveOvertime: grid.overtimeCount > 0,
     lastOvertimeHasMarks: lastOvertimeHasMarks(grid),
     rows: grid.callUp.map((entry) => ({

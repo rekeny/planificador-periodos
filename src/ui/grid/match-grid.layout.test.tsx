@@ -7,6 +7,7 @@
 // chromeHeight, bannersHeight and legendHeight; the window comes from useWindowDimensions.
 import "@/i18n";
 import { render, screen, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import type { MatchView } from "@/state/match-view";
 import { MatchGrid } from "@/ui/grid/match-grid";
@@ -18,12 +19,29 @@ import {
   scrolls,
   VERTICAL,
 } from "../../../tests/support/match-grid-reading";
+import { VIEWPORT } from "../../../tests/support/grid-viewport";
 import {
   gridWith,
   viewOf,
   type GridOptions,
 } from "../../../tests/support/match-view-grid";
 import { restoreWindow, setWindow } from "../../../tests/support/window-size";
+
+type Host = ReturnType<typeof screen.getByText>;
+const styleOf = (node: Host): { width?: number; height?: number } =>
+  StyleSheet.flatten(node.props.style) ?? {};
+
+// T004 S2: the empty spacer above the player column. It has no testID, so it is found by position:
+// the first element inside the 100 pt wide wrapper that holds the player names.
+function cornerHeight(): number | undefined {
+  let wrapper: Host | null = screen.getByText("Jugador 1").parent;
+  while (wrapper !== null && styleOf(wrapper).width !== 100) {
+    wrapper = wrapper.parent;
+  }
+  if (wrapper === null) throw new Error("The player column wrapper is missing");
+  const [corner] = wrapper.queryAll(() => true);
+  return corner === undefined ? undefined : styleOf(corner).height;
+}
 
 const viewWith = (options: GridOptions = {}) => viewOf(gridWith(options));
 
@@ -162,4 +180,61 @@ describe("match grid, rotation", () => {
       within(screen.getByTestId(HORIZONTAL)).queryByText("Jugador 4"),
     ).toBeNull();
   });
+});
+
+describe("match grid, the corner above the player column (T004)", () => {
+  it("RF-077: the spacer above the player column has the height measured on the header row, and follows a second measure", async () => {
+    await setWindow(1024, 768);
+    await render(gridElement(viewWith({ players: 3 })));
+    expect(cornerHeight()).toBe(0);
+    await measureHeaderRow(52);
+    expect(cornerHeight()).toBe(52);
+    await measureHeaderRow(44);
+    expect(cornerHeight()).toBe(44);
+  });
+});
+
+// The tree order the grid draws, as the user reads it: row by row, and the headers left to right.
+function cellLabels(): string[] {
+  return screen
+    .getAllByRole("button", { name: /, (P|PR)\d+: / })
+    .map((button) => String(button.props.accessibilityLabel));
+}
+const headerTitles = (): string[] =>
+  within(screen.getByTestId(HEADER_ROW))
+    .getAllByText(/^PR?\d+$/)
+    .map((node) => String(node.props.children));
+const expectedLabels = (players: number, titles: string[]): RegExp[] =>
+  Array.from({ length: players }, (_, row) =>
+    titles.map((title) => new RegExp(`^Jugador ${row + 1}, ${title}: `)),
+  ).flat();
+
+describe("match grid, what is drawn and in which order (T004)", () => {
+  it.each([
+    [
+      "12 players and 8 periods (E-049)",
+      { players: 12, format: 8 as const },
+      8,
+      0,
+    ],
+    ["6 periods and 2 overtimes", { players: 5, overtimeCount: 2 }, 6, 2],
+  ])(
+    "RF-077: with %s the four test ids are found once each and the headers and cells keep their order",
+    async (_name, options, periods, overtimes) => {
+      await setWindow(1024, 768);
+      await render(gridElement(viewWith(options)));
+      for (const id of [VIEWPORT, VERTICAL, HORIZONTAL, HEADER_ROW]) {
+        expect(screen.getAllByTestId(id)).toHaveLength(1);
+      }
+      const titles = [
+        ...Array.from({ length: periods }, (_, i) => `P${i + 1}`),
+        ...Array.from({ length: overtimes }, (_, i) => `PR${i + 1}`),
+      ];
+      expect(headerTitles()).toEqual(titles);
+      const labels = cellLabels();
+      const expected = expectedLabels(options.players, titles);
+      expect(labels).toHaveLength(expected.length);
+      labels.forEach((label, index) => expect(label).toMatch(expected[index]!));
+    },
+  );
 });

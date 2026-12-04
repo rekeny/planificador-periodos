@@ -32,6 +32,25 @@ export const E003 = gridWith({
   marks: marksIn(JUAN, ["P1", "P2", "P3", "P4"]),
 });
 
+/** E-043 of spec 002: 6 periods, 10 players, Juan with an X in P1, P2, P3, P4 and P6. */
+export const E043 = gridWith({
+  players: 10,
+  marks: marksIn(JUAN, ["P1", "P2", "P3", "P4", "P6"]),
+});
+
+/** E-046 of spec 002: E-043 after the coach taps Juan's X in P4. */
+export const E046 = gridWith({
+  players: 10,
+  marks: marksIn(JUAN, ["P1", "P2", "P3", "P6"]),
+});
+
+/** E-048 of spec 002: 6 periods and 1 overtime, Juan with an X in P1-P4, P6 and the overtime. */
+export const E048 = gridWith({
+  players: 10,
+  overtimeCount: 1,
+  marks: marksIn(JUAN, ["P1", "P2", "P3", "P4", "P6", "OT1"]),
+});
+
 /** E-007: 10 players, no subs, 2 X each in P1-P4, P5 and P6 empty. */
 export const E007 = gridWith({
   players: 10,

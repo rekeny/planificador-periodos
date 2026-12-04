@@ -24,6 +24,7 @@ const MARKING = [
   "chooseReplaced",
   "confirmRemove",
   "chooseCellMenuOption",
+  "clearGrid", // saved only with a mark: the entry holds every previous mark (RF-093)
 ];
 
 export function gridOf(state: MatchSessionState): MatchGrid {
@@ -65,8 +66,10 @@ export function modelOfHistory(): (step: StepContext) => void {
     if (action.type === "reopen") stack = [];
     else if (action.type === "undo" && saved) expectUndone(stack.pop(), step);
     else if (action.type === "undo") {
-      // Nothing happens only with nothing to undo, or while a question is open (D3-7).
-      expect(stack.length === 0 || before.pending !== null).toBe(true);
+      // Nothing happens only with nothing to undo, while a question is open (D3-7) or while locked (RF-103).
+      expect(
+        stack.length === 0 || before.pending !== null || before.locked,
+      ).toBe(true);
       expect(after.grid).toEqual(before.grid);
     } else if (MARKING.includes(action.type) && saved) {
       const entry = replacedBy(step);

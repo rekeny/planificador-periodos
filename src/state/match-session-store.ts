@@ -9,7 +9,9 @@ import type { Cell, MatchGrid } from "@/domain/grid";
 import type { UndoEntry } from "@/domain/undo";
 import { evaluateWarnings, type Warnings } from "@/domain/warnings";
 import { createCallUpActions } from "@/state/match-session-call-up";
+import { createClearActions } from "@/state/match-session-clear";
 import { createFormatActions } from "@/state/match-session-format";
+import { createLockActions } from "@/state/match-session-lock";
 import { createMarksActions } from "@/state/match-session-marks";
 import { createMenuActions } from "@/state/match-session-menu";
 import { createQuestionsActions } from "@/state/match-session-questions";
@@ -26,6 +28,7 @@ export interface MatchSessionState {
   readonly history: readonly UndoEntry[]; // memory only (RF-057, RF-082)
   readonly pending: PendingQuestion | null; // D3: the question waiting for the coach
   readonly saveFailed: boolean; //       RF-085
+  readonly locked: boolean; //           RF-102: memory only, false in EMPTY (RF-108)
   openMatch(id: number): void;
   closeMatch(): void;
   addToCallUp(playerId: number): SaveResult; //       RF-032
@@ -44,6 +47,9 @@ export interface MatchSessionState {
   openCellMenu(cell: Cell): SaveResult; //            RF-052 (opens the menu, writes nothing)
   chooseCellMenuOption(choice: CellMenuChoice): SaveResult; // RF-052, RF-053
   changeFormat(format: Format): SaveResult; //        RF-038, RF-040, RF-086
+  lock(): void; //                                    RF-102: does nothing while a question is open (E-063)
+  unlock(): void; //                                  RF-106, RF-107
+  clearGrid(): SaveResult; //                         RF-089, RF-091, RF-093, RF-094
 }
 
 export type PendingQuestion =
@@ -61,6 +67,7 @@ const EMPTY = {
   history: [],
   pending: null,
   saveFailed: false,
+  locked: false,
 } as const;
 
 type Published = Pick<MatchSessionState, "grid" | "warnings" | "view"> & {
@@ -97,6 +104,8 @@ export function createMatchSessionStore(db: AppDatabase): MatchSessionStore {
     ...createQuestionsActions({ db, get, set, teamId: () => teamId }),
     ...createMenuActions({ db, get, set, teamId: () => teamId }),
     ...createFormatActions({ db, get, set, teamId: () => teamId }),
+    ...createClearActions({ db, get, set, teamId: () => teamId }),
+    ...createLockActions({ db, get, set, teamId: () => teamId }),
     openMatch(id) {
       try {
         const loaded = load(db, id);

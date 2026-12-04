@@ -1,0 +1,239 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-089 RF-090 RF-091 RF-093 RF-094 E-034 E-038 E-040 E-041 E-042: «Limpiar cuadrícula» in the details asks first and closes only with its buttons, empties every mark and leaves the coach on the details, is undone by one press of Deshacer, is saved when the app is closed, and is inactive with no mark"
+---
+# Journey of the clear of the grid of spec 002 (T018), on a clean install. Written WITHOUT running it: Maestro
+# is not run in the session that writes it, so the first real run may need adjustments.
+# Device size assumed: a phone in portrait, iOS and Android. The only platform steps are leaving the details
+# (Android: Back; iOS: bring the top into view and swipe the sheet down), Back for the dialog (Android only;
+# iOS has no Back) and the header button to the list (iOS only). Maestro cannot read colours: none is asserted.
+# The team has 3 players and the match is the default one, of 6 periods. Ana has an X in P1 and Bea in P6.
+# A confirmation closes only with its buttons: «Cancelar» (checked on the grid afterwards: both marks are
+# there), a tap outside it (the point 2%,50% is the dark strip left of the card, at mid height) and, on
+# Android, Back: the dialog stays. After «Limpiar» the coach is still on the details (D79).
+- launchApp:
+    clearState: true
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Alevín A"
+- tapOn: "Nombre"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Alevín A"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Ana"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "1"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Bea"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "2"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Carla"
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "3"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- assertVisible: "Carla|.*, Carla.*"
+- tapOn: "Nuevo partido"
+- tapOn: "6 periodos"
+- scrollUntilVisible:
+    element:
+      text: "Guardar"
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Convocatoria"
+    timeout: 20000
+- tapOn: "Ana, P1: casilla vacía"
+- assertVisible: "Ana, P1: X, titular"
+- tapOn: "Bea, P6: casilla vacía"
+- assertVisible: "Bea, P6: X, titular"
+
+# E-038: «Limpiar cuadrícula» asks; «Cancelar» closes the question and the details stay as they were.
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Variante"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Limpiar cuadrícula"
+- assertVisible: "Limpiar cuadrícula"
+- tapOn: "Limpiar cuadrícula"
+- assertVisible: "¿Limpiar la cuadrícula?"
+- assertVisible: "Se borrarán todas las marcas del partido."
+- assertVisible: "Limpiar"
+- assertVisible: "Cancelar"
+- tapOn: "Cancelar"
+- assertNotVisible: "¿Limpiar la cuadrícula?"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Variante"
+          direction: UP
+      - swipe:
+          start: 50%, 12%
+          end: 50%, 95%
+- assertNotVisible: "Variante"
+- assertVisible: "Ana, P1: X, titular"
+- assertVisible: "Bea, P6: X, titular"
+
+# E-038: again; a tap outside and Back leave the question open and change nothing.
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Variante"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Limpiar cuadrícula"
+- tapOn: "Limpiar cuadrícula"
+- assertVisible: "¿Limpiar la cuadrícula?"
+- tapOn:
+    point: 2%,50%
+- assertVisible: "¿Limpiar la cuadrícula?"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- assertVisible: "¿Limpiar la cuadrícula?"
+- assertVisible: "Limpiar"
+
+# E-034: «Limpiar» empties the grid and the coach stays on the details («Guardar» is still there).
+- tapOn: "Limpiar"
+- assertNotVisible: "¿Limpiar la cuadrícula?"
+- assertVisible: "Guardar"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Variante"
+          direction: UP
+      - swipe:
+          start: 50%, 12%
+          end: 50%, 95%
+- assertNotVisible: "Variante"
+- assertVisible: "Ana, P1: casilla vacía"
+- assertVisible: "Bea, P6: casilla vacía"
+
+# E-041: going to the details and back is not leaving the match, so the history is kept. One press of
+# «Deshacer» brings back both marks; the next one removes the last mark before the clear, Bea's P6.
+- tapOn: "Deshacer"
+- assertVisible: "Ana, P1: X, titular"
+- assertVisible: "Bea, P6: X, titular"
+- tapOn: "Deshacer"
+- assertVisible: "Bea, P6: casilla vacía"
+- assertVisible: "Ana, P1: X, titular"
+
+# E-040: Ana's X is cleared too. The coach leaves to the list of the team and opens the match again: empty.
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Variante"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Limpiar cuadrícula"
+- tapOn: "Limpiar cuadrícula"
+- assertVisible: "¿Limpiar la cuadrícula?"
+- tapOn: "Limpiar"
+- assertNotVisible: "¿Limpiar la cuadrícula?"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Variante"
+          direction: UP
+      - swipe:
+          start: 50%, 12%
+          end: 50%, 95%
+- assertNotVisible: "Variante"
+- assertVisible: "Ana, P1: casilla vacía"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Alevín A"
+- extendedWaitUntil:
+    visible: "Nuevo partido"
+    timeout: 20000
+- tapOn: ".*Local – Visitante.*"
+- extendedWaitUntil:
+    visible: "Ana, P1: casilla vacía"
+    timeout: 20000
+- assertVisible: "Bea, P6: casilla vacía"
+
+# E-040: the app is closed and opened again with nothing cleared; the list of teams comes first and the
+# match is opened through the team. Still empty.
+- stopApp
+- launchApp
+- assertVisible: "Nuevo equipo"
+- assertVisible: "Alevín A"
+- tapOn: "Alevín A"
+- tapOn: ".*Local – Visitante.*"
+- extendedWaitUntil:
+    visible: "Ana, P1: casilla vacía"
+    timeout: 20000
+- assertVisible: "Bea, P6: casilla vacía"
+
+# E-042: with no mark the button is inactive and a press opens nothing.
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Variante"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Limpiar cuadrícula"
+- assertVisible:
+    text: "Limpiar cuadrícula"
+    enabled: false
+- tapOn: "Limpiar cuadrícula"
+- assertNotVisible: "¿Limpiar la cuadrícula?"

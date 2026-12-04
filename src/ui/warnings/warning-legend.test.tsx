@@ -21,7 +21,12 @@ import {
   E002,
   E003,
   E007,
+  E043,
+  pedroGrid,
 } from "../../../tests/support/warning-views";
+
+// RF-101 (D65): the line of the row in red, written once here so the Spanish is pinned.
+const ROW_IN_RED = "Fila en rojo: no cumple la regla del tramo.";
 
 const ALL: readonly LegendItem[] = [
   "lightRedCell",
@@ -90,5 +95,41 @@ describe("warning legend", () => {
     expect(legendTexts()).toHaveLength(4);
     await screen.rerender(<WarningLegend items={["incompletePeriod"]} />);
     expect(legendTexts()).toEqual([LEGEND_TEXT.incompletePeriod]);
+  });
+
+  it("RF-101: warning.playerInRed in es.json is the line of the row in red and the helper of the tests reads the same", () => {
+    expect(es.warning.playerInRed).toBe(ROW_IN_RED);
+    expect(LEGEND_TEXT.playerInRed).toBe(ROW_IN_RED);
+  });
+
+  it("RF-101 E-043: the legend of E-043 draws the light red cell, row in red and «!» lines, in that order", async () => {
+    expect(viewOf(E043).legend).toEqual([
+      "lightRedCell",
+      "playerInRed",
+      "incompletePeriod",
+    ]);
+    expect(await legendOf(viewOf(E043).legend)).toEqual([
+      "Si la marcas, no descansará el mínimo del tramo.",
+      ROW_IN_RED,
+      "Periodo incompleto: tiene menos de 5 titulares.",
+    ]);
+  });
+
+  it("RF-101 E-045: the legend of E-045 has no line for the row in red, whatever its wording", async () => {
+    expect(viewOf(pedroGrid(3)).legend).toEqual(["incompletePeriod"]);
+    expect(await legendOf(viewOf(pedroGrid(3)).legend)).toEqual([
+      "Periodo incompleto: tiene menos de 5 titulares.",
+    ]);
+    expect(screen.queryByText(ROW_IN_RED)).toBeNull();
+    expect(screen.queryByText(/Fila en rojo/)).toBeNull();
+  });
+
+  it("RF-101 RF-087: with the four items shown only the row in red changed, the other three read as in spec 001", async () => {
+    expect(await legendOf(ALL)).toEqual([
+      "Si la marcas, no descansará el mínimo del tramo.",
+      ROW_IN_RED,
+      "Periodo incompleto: tiene menos de 5 titulares.",
+      "Periodo incoherente: hay un cambio pero menos de 5 titulares. ¿Has quitado la X de quien salió?",
+    ]);
   });
 });

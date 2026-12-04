@@ -142,6 +142,10 @@ The app is in Spanish, so the first column shows the words the user sees.
 | Leyenda                                     | List under the general warning explaining the visible marks                                                                                        | `LegendItem`, `legendItems`                                       |
 | Titular en lugar de otro                    | Starter replacing someone else's X                                                                                                                 | `replaceStarter`                                                  |
 | Deshacer                                    | Revert the last mark change                                                                                                                        | `undoLast`, `UndoEntry`, `CellChange`                             |
+| Limpiar la cuadrícula                       | Delete every mark of a match at once; the call-up, the format, the overtime columns and the details stay                                           | `clearMarks`, `hasAnyMark`, `clearGrid`, `canClearGrid`           |
+| Pantalla bloqueada; Bloquear, Desbloquear   | The match screen locked by the coach so that nothing on it changes anything; held «Desbloquear» unlocks it; never saved                            | `locked`, `lock`, `unlock`, `isLocked`, `UnlockControl`           |
+| —                                           | The short message on how to unlock, shown by a tap on something blocked                                                                            | `LockHint`, `useLockHint`                                         |
+| Fila en rojo                                | How a «Jugador en rojo» is drawn: the whole row shaded red, from the player column to the last overtime. Not a new warning                         | `isInRed` (unchanged), `RED_ROW`                                  |
 | —                                           | What state publishes for a screen to draw                                                                                                          | `MatchView`, `RowView`, `ColumnView`, `CellView`, `MatchListItem` |
 | —                                           | The question, choice of the replaced X, reminder or long-press menu waiting for the coach's answer                                                 | `PendingQuestion`, `pending`                                      |
 | —                                           | The starters a starter in place of another may replace, as the view shows them                                                                     | `replaceableStarters`                                             |
@@ -191,4 +195,4 @@ The script checks the IDs of the tasks ticked as done and, when the spec status 
 
 ## Visual design
 
-For now there are only basic components and a minimal file with the warning colours. Making the app nicer and easier to use will be a spec of its own later on.
+For now there are only basic components and two minimal colour files: the warning colours (`src/ui/theme/warning-colors.ts`) and the neutral colours of the grid and of the lock (`src/ui/theme/grid-colors.ts`, spec 002). Making the app nicer and easier to use will be a spec of its own later on.

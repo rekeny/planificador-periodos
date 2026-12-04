@@ -1,4 +1,4 @@
-// T059: the assembled grid draws the warnings of its view (RF-006, RF-061, RF-062, RF-063, RF-065,
+// T059, changed by T006 of spec 002 (RF-098: a player in red is a whole row): the assembled grid draws the warnings of its view (RF-006, RF-061, RF-062, RF-063, RF-065,
 // RF-066, RF-067, RF-087, E-001, E-002, E-003). The grid itself draws only the colours and the header
 // marks; the general warning and the legend are drawn by the screen (see match-screen.warnings*).
 // Colours and marks are read as tests/support/warning-reading.ts describes.
@@ -9,9 +9,11 @@ import type { MatchGrid } from "@/domain/grid";
 import { MatchGrid as Grid } from "@/ui/grid/match-grid";
 import { viewOf } from "../../../tests/support/match-view-grid";
 import {
+  borderedCells,
   headerMarks,
   legendTexts,
   lightRedCells,
+  redCells,
   redPlayers,
   generalWarningShown,
 } from "../../../tests/support/warning-reading";
@@ -67,6 +69,7 @@ describe("match grid, warnings", () => {
     await drawn(E003);
     expect(redPlayers()).toEqual(["Jugador 1"]);
     expect(lightRedCells()).toEqual(["Jugador 1, P5"]);
+    expect(borderedCells()).toEqual(["Jugador 1, P5"]);
   });
 
   it("RF-006 RF-072 E-008: E-008 colours P5 and P6 only and marks P1 to P6 only", async () => {
@@ -86,6 +89,8 @@ describe("match grid, warnings", () => {
     await drawn(calmGrid());
     expect(lightRedCells()).toEqual([]);
     expect(redPlayers()).toEqual([]);
+    expect(redCells()).toEqual([]);
+    expect(borderedCells()).toEqual([]);
     expect(headerMarks()).toEqual({});
   });
 

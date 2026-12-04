@@ -6,6 +6,7 @@ import {
 import type { Cell } from "@/domain/grid";
 import { openMatchOf, type CallUpHost } from "@/state/match-session-call-up";
 import { commitMarkChange } from "@/state/match-session-commit";
+import { isLocked } from "@/state/match-session-lock";
 import { ask, drop, hasPendingQuestion } from "@/state/match-session-pending";
 import type { MatchSessionState } from "@/state/match-session-store";
 import type { SaveResult } from "@/state/save-result";
@@ -14,6 +15,9 @@ type Actions = Pick<MatchSessionState, "openCellMenu" | "chooseCellMenuOption">;
 
 // A long press opens the menu only on a marked cell, with nothing else pending (RF-052).
 function openCellMenu(host: CallUpHost, cell: Cell): SaveResult {
+  if (isLocked(host)) {
+    return { kind: "unchanged" };
+  }
   const current = openMatchOf(host);
   if (
     current === null ||

@@ -38,6 +38,9 @@ Each flow carries the RF and E IDs it covers in its `name`, because `scripts/che
 | `us5-undo-after-call-up.yaml` | US5: Undo after a player leaves the call-up                                     | Phone                         |
 | `us6-matches.yaml`            | US6: matches listed, reopened, edited, changed of format and deleted            | Phone                         |
 | `us7-squad.yaml`              | US7: players edited, deactivated and reactivated, and a team deleted            | Phone                         |
+| `002-red-row.yaml`            | Spec 002: the row in red, its legend line and its P5 cell, gone when fixed      | Phone                         |
+| `002-clear-grid.yaml`         | Spec 002: «Limpiar cuadrícula» asks first, empties the marks, Undo, saved       | Phone                         |
+| `002-lock.yaml`               | Spec 002: the lock: blocked presses and the hint, leaving blocked, the holds    | Phone                         |
 
 `subflows/` holds steps the flows share, such as closing the keyboard. They are not run on their own.
 

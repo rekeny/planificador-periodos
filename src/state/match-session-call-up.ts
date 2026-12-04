@@ -16,6 +16,7 @@ import { validatePlayerInput } from "@/domain/squad-validation";
 import type { Player } from "@/domain/squad";
 import { pruneHistory, type UndoEntry } from "@/domain/undo";
 import { evaluateWarnings } from "@/domain/warnings";
+import { isLocked } from "@/state/match-session-lock";
 import { hasPendingQuestion } from "@/state/match-session-pending";
 import type { MatchSessionState } from "@/state/match-session-store";
 import { buildMatchView } from "@/state/match-view";
@@ -30,7 +31,7 @@ type Actions = Pick<
 >;
 type Published = Pick<
   MatchSessionState,
-  "grid" | "warnings" | "view" | "history" | "saveFailed" | "pending"
+  "grid" | "warnings" | "view" | "history" | "saveFailed" | "pending" | "locked"
 >;
 
 /** What the slice needs from the store: its state, a way to publish and the open match's team. */
@@ -122,6 +123,9 @@ function publishCallUp(
 }
 
 function add(host: CallUpHost, playerId: number): SaveResult {
+  if (isLocked(host)) {
+    return { kind: "unchanged" };
+  }
   if (hasPendingQuestion(host)) {
     return { kind: "unchanged" };
   }
@@ -148,6 +152,9 @@ function add(host: CallUpHost, playerId: number): SaveResult {
 }
 
 function remove(host: CallUpHost, entryId: number): SaveResult {
+  if (isLocked(host)) {
+    return { kind: "unchanged" };
+  }
   if (hasPendingQuestion(host)) {
     return { kind: "unchanged" };
   }
@@ -170,6 +177,9 @@ function create(
   host: CallUpHost,
   input: { name: string; number: string },
 ): SaveResult {
+  if (isLocked(host)) {
+    return { kind: "unchanged" };
+  }
   if (hasPendingQuestion(host)) {
     return { kind: "unchanged" };
   }

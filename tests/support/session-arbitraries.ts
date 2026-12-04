@@ -46,6 +46,9 @@ export type SessionAction =
   | { readonly type: "undo" }
   | { readonly type: "addOvertime" }
   | { readonly type: "removeLastOvertime" }
+  | { readonly type: "clearGrid" }
+  | { readonly type: "lock" }
+  | { readonly type: "unlock" }
   | { readonly type: "changeFormat"; readonly format: Format }
   | { readonly type: "reopen" }; // closeMatch, then openMatch of the same match
 
@@ -99,6 +102,9 @@ export const sessionActionArbitrary: Arbitrary<SessionAction> = oneof(
   { weight: 6, arbitrary: alone("undo") },
   { weight: 2, arbitrary: alone("addOvertime") },
   { weight: 2, arbitrary: alone("removeLastOvertime") },
+  { weight: 2, arbitrary: alone("clearGrid") },
+  { weight: 2, arbitrary: alone("lock") },
+  { weight: 3, arbitrary: alone("unlock") },
   {
     weight: 3,
     arbitrary: constantFrom(...FORMATS).map((format): SessionAction => ({
@@ -208,6 +214,49 @@ const restructured: Arbitrary<readonly SessionAction[]> = tuple(
   array(alone("undo"), { minLength: 1, maxLength: 4 }),
 ).map(([taps, change, undos]) => [...taps, ...change, ...undos]);
 
+// Marks, a clear, then undos and more marks: one undo entry that holds the whole grid (RF-093).
+const cleared: Arbitrary<readonly SessionAction[]> = tuple(
+  marks,
+  array(alone("undo"), { maxLength: 2 }),
+  marks,
+).map(([before, undos, after]) => [
+  ...before,
+  { type: "clearGrid" },
+  ...undos,
+  ...after,
+]);
+
+// A column of 5 X and a tap on it that opens a question, then a lock the question refuses (E-063), the
+// question cancelled, a lock that works, a few random actions (the lock refuses them unless one of them unlocks), and the unlock.
+const lockedOverAQuestion: Arbitrary<readonly SessionAction[]> = tuple(
+  fillCol,
+  uniqueArray(rows, { minLength: 5, maxLength: 5 }),
+  rows,
+  array(sessionActionArbitrary, { minLength: 1, maxLength: 5 }),
+).map(([col, picked, row, refused]) => [
+  ...fillOf(col, picked),
+  tapAt(row, col),
+  { type: "lock" },
+  { type: "cancelQuestion" },
+  { type: "lock" },
+  ...refused,
+  { type: "unlock" },
+  tapAt(row, col),
+]);
+
+// Marks, a lock, a few random actions (refused unless one of them unlocks), an unlock, and more marks (RF-103).
+const lockedStretch: Arbitrary<readonly SessionAction[]> = tuple(
+  marks,
+  array(sessionActionArbitrary, { minLength: 1, maxLength: 6 }),
+  marks,
+).map(([before, refused, after]) => [
+  ...before,
+  { type: "lock" },
+  ...refused,
+  { type: "unlock" },
+  ...after,
+]);
+
 /** A whole session: the format the match starts in, the call-up size (8 to 13) and its actions. */
 export interface SessionPlan {
   readonly format: Format;
@@ -222,6 +271,9 @@ const pieces: Arbitrary<readonly SessionAction[]> = oneof(
   { weight: 2, arbitrary: questionsThatFit },
   { weight: 2, arbitrary: questionOfAFullColumn },
   { weight: 2, arbitrary: restructured },
+  { weight: 2, arbitrary: cleared },
+  { weight: 2, arbitrary: lockedStretch },
+  { weight: 2, arbitrary: lockedOverAQuestion },
 );
 
 export const sessionPlanArbitrary: Arbitrary<SessionPlan> = tuple(

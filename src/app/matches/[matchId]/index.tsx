@@ -21,9 +21,12 @@ import { TABLET_MIN_SHORT_SIDE, buttonsInHeader } from "@/ui/grid/grid-layout";
 import { GridButtons } from "@/ui/grid/grid-toolbar";
 import { MatchBodyActions } from "@/ui/grid/match-body-actions";
 import { MatchHeaderButtons } from "@/ui/grid/match-header-buttons";
+import { LockHint } from "@/ui/grid/lock-hint";
 import { MatchGrid } from "@/ui/grid/match-grid";
 import { MatchQuestions } from "@/ui/grid/match-questions";
 import { useMatchActions } from "@/ui/grid/use-match-actions";
+import { useMatchLock } from "@/ui/grid/use-match-lock";
+import { LOCKED_TEXT } from "@/ui/theme/grid-colors";
 import { NotFound } from "@/ui/not-found";
 import { SaveErrorBanner } from "@/ui/save-error-banner";
 import { WarningStrip } from "@/ui/warnings/warning-strip";
@@ -86,7 +89,12 @@ export default function MatchScreen(): ReactElement {
   const status = useStore(store, (state) => state.status);
   const view = useStore(store, (state) => state.view);
   const saveFailed = useStore(store, (state) => state.saveFailed);
-  const { buttons, dialog } = useMatchActions(view, () => store.getState());
+  const lock = useMatchLock(store);
+  const { buttons, dialog } = useMatchActions(
+    view,
+    () => store.getState(),
+    lock,
+  );
   const heights = useWarningHeights(view);
   // Another match's view is never shown while the focus effect takes the session over.
   const showing =
@@ -96,6 +104,8 @@ export default function MatchScreen(): ReactElement {
   // The header is native, so its buttons are set again whenever what they show changes.
   useLayoutEffect(() => {
     navigation.setOptions({
+      // The back button is greyed while locked (RF-103); undefined is the navigator's default.
+      headerTintColor: lock.locked ? LOCKED_TEXT : undefined,
       headerRight:
         showing && inHeader
           ? () => <MatchHeaderButtons id={id} buttons={buttons} />
@@ -108,7 +118,7 @@ export default function MatchScreen(): ReactElement {
   return (
     <View style={styles.screen}>
       {saveFailed ? <SaveErrorBanner /> : null}
-      {inHeader ? null : <MatchBodyActions id={id} />}
+      {inHeader ? null : <MatchBodyActions id={id} {...lock} />}
       <WarningStrip
         view={view}
         compact={inHeader}
@@ -116,13 +126,18 @@ export default function MatchScreen(): ReactElement {
         onBannersLayout={heights.onBannersLayout}
         onLegendLayout={heights.onLegendLayout}
       />
-      <MatchGrid
-        view={view}
-        bannersHeight={heights.bannersHeight}
-        legendHeight={heights.legendHeight}
-        onTapCell={(cell) => void store.getState().tapCell(cell)}
-        onLongPressCell={(cell) => void store.getState().openCellMenu(cell)}
-      />
+      <View style={styles.gridArea}>
+        <MatchGrid
+          view={view}
+          bannersHeight={heights.bannersHeight}
+          legendHeight={heights.legendHeight}
+          locked={lock.locked}
+          onLockedPress={lock.onLockedPress}
+          onTapCell={(cell) => void store.getState().tapCell(cell)}
+          onLongPressCell={(cell) => void store.getState().openCellMenu(cell)}
+        />
+        <LockHint visible={lock.hintVisible} />
+      </View>
       {inHeader ? null : <GridButtons {...buttons} />}
       {dialog}
       <MatchQuestions />
@@ -132,4 +147,6 @@ export default function MatchScreen(): ReactElement {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  // Holds the grid and the hint that floats over its bottom, apart from the buttons (RF-105).
+  gridArea: { flex: 1 },
 });
