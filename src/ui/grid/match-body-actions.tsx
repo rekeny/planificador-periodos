@@ -21,7 +21,10 @@ export function ActionButton({
       onPress={onPress}
       style={inHeader ? styles.headerAction : styles.action}
     >
-      <Text style={inHeader ? styles.headerActionText : styles.actionText}>
+      <Text
+        numberOfLines={inHeader ? 1 : undefined}
+        style={inHeader ? styles.headerActionText : styles.actionText}
+      >
         {label}
       </Text>
     </Pressable>
@@ -62,6 +65,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#1d4ed8",
   },
   actionText: { color: "#ffffff", fontSize: 16, fontWeight: "600" },
-  headerAction: { paddingHorizontal: 12, paddingVertical: 10 },
+  headerAction: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+  },
   headerActionText: { color: "#1d4ed8", fontSize: 16, fontWeight: "600" },
 });

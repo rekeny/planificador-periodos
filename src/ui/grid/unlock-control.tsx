@@ -21,6 +21,8 @@ const BAR_HEIGHT = 4;
 
 export interface UnlockControlProps {
   readonly onUnlock: () => void;
+  // The header's buttons have 8 points of side padding, the toolbar's 12 (RF-112).
+  readonly inHeader?: boolean;
 }
 
 interface Hold {
@@ -74,7 +76,10 @@ function useHold(onUnlock: () => void): Hold {
  * The unlock control: held for two seconds, with a progress bar, it calls `onUnlock`. Letting
  * go early empties the bar. The accessible action `unlock` unlocks at once (RF-107).
  */
-export function UnlockControl({ onUnlock }: UnlockControlProps): ReactElement {
+export function UnlockControl({
+  onUnlock,
+  inHeader,
+}: UnlockControlProps): ReactElement {
   const { t } = useTranslation();
   const { progress, onPressIn, onPressOut, unlockNow } = useHold(onUnlock);
   const width = progress.interpolate({
@@ -93,7 +98,7 @@ export function UnlockControl({ onUnlock }: UnlockControlProps): ReactElement {
       }}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
-      style={styles.button}
+      style={[styles.button, inHeader === true && styles.headerButton]}
     >
       <Text style={styles.label}>{t("grid.unlock")}</Text>
       <View testID="unlock-track" style={styles.track}>
@@ -112,6 +117,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 12,
   },
+  headerButton: { paddingHorizontal: 8 },
   label: { color: GRID_TEXT, fontWeight: "600", textAlign: "center" },
   track: { height: BAR_HEIGHT, backgroundColor: UNLOCK_TRACK },
   progress: { height: BAR_HEIGHT, backgroundColor: UNLOCK_PROGRESS },

@@ -24,6 +24,7 @@ import { MatchHeaderButtons } from "@/ui/grid/match-header-buttons";
 import { MatchGrid } from "@/ui/grid/match-grid";
 import { MatchQuestions } from "@/ui/grid/match-questions";
 import { useMatchActions } from "@/ui/grid/use-match-actions";
+import { useMatchLock } from "@/ui/grid/use-match-lock";
 import { NotFound } from "@/ui/not-found";
 import { SaveErrorBanner } from "@/ui/save-error-banner";
 import { WarningStrip } from "@/ui/warnings/warning-strip";
@@ -86,7 +87,12 @@ export default function MatchScreen(): ReactElement {
   const status = useStore(store, (state) => state.status);
   const view = useStore(store, (state) => state.view);
   const saveFailed = useStore(store, (state) => state.saveFailed);
-  const { buttons, dialog } = useMatchActions(view, () => store.getState());
+  const lock = useMatchLock(store);
+  const { buttons, dialog } = useMatchActions(
+    view,
+    () => store.getState(),
+    lock,
+  );
   const heights = useWarningHeights(view);
   // Another match's view is never shown while the focus effect takes the session over.
   const showing =
@@ -120,6 +126,7 @@ export default function MatchScreen(): ReactElement {
         view={view}
         bannersHeight={heights.bannersHeight}
         legendHeight={heights.legendHeight}
+        locked={lock.locked}
         onTapCell={(cell) => void store.getState().tapCell(cell)}
         onLongPressCell={(cell) => void store.getState().openCellMenu(cell)}
       />

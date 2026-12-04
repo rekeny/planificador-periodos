@@ -1,23 +1,40 @@
 import type { ReactElement } from "react";
-import { StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { Cell } from "@/domain/grid";
 import type { MatchView } from "@/state/match-view";
 import { ColumnHeader } from "./column-header";
 import { GridCell } from "./grid-cell";
 import type { ViewportLayout } from "./grid-layout";
-import { HEADER_ROW } from "@/ui/theme/grid-colors";
+import { GRID_TEXT, HEADER_ROW } from "@/ui/theme/grid-colors";
 import { GRID_LINES, rowBackground } from "./row-colors";
 
 const HEADER_HEIGHT = 44;
 
-/** The empty space above the player column: as tall as the header row, so the rows of both sides line up. */
+/**
+ * The space above the player column: as tall as the header row, so the rows of both sides line up.
+ * While locked it says «Pantalla bloqueada». The corner scrolls with the grid, so it can be out of
+ * sight: the «Desbloquear» control in the header or the toolbar is what always shows the locked
+ * state (P-10).
+ */
 export function GridCorner({
   height,
+  locked,
 }: {
   readonly height: number;
+  readonly locked: boolean;
 }): ReactElement {
-  return <View style={[styles.corner, GRID_LINES, { height }]} />;
+  const { t } = useTranslation();
+  return (
+    <View style={[styles.corner, GRID_LINES, { height }]}>
+      {locked ? (
+        <Text numberOfLines={2} style={styles.lockedText}>
+          {t("grid.locked")}
+        </Text>
+      ) : null}
+    </View>
+  );
 }
 
 export function Rows({
@@ -82,5 +99,12 @@ export function HeaderRow({
 
 const styles = StyleSheet.create({
   line: { flexDirection: "row" },
-  corner: { backgroundColor: HEADER_ROW },
+  corner: { backgroundColor: HEADER_ROW, justifyContent: "center" },
+  lockedText: {
+    fontSize: 12,
+    fontWeight: "bold",
+    color: GRID_TEXT,
+    textAlign: "center",
+    paddingHorizontal: 4,
+  },
 });

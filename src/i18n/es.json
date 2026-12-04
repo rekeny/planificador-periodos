@@ -58,6 +58,8 @@
   },
   "grid": {
     "clear": "Limpiar cuadrícula",
+    "lock": "Bloquear",
+    "locked": "Pantalla bloqueada",
     "unlock": "Desbloquear",
     "unlockHint": "Mantén pulsado dos segundos para desbloquear.",
     "header": {

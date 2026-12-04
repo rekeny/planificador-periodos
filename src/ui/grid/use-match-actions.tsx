@@ -6,6 +6,7 @@ import type { MatchView } from "@/state/match-view";
 import type { MatchSessionState } from "@/state/match-session-store";
 import { ChoiceDialog } from "@/ui/choice-dialog";
 import type { GridButtonsProps } from "./grid-toolbar";
+import type { MatchLock } from "./use-match-lock";
 
 type Actions = Pick<
   MatchSessionState,
@@ -13,12 +14,13 @@ type Actions = Pick<
 >;
 
 /**
- * The props of the three buttons plus the confirmation of removing an overtime with marks
+ * The props of the buttons, with the lock's, plus the confirmation of removing an overtime with marks
  * (RF-059). Without marks the overtime goes at once. `getActions` is read at tap time.
  */
 export function useMatchActions(
   view: MatchView | null,
   getActions: () => Actions,
+  lock: MatchLock,
 ): { buttons: GridButtonsProps; dialog: ReactElement } {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
@@ -27,6 +29,7 @@ export function useMatchActions(
   ).length;
   const hasMarks = view?.lastOvertimeHasMarks === true;
   const buttons: GridButtonsProps = {
+    ...lock,
     canUndo: view?.canUndo === true,
     canRemoveOvertime: view?.canRemoveOvertime === true,
     onUndo: () => void getActions().undo(),

@@ -27,6 +27,7 @@ export interface MatchGridProps {
   readonly view: MatchView;
   readonly onTapCell: (cell: Cell) => void;
   readonly onLongPressCell: (cell: Cell) => void;
+  readonly locked?: boolean;
   // What the screen measures above the rows, in points.
   readonly chromeHeight?: number;
   readonly bannersHeight?: number;
@@ -132,7 +133,10 @@ export function MatchGrid(props: MatchGridProps): ReactElement {
       >
         <View style={styles.line}>
           <View style={{ width: PLAYER_COLUMN_WIDTH }}>
-            <GridCorner height={headerRowHeight} />
+            <GridCorner
+              height={headerRowHeight}
+              locked={props.locked === true}
+            />
             <PlayerColumn rows={view.rows} rowHeight={layout.rowHeight} />
           </View>
           <ScrollView
