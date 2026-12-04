@@ -1,6 +1,6 @@
 // T098: properties over whole session sequences through the real session store, on a real in-memory
 // database: taps, long presses and their menu choices, every answer to a question, undo, overtimes,
-// format changes and a close-and-open of the match (RF-055, RF-057, RF-082, RF-086). It tests code
+// format changes, clears, locks and unlocks and a close-and-open of the match (RF-055, RF-057, RF-082, RF-086). It tests code
 // that T062, T100, T097, T063 and T070 already wrote, so before the commit each property was seen
 // failing with the store broken on purpose (the commit body says how). One property per test; the
 // run count is the one of tests/setup/fast-check.ts and is never set here. The example
@@ -84,6 +84,7 @@ describe("match session, random sequences of whole sessions", () => {
           expect(after.history).toEqual([]);
           expect(after.view?.canUndo).toBe(false);
           expect(after.pending).toBeNull();
+          expect(after.locked).toBe(false);
           expect(after.grid).toEqual(savedGrid(session.db, session.matchId));
           expect(after.grid).toEqual(before.grid);
           expect(after.undo()).toEqual({ kind: "unchanged" });
@@ -100,7 +101,7 @@ describe("match session, random sequences of whole sessions", () => {
           if (action.type !== "clearGrid") return;
           const grid = gridOf(before);
           const marked = Object.keys(grid.marks).length > 0;
-          if (before.pending !== null || !marked) {
+          if (before.pending !== null || before.locked || !marked) {
             expect(result).toEqual({ kind: "unchanged" });
             expect(after.grid).toEqual(before.grid);
             expect(after.history).toEqual(before.history);
