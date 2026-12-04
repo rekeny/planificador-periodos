@@ -148,10 +148,33 @@ All twelve findings are fixed, RF-112 and E-066 are covered, and I found no cont
 
 ### F-M-01 · The first tap after holding «Desbloquear» is lost
 
-| #      | Finding                                                                                                      | Severity  | Status                                                   |
-| ------ | ------------------------------------------------------------------------------------------------------------ | --------- | -------------------------------------------------------- |
-| F-M-01 | After holding «Desbloquear» past 2 s with the finger still down, the first tap after the unlock does nothing | Important | Fixed in `5c2bd9a`; to be re-checked with Maestro on iOS |
+| #      | Finding                                                                                                      | Severity  | Status                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------- |
+| F-M-01 | After holding «Desbloquear» past 2 s with the finger still down, the first tap after the unlock does nothing | Important | Fixed in `5c2bd9a`; re-checked on iOS on 2026-12-04: `002-lock` passes |
 
 - **Found:** 2026-12-04, running `e2e/002-lock.yaml` on a Release build, iPhone 17 simulator, iOS 26.5. A tap on «Deshacer» did nothing; a tap on Bea's P2 did nothing and the next one on P3 worked.
 - **Cause:** `LockSlot` unmounted `UnlockControl`, which held the touch responder, and mounted the «Bloquear» `Pressable` at the unlock, while the finger was still down. React Native was left with a dead responder and swallowed the next tap. Jest has no responder system, so T013 to T019 could not see it.
 - **Fix:** `LockSlot` keeps one `Pressable` mounted from locked to unlocked; only its label, hint, accessibility actions and progress bar change. The hold (`useHold`) and the bar (`UnlockTrack`) are exported from `unlock-control.tsx`. A touch that began locked is remembered (`startedLocked`) so its release does not press «Bloquear» and lock again. Tests: `src/ui/grid/grid-toolbar.lock-slot.test.tsx`.
+
+## Maestro on iOS (phase 6 runs, 2026-12-04)
+
+Release build of commit `0326d8a` (`npx expo run:ios --configuration Release --no-bundler`), Maestro 2.12.1, iOS 26.5 simulators. Run by the orchestrator, one flow after another.
+
+| Flow                     | Device                      | Result                                                                                                                                   |
+| ------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `us1-teams-and-players`  | iPhone 17                   | passes                                                                                                                                   |
+| `us1-form-interruption`  | iPhone 17                   | fails at `assertVisible: "Luis"` (twice): pre-existing, see F-M-02                                                                       |
+| `us2-match-and-call-up`  | iPhone 17                   | passes                                                                                                                                   |
+| `us3-planning`           | iPhone 17                   | passes                                                                                                                                   |
+| `us3-interruption`       | iPhone 17                   | passes                                                                                                                                   |
+| `us4-warnings`           | iPad Pro 11-inch, landscape | passes, 362 steps (with the new legend line «Fila en rojo: …»)                                                                           |
+| `us5-subs`               | iPhone 17                   | passes                                                                                                                                   |
+| `us5-undo-after-call-up` | iPhone 17                   | passes                                                                                                                                   |
+| `us6-matches`            | iPhone 17                   | passes                                                                                                                                   |
+| `us7-squad`              | iPhone 17                   | passes                                                                                                                                   |
+| `002-red-row`            | iPhone 17                   | passes                                                                                                                                   |
+| `002-clear-grid`         | iPhone 17                   | passes; the risky steps (sheet swipe after scrolling, `enabled: false`, the tap outside) all held                                        |
+| `002-lock`               | iPhone 17                   | failed first (F-M-01); after `5c2bd9a`, passes, including the 1 s hold (still locked), the 3 s hold, the edge swipe and `pressKey: home` |
+
+- **F-M-02 · `us1-form-interruption` asserts «Luis» but the row reads «7, Luis».** Pre-existing, not caused by spec 002 (no file of the flow's screens changed here): the player row is one accessible element that merges the number and the name, as the tip "One element, many texts" of `e2e/README.md` says; the other US1 flow already asserts with a pattern (`Iker|.*, Iker.*`). Severity: minor (a flow defect, not an app defect). Left for a small change outside this spec.
+- **Not covered yet:** Android (the emulator is not installed on this Mac; pending the developer's decision), a real iPhone or iPad (T020).
