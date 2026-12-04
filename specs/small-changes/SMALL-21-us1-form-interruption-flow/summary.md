@@ -21,6 +21,7 @@ Nothing changes for the coach: the app is the same. What changes is the end-to-e
 - **The team names stay bare.** «Alevín A» and «Cadete B» have no category, and the team row only adds the category when there is one, so it reads the bare name.
 - **The worktree.** The work was done in a separate git worktree so the shared checkout stayed on `main` for the other sessions.
 - **Verification hiccups outside the change.** CocoaPods needed a UTF-8 locale (`LANG=en_US.UTF-8`) to install. Stryker could not copy the generated `ios/` folder into its sandbox, so the folder was deleted after the Maestro runs. Both are recorded in `review.md`.
+- **Codex's finding:** F-SC-01 (minor: this summary said the CocoaPods problem was in `review.md`, and it was not yet) was fixed in `ecda8f7` by adding that note. No blocking finding.
 
 ## To learn, with the real code
 
