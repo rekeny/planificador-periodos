@@ -40,7 +40,7 @@ Approach, and what is discarded:
 
 - `src/ui/form-scroll.tsx`: the measurement and scroll become one function of the hook; `keyboardDidShow` stores the top of the keyboard and calls it, `keyboardDidHide` clears it, and the ScrollView's `onLayout` calls it while the keyboard is open. Both listeners are removed when the form goes away.
 - `tests/app/form-scroll.keyboard.test.tsx` and, if needed, `tests/support/keyboard-spies.ts`: new tests for the layout path.
-- `e2e/us2-match-and-call-up.yaml`: no change expected. It is the proof on Android, run unchanged.
+- `e2e/us2-match-and-call-up.yaml`: no change expected. It is the proof on Android, run unchanged. **Update, 2026-12-04:** with the fix the flow went past «123» and stopped later, at the «not visible» check of the 501-character notes: Gboard shows the whole word in its suggestion strip, which Maestro counts as visible, while the field holds 500. The flow now calls `subflows/commit-typed-text.yaml` before that check, as it already does for the 41-character names. Approved by Fernando, 2026-12-04 (chat: "Yes, add it").
 - `specs/small-changes/SMALL-20-android-keyboard-after-fling/`: this form, `review.md`, `codex-review.md` and `summary.md`. The folder and branch keep the name of the first version; this section explains why.
 
 No change in `src/domain/`, in `es.json`, in dependencies, in the spec or in what any form saves or validates. Spec 002's files are not touched.
