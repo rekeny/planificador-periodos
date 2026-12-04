@@ -1,40 +1,49 @@
-# Small change form · SMALL-20 · The Android keyboard no longer hides the focused field after a fast scroll
+# Small change form · SMALL-20 · The Android keyboard no longer hides the focused field when the form shrinks
 
 - **Date:** 2026-12-04
 - **Branch:** `fix/android-keyboard-after-fling`
-- **Approved by:** Fernando, 2026-12-04 (chat: "Yes, fix the app")
+- **Approved by:** first version approved by Fernando, 2026-12-04 (chat: "Yes, fix the app"). This revised version: Fernando, 2026-12-04 (chat: "Apruebo").
+
+## Revision of 2026-12-04: the first diagnosis was wrong
+
+The first version of this form said the cause was a stale scroll position after a fling, and proposed measuring the real position instead of remembering it. That change was made (commit `2dcbe2a`) and `scripts/verify.sh` was green, but on the emulator the failing case still failed with the same screen. Screenshots after each step and a temporary build with logs (never committed) showed the real cause, described below. The measurement of the real position stays: the new fix needs it. What the first version got wrong is the cause, so «Why», «How» and «Tests» are rewritten.
 
 ## What
 
-On Android, when the coach scrolls a form quickly (a fling) and then taps a field near the bottom, the form scrolls that field above the keyboard, as it already does after a slow scroll. Today, after a fling, the form jumps back almost to the top and the field and what is typed in it stay under the keyboard. The change is in `src/ui/form-scroll.tsx`, the one component the team, player and match forms share. iOS is not touched.
+On Android, when a field near the bottom of a form (a score field, «Notas») gets the focus, the form scrolls it above the keyboard every time. Today it only works some of the time: the form starts to scroll, stops early, and the field and what is typed in it stay under the keyboard. The change is in `src/ui/form-scroll.tsx`, the one component the team, player and match forms share. iOS is not touched.
 
 ## Why
 
-Finding F-M-04 of the Maestro run of spec 002 on Android (`specs/002-match-screen-improvements/review.md`, 2026-12-04): `e2e/us2-match-and-call-up.yaml` fails at `assertVisible: "123"` after typing 1234 in «Resultado final» of «Nuevo partido». Spec 002 recorded it as a flow defect; reproducing it shows it is an app defect, the same symptom as F-A1 (`specs/001-planificador-v1/small-change-form-android-keyboard.md`), in a case F-A1 did not cover.
+Finding F-M-04 of the Maestro run of spec 002 on Android (`specs/002-match-screen-improvements/review.md`, 2026-12-04): `e2e/us2-match-and-call-up.yaml` fails at `assertVisible: "123"` after typing 1234 in «Resultado final» of «Nuevo partido». Spec 002 recorded it as a flow defect. It is an app defect, the same symptom as F-A1 (`specs/001-planificador-v1/small-change-form-android-keyboard.md`), and F-A1's fix only worked by timing.
 
-Reproduced on 2026-12-04 on the Android 17 emulator `Medium_Phone_API_37.0` (1080×2400, Gboard), Release build, with a short Maestro flow outside `e2e/`:
+Seen on 2026-12-04 on the Android 17 emulator `Medium_Phone_API_37.0` (1080×2400, density 2.625, Gboard), Release build, with a short Maestro flow outside `e2e/`: a new match form (no scroll needed, «Notas» is already on screen), tap the home score, type «12». The form ends scrolled 85 dp instead of the 180 dp it asked for, and the field is under the keyboard.
 
-- **A, fails:** a new match form, `scrollUntilVisible` of «Notas» (a fast swipe, with momentum), tap the home score, type «12»: the form ends almost at the top (the «Fecha» box is the first thing under the header) and the score field is under the keyboard. The same screen as the failed us2 run.
-- **B, passes:** the same steps after a slow scroll (the number-keyboard subflow scrolls up to «Local» and back): the field sits just above the keyboard.
-- **C, passes:** the same as A with one short, slow swipe between the fling and the tap.
+Cause, from the logs of the temporary build (sizes in dp):
 
-Cause: the F-A1 fix scrolls to `offset.current + hidden`, where `offset.current` is the scroll position the form remembers from its `onScroll` events and `hidden` is how far the field is under the keyboard. After a fling the remembered position is stale (close to 0 in run A, while the real one is several hundred pixels), so the form scrolls to a position near the top instead of a bit further down. A slow scroll after the fling refreshes it, which is why B and C pass. A coach who flings the form and taps a score field meets the same problem: it is not specific to Maestro.
+1. The keyboard opens. `keyboardDidShow` fires while the form still has its full height (834). The form measures the field (180 hidden) and starts an animated scroll to 180.
+2. With the full height, the form can only scroll 169 (content 1003 − 834). Right after, the `KeyboardAvoidingView` shrinks the form to 578. That change of layout cancels the animation halfway: the form stays at 0 or around 85, depending on timing.
+3. Nothing scrolls again, so the field stays under the keyboard.
+
+Whether the animation finishes before the layout changes is a matter of timing, which is why the same steps sometimes pass (F-A1 on 2026-11-21, run B of this form) and sometimes fail.
+
+Also seen: the shrunk form ends at 1727 px while the keyboard starts at 1517 px. The `KeyboardAvoidingView` leaves the form 210 px (the header) behind the keyboard, because it computes the overlap from its own position. The fix below does not depend on that, so it is left as it is.
 
 Approach, and what is discarded:
 
-- **Chosen:** do not trust the remembered position. When the keyboard has shown, measure the focused field twice: on the screen (`measureInWindow`, as today, to know whether the keyboard covers it and by how much) and inside the form's content (`measureLayout` against the ScrollView's content view). The difference between the two gives the real scroll position at that moment, and the form scrolls to the real position plus what is hidden plus the margin. The `onScroll` tracking goes away if nothing else needs it. No new dependency, no native code. The exact React Native 0.88 API for the content view is checked in its docs and source before writing the code, and the result is **checked on the emulator before it is accepted** (run A must pass).
-- **Discarded: also remember the position in `onMomentumScrollEnd` and `onScrollEndDrag`.** Smaller, but it still depends on which scroll events reach JavaScript, and that is what failed here.
-- **Discarded: only change the Maestro flow** (a slow swipe or a wait before the tap, as in run C). The flow would pass and the coach would still type under the keyboard after a fling.
+- **Chosen:** keep the scroll when the keyboard shows, and repeat the same measurement and scroll when the form's layout changes while the keyboard is open (`onLayout` of the ScrollView). The second time the form already has its final height, so the scroll can reach its target and nothing cancels it. If the field is already visible, the measurement finds nothing hidden and does not scroll. When the keyboard hides, the form forgets it. **Checked on the emulator with the temporary build:** with this, the failing case passed 3 times out of 3, and the log showed the keyboard scroll cancelled and the scroll after the layout reaching 181. The measured real position (commit `2dcbe2a`) is what makes the second scroll right, wherever the first one stopped.
+- **Discarded: delaying the scroll** (a timer or the next frame after `keyboardDidShow`). It guesses how long the layout takes; on a slower device it would fail again.
+- **Discarded: `keyboardVerticalOffset` with the header height**, to fix the 210 px. It would not remove the race, and it changes the size of every form.
+- **Discarded: only change the Maestro flow.** The coach would still type under the keyboard.
 - **Discarded: `react-native-keyboard-controller`.** A new dependency with native code; that would be a medium change (rule 10, `plan.md`).
 
 ## How
 
-- `src/ui/form-scroll.tsx`: the Android `keyboardDidShow` listener computes the scroll from the two measurements instead of the remembered offset.
-- `tests/app/form-scroll.keyboard.test.tsx`: the Android tests give the focused field a position inside the content as well as on the screen, and a new test covers a stale scroll position (the form must scroll to the real position plus what is hidden, not to the remembered one).
-- `e2e/us2-match-and-call-up.yaml`: no change expected. It is the proof on Android, run unchanged. If its run shows anything else, it is recorded here and asked before changing the flow.
-- `specs/small-changes/SMALL-20-android-keyboard-after-fling/`: this form, `review.md`, `codex-review.md` and `summary.md`.
+- `src/ui/form-scroll.tsx`: the measurement and scroll become one function of the hook; `keyboardDidShow` stores the top of the keyboard and calls it, `keyboardDidHide` clears it, and the ScrollView's `onLayout` calls it while the keyboard is open. Both listeners are removed when the form goes away.
+- `tests/app/form-scroll.keyboard.test.tsx` and, if needed, `tests/support/keyboard-spies.ts`: new tests for the layout path.
+- `e2e/us2-match-and-call-up.yaml`: no change expected. It is the proof on Android, run unchanged.
+- `specs/small-changes/SMALL-20-android-keyboard-after-fling/`: this form, `review.md`, `codex-review.md` and `summary.md`. The folder and branch keep the name of the first version; this section explains why.
 
-No change in `src/domain/`, in `es.json`, in dependencies, in the spec or in what any form saves or validates. Spec 002's files are not touched: its `review.md` keeps F-M-04 as recorded, and this folder explains it.
+No change in `src/domain/`, in `es.json`, in dependencies, in the spec or in what any form saves or validates. Spec 002's files are not touched.
 
 ## Why it is small
 
@@ -42,19 +51,19 @@ It changes no specified behaviour (RF-076 already asks that no field is out of r
 
 ## Tests
 
-Jest has no real keyboard or scroll, so the test that fails before the change is the stale-position one: on Android, with the form's remembered offset at 0, the field at a known position in the content and on the screen, and the keyboard covering it, the form must scroll to the real position plus the hidden part and the margin. Today it scrolls to the hidden part only. The existing Android tests (field already visible, no field focused, iOS, listener removed on unmount) keep passing.
+Jest has no real keyboard or layout, so the new tests fail before the change on what they can see: on Android, with the keyboard shown and the focused field still hidden, a layout change of the form scrolls it again by what is hidden; with the field already visible a layout change does not scroll; after the keyboard hides a layout change does not scroll; on iOS a layout change does nothing; the hide listener is removed on unmount. The tests already committed for the measured real position stay.
 
-The real proof is the emulator: run A passes, and `us2-match-and-call-up` passes on the Android emulator and on the iPhone 17 simulator, both Release builds.
+The real proof is the emulator: the short flow passes several times in a row, and `us2-match-and-call-up` passes on the Android emulator and on the iPhone 17 simulator, both Release builds.
 
 ## To learn
 
-- **Window coordinates versus content coordinates:** `measureInWindow` says where a view is on the screen now; `measureLayout` says where it is inside another view, here the scrollable content, which does not move when the form scrolls. The scroll position is the gap between the two.
-- **Why remembered state can go stale:** a `useRef` only holds what the last event wrote. If the native side scrolls without the expected events reaching JavaScript, the ref is wrong; asking the native views at the moment of use avoids that.
-- **Fling and momentum:** a fast swipe keeps scrolling after the finger lifts; React Native reports that part with its own events.
+- **Races between JavaScript and native layout:** `keyboardDidShow` and the `KeyboardAvoidingView`'s change of height happen close together, and their order is not guaranteed. Acting again on `onLayout`, when the size is final, removes the dependence on order.
+- **Window coordinates versus content coordinates:** `measureInWindow` says where a view is on the screen now; `measureLayout` says where it is inside the scrollable content. The scroll position is the gap between the two.
+- **Animated scroll:** a `scrollTo` with `animated: true` takes several frames, and a layout change in the middle can cancel it.
 
 ## To check it
 
-On the Android emulator, Release build: open «Nuevo partido», fling the form down until «Notas» shows, tap the home score and type: the field and the digits stay above the keyboard. The same with «Notas» and the away score. The Maestro flow `e2e/us2-match-and-call-up.yaml` on Android and on the iPhone 17 simulator.
+On the Android emulator, Release build: open «Nuevo partido», tap the home score and type; the field and the digits stay above the keyboard. The same with the away score and «Notas», and after scrolling the form first. The Maestro flow `e2e/us2-match-and-call-up.yaml` on Android and on the iPhone 17 simulator.
 
 ## Pending
 
