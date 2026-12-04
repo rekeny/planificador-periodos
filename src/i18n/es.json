@@ -58,6 +58,8 @@
   },
   "grid": {
     "clear": "Limpiar cuadrícula",
+    "unlock": "Desbloquear",
+    "unlockHint": "Mantén pulsado dos segundos para desbloquear.",
     "header": {
       "period": "P{{number}}",
       "overtime": "PR{{number}}",

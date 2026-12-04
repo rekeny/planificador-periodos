@@ -343,7 +343,7 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
       - **S16** · property · RF-103 RF-109 RF-055: the whole-session property with `lock` and `unlock` steps: a step taken while locked changes neither the grid, the history nor the database; `locked` and a pending question are never both set; no sequence leaves a period above 5 X; the database holds what was published.
   - Pending: nothing. A guard line is added to each action instead of a shared helper; `match-session-call-up.ts` ends at 240 lines, under the 250 limit.
 
-- [ ] **T013** · UI: the «Desbloquear» control, held for 2 seconds with visible progress, and its accessible action (RF-106, RF-107, E-056, E-062)
+- [x] **T013** · UI: the «Desbloquear» control, held for 2 seconds with visible progress, and its accessible action (RF-106, RF-107, E-056, E-062)
   - Layer and files: UI · `src/ui/grid/unlock-control.tsx` (new: `UnlockControl({ onUnlock })`), `src/i18n/es.json` (`grid.unlock`, `grid.unlockHint`), test `src/ui/grid/unlock-control.test.tsx` (new), with Jest fake timers. The control is built and tested on its own; T014 puts it on the screen together with «Bloquear», so no commit can lock without a way to unlock (review P-08). The first thing the Test designer checks is whether `Animated.timing`'s completion callback runs under fake timers; if not, the `setTimeout` fallback of `plan.md` "Risks" is used and recorded in "Deviations".
   - Done when: `UnlockControl` (`accessibilityRole="button"`, label «Desbloquear», `accessibilityHint` «Mantén pulsado dos segundos para desbloquear.», at least 44 points high) fills its 4-point progress bar (`UNLOCK_PROGRESS` on `UNLOCK_TRACK`) from empty to full in 2,000 ms while held and calls `onUnlock` once when the bar is full; releasing it, or the finger leaving it, before then does not call `onUnlock` and empties the bar at once, and the next hold starts from empty (RF-106); a quick press (as a VoiceOver or TalkBack double tap) does not call it; the accessible action `unlock`, labelled «Desbloquear», calls it at once (RF-107).
   - Scenarios (12): `unlock-control.test.tsx` with Jest fake timers. Settled in phase 5 by a throwaway test (2026-12-03, deleted): `Animated.timing` with `useNativeDriver: false` runs under fake timers, calls its completion callback at 2,000 ms and its width interpolation reads `"50%"` at 1,000 ms and `"100%"` at 2,000 ms, so the `setTimeout` fallback of the plan's risk table is not needed; `fireEvent(button, "accessibilityAction", …)` and a spy on `AccessibilityInfo.announceForAccessibility` also work. The Test designer repeats that check as the first test of the file.
@@ -366,6 +366,11 @@ Each task's "Scenarios" lists the seven kinds of `docs/architecture.md`, "Tests"
     - Mistakes:
       - **S11** · component · RF-106: the finger leaves the control at 1,000 ms (`pressOut`): not called, the bar empty at once.
       - **S12** · component · RF-106: two `pressIn` without a `pressOut` in between (a repeated event): one animation, one call at 2,000 ms.
+    - Added by the Test designer in phase 6 (four more tests, 28 in all):
+      - **S13** · component · RF-106: a re-render keeps the bar where it was during a hold.
+      - **S14** · component · RF-107: the accessible action with the finger kept down: the hold does not unlock a second time.
+      - **S15** · component · RF-106 RF-107: `es.json` holds `grid.unlock` and `grid.unlockHint` with the texts the control reads.
+      - **S16** · source · RF-106 RF-107: `unlock-control.source.test.ts` (types-only domain imports, no data layer or haptics, texts only through `grid.unlock` and `grid.unlockHint`, `Animated.timing` of 2,000 ms with the JS driver, colours only from `grid-colors.ts`).
   - Pending: nothing.
 
 - [ ] **T014** · UI: «Bloquear» and «Desbloquear» next to «Deshacer», the tighter header and «Pantalla bloqueada» (RF-102, RF-106, RF-110, RF-112, E-056, E-063, E-066)
