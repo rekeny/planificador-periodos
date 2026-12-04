@@ -91,4 +91,33 @@ describe("match session, random sequences of whole sessions", () => {
       ),
     );
   }, 300_000);
+
+  it("RF-055 RF-089 RF-091 RF-093 RF-094: a clearGrid step saves exactly when a mark was there and no question was pending, empties the marks only, keeps format, overtimes and call-up, and adds one undo entry", () => {
+    let clears = 0;
+    assert(
+      property(sessionPlanArbitrary, (plan) =>
+        runPlan(plan, ({ action, result, before, after, session }) => {
+          if (action.type !== "clearGrid") return;
+          const grid = gridOf(before);
+          const marked = Object.keys(grid.marks).length > 0;
+          if (before.pending !== null || !marked) {
+            expect(result).toEqual({ kind: "unchanged" });
+            expect(after.grid).toEqual(before.grid);
+            expect(after.history).toEqual(before.history);
+            expect(after.saveFailed).toBe(before.saveFailed);
+            return;
+          }
+          clears += 1;
+          expect(result).toEqual({ kind: "saved" });
+          expect(after.grid).toEqual({ ...grid, marks: {} });
+          expect(after.history).toHaveLength(before.history.length + 1);
+          expect(after.view?.canClearGrid).toBe(false);
+          expect(after.view?.canUndo).toBe(true);
+          expect(savedGrid(session.db, session.matchId)).toEqual(after.grid);
+        }),
+      ),
+    );
+    // The generator must reach the interesting case, or the property proves nothing.
+    expect(clears).toBeGreaterThan(0);
+  }, 300_000);
 });

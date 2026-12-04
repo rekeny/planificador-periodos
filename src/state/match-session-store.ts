@@ -9,6 +9,7 @@ import type { Cell, MatchGrid } from "@/domain/grid";
 import type { UndoEntry } from "@/domain/undo";
 import { evaluateWarnings, type Warnings } from "@/domain/warnings";
 import { createCallUpActions } from "@/state/match-session-call-up";
+import { createClearActions } from "@/state/match-session-clear";
 import { createFormatActions } from "@/state/match-session-format";
 import { createMarksActions } from "@/state/match-session-marks";
 import { createMenuActions } from "@/state/match-session-menu";
@@ -44,6 +45,7 @@ export interface MatchSessionState {
   openCellMenu(cell: Cell): SaveResult; //            RF-052 (opens the menu, writes nothing)
   chooseCellMenuOption(choice: CellMenuChoice): SaveResult; // RF-052, RF-053
   changeFormat(format: Format): SaveResult; //        RF-038, RF-040, RF-086
+  clearGrid(): SaveResult; //                         RF-089, RF-091, RF-093, RF-094
 }
 
 export type PendingQuestion =
@@ -97,6 +99,7 @@ export function createMatchSessionStore(db: AppDatabase): MatchSessionStore {
     ...createQuestionsActions({ db, get, set, teamId: () => teamId }),
     ...createMenuActions({ db, get, set, teamId: () => teamId }),
     ...createFormatActions({ db, get, set, teamId: () => teamId }),
+    ...createClearActions({ db, get, set, teamId: () => teamId }),
     openMatch(id) {
       try {
         const loaded = load(db, id);

@@ -24,6 +24,7 @@ const MARKING = [
   "chooseReplaced",
   "confirmRemove",
   "chooseCellMenuOption",
+  "clearGrid", // saved only with a mark: the entry holds every previous mark (RF-093)
 ];
 
 export function gridOf(state: MatchSessionState): MatchGrid {

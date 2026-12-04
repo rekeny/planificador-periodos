@@ -46,6 +46,7 @@ export type SessionAction =
   | { readonly type: "undo" }
   | { readonly type: "addOvertime" }
   | { readonly type: "removeLastOvertime" }
+  | { readonly type: "clearGrid" }
   | { readonly type: "changeFormat"; readonly format: Format }
   | { readonly type: "reopen" }; // closeMatch, then openMatch of the same match
 
@@ -99,6 +100,7 @@ export const sessionActionArbitrary: Arbitrary<SessionAction> = oneof(
   { weight: 6, arbitrary: alone("undo") },
   { weight: 2, arbitrary: alone("addOvertime") },
   { weight: 2, arbitrary: alone("removeLastOvertime") },
+  { weight: 2, arbitrary: alone("clearGrid") },
   {
     weight: 3,
     arbitrary: constantFrom(...FORMATS).map((format): SessionAction => ({
@@ -208,6 +210,18 @@ const restructured: Arbitrary<readonly SessionAction[]> = tuple(
   array(alone("undo"), { minLength: 1, maxLength: 4 }),
 ).map(([taps, change, undos]) => [...taps, ...change, ...undos]);
 
+// Marks, a clear, then undos and more marks: one undo entry that holds the whole grid (RF-093).
+const cleared: Arbitrary<readonly SessionAction[]> = tuple(
+  marks,
+  array(alone("undo"), { maxLength: 2 }),
+  marks,
+).map(([before, undos, after]) => [
+  ...before,
+  { type: "clearGrid" },
+  ...undos,
+  ...after,
+]);
+
 /** A whole session: the format the match starts in, the call-up size (8 to 13) and its actions. */
 export interface SessionPlan {
   readonly format: Format;
@@ -222,6 +236,7 @@ const pieces: Arbitrary<readonly SessionAction[]> = oneof(
   { weight: 2, arbitrary: questionsThatFit },
   { weight: 2, arbitrary: questionOfAFullColumn },
   { weight: 2, arbitrary: restructured },
+  { weight: 2, arbitrary: cleared },
 );
 
 export const sessionPlanArbitrary: Arbitrary<SessionPlan> = tuple(

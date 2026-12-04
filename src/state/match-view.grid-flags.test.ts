@@ -77,6 +77,54 @@ describe("match view, overtime flags", () => {
   });
 });
 
+describe("match view, canClearGrid", () => {
+  it("RF-094: canClearGrid is false with no mark, even with overtimes, and true with an X or a circled X", () => {
+    expect(viewOf(gridWith({ players: 2 })).canClearGrid).toBe(false);
+    expect(
+      viewOf(gridWith({ players: 2, overtimeCount: 2 })).canClearGrid,
+    ).toBe(false);
+    for (const mark of ["starter", "sub"] as const) {
+      expect(
+        viewOf(gridWith({ players: 2, marks: { "100:P1": mark } }))
+          .canClearGrid,
+      ).toBe(true);
+    }
+  });
+
+  it("RF-094 E-035: a mark only in an overtime or only in the last period still makes it true", () => {
+    expect(
+      viewOf(
+        gridWith({ players: 2, overtimeCount: 1, marks: { "101:OT1": "sub" } }),
+      ).canClearGrid,
+    ).toBe(true);
+    expect(
+      viewOf(gridWith({ players: 2, marks: { "101:P6": "starter" } }))
+        .canClearGrid,
+    ).toBe(true);
+  });
+
+  it("RF-094: a mark of a cell that does not exist (a period above the format, an overtime that is not there, an entry that is not called up) never makes it true", () => {
+    const stray = {
+      "100:P7": "starter",
+      "101:OT1": "sub",
+      "999:P1": "starter",
+    } as const;
+    expect(viewOf(gridWith({ players: 2, marks: stray })).canClearGrid).toBe(
+      false,
+    );
+  });
+
+  it("RF-094: openMatch publishes canClearGrid from the database: false with no mark, true with one", () => {
+    const empty = sessionWith([["Ana", "1"]]);
+    empty.store.getState().openMatch(empty.matchId);
+    expect(empty.store.getState().view?.canClearGrid).toBe(false);
+    const marked = sessionWith([["Ana", "1"]]);
+    writeMark(marked.db, marked.entryIds[0] ?? 0, "P", 3, "starter");
+    marked.store.getState().openMatch(marked.matchId);
+    expect(marked.store.getState().view?.canClearGrid).toBe(true);
+  });
+});
+
 describe("match view, published by the session", () => {
   it("RF-042 RF-043 RF-070 RF-071 E-014 E-020: openMatch publishes the columns, rows, cells and counters read from the database", () => {
     const { db, store, matchId } = sessionWith(
