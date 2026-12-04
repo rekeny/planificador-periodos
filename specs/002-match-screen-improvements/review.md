@@ -322,11 +322,11 @@ Source: `codex-review.md` in this folder, reviewed at commit `963bdef` (`git dif
 ### Codex notes (not findings)
 
 - Codex's sandbox could not start Jest (read-only cache write denied) and reported a TypeScript failure at `tests/app/not-found.test.tsx:92`, which it attributed to the documented generated-route issue. Neither was re-run in this phase; the phase 7 verification stands as recorded above.
-- `summary.md` is absent and T021 is pending, so Codex could not assess the closing explanation. Android runs and device checks remain pending (T018 to T021).
+- `summary.md` is absent and T021 is pending, so Codex could not assess the closing explanation. Android runs and device checks were pending at the time of this first run; the Android runs were done later the same day (see "Maestro on Android"), and the device checks are T020.
 
 ### Verdict (phase 8, Codex)
 
-No blocking finding. Two IMPORTANT findings (F-C-01, F-C-02) must be fixed, or accepted by the developer as pending, before closing. F-C-03 is a suggestion. All three are Open.
+No blocking finding. Two IMPORTANT findings (F-C-01, F-C-02) must be fixed, or accepted by the developer as pending, before closing. F-C-03 is a suggestion. All three were Open at the time of this first run; their current status is in each entry above and in the second run below (corrected for F-C-04, 2026-12-04).
 
 ## Codex re-review (phase 8, second run)
 
@@ -345,7 +345,7 @@ New finding:
 - **Where:** `specs/002-match-screen-improvements/review.md:329` (verdict of the first run) and line 325 (the note on Android runs)
 - **What:** the first verdict says all three findings are Open, while their entries mark F-C-02 as fixed and F-C-03 as awaiting the developer. Line 325 says Android runs remain pending, although the Android Maestro results are recorded in the section "Maestro on Android".
 - **Fix suggested by Codex:** update the verdict and the pending-work notes: F-C-01 partially fixed, F-C-02 fixed, F-C-03 awaiting the developer's decision.
-- **Status:** Open
+- **Status:** Fixed by the orchestrator on 2026-12-04: the first-run verdict and the Android note now say they describe the state at the time of that run and point to the current status.
 
 ### Verdict (phase 8, Codex second run)
 
