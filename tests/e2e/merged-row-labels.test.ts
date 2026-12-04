@@ -6,6 +6,7 @@ import { literalsOf, playerRowName, readFlow } from "../support/e2e-flows";
 
 /** The players each flow checks on the team screen, right after saving them or while listing the team. */
 const ROW_CHECKS: Record<string, readonly string[]> = {
+  "us1-form-interruption.yaml": ["Luis", "Ana"],
   "us1-teams-and-players.yaml": ["Eva", "Bea", "Carla", "Luis", "Zoe", "Ana"],
   "us2-match-and-call-up.yaml": ["Luis"],
   "us3-planning.yaml": ["Fran"],
@@ -65,4 +66,22 @@ describe("F-E2E-01 player rows of the team screen in the Maestro flows", () => {
       }
     },
   );
+
+  // SMALL-21 (F-M-02): «Ana» is also typed and checked inside the new-player form, where the field is
+  // its own element, so only her absence from the team screen must use the row pattern.
+  it("RF-082 E-029: in us1-form-interruption.yaml no check of Luis is the bare name", () => {
+    const shown = literalsOf(readFlow("us1-form-interruption.yaml"))
+      .filter((literal) => literal.key !== "inputText")
+      .map((literal) => literal.value);
+    expect(shown).toContain(pattern("Luis"));
+    expect(shown).not.toContain("Luis");
+  });
+
+  it("RF-082 E-029: in us1-form-interruption.yaml every check that Ana is not on the team screen uses the row pattern", () => {
+    const absent = literalsOf(readFlow("us1-form-interruption.yaml"))
+      .filter((literal) => literal.key === "assertNotVisible")
+      .map((literal) => literal.value);
+    expect(absent.filter((value) => value === pattern("Ana")).length).toBe(2);
+    expect(absent).not.toContain("Ana");
+  });
 });
