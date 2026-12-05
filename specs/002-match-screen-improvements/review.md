@@ -427,3 +427,11 @@ The file holds the first and second Codex runs of the original close, which `rev
 No blocking finding. One Important finding (P-15) needs Fernando's answer before phase 5, and four minor ones (P-16 to P-19) can be fixed in the documents in one pass. When P-15 is answered and P-16 and P-17 are fixed, the spec, the plan and the tasks agree and phase 4 can be approved; then record the approval and start T022.
 
 **Outcome (2026-12-05).** P-15 answered by Fernando in the chat («Sí, apruebo»): the accepted risk also covers the white and grey rows, `#fee2e2` is kept and the device test of T023 judges it; recorded in RF-099, Clarifications and the plan. P-16 to P-19 fixed by the Planner in `plan.md` and `tasks.md`. Spec and plan of the change approved by Fernando, 2026-12-05 (chat, «Sí, apruebo»).
+
+### Stryker run of T022 (2026-12-05)
+
+T022 changes `tests/support/warning-reading.ts`, so rule 2 of the change applies: after the T022 commit (`60f4e33`), `npx stryker run --incremental --incrementalFile reports/stryker-incremental.json --force` ran on its own, with `ios/` and `android/` moved out of the working copy for the run and moved back afterwards.
+
+- **Result:** 840 mutants; **score 94.98 %** (490 killed, 21 timed out, 27 survived, 0 no coverage, 302 compile errors); threshold 80 % met; 6 min 18 s.
+- **Survivors:** the same 27 as in the close of spec 002 (table in "Verification" above) and as classified in spec 001: `bounded-flow.ts` 62:27, 62:72, 63:18, 64:20, 66:24, 91:18, 105:9, 108:16 (two); `column.ts` 48:5; `marking.ts` 68:7, 79:21 (two), 81:7, 103:7; `overtime.ts` 11:7; `player-order.ts` 21:12; `rule-feasibility.ts` 12:7 (two); `undo.ts` 32:45, 97:8, 97:33, 98:8, 98:33, 105:7, 112:9, 123:20.
+- **New survivors: none**, so no finding. Against the close run, one mutant moved from "timed out" to "killed" (489/22 then, 490/21 now); timeouts depend on the machine's load.
