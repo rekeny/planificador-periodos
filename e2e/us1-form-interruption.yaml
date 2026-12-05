@@ -28,7 +28,9 @@ name: "RF-073 RF-082 E-029: a form left half-filled is lost when the app closes 
 - tapOn: "Dorsal"
 - runFlow: subflows/close-keyboard.yaml
 - tapOn: "Guardar"
-- assertVisible: "Luis"
+# On iOS a player row is one accessible element read as «7, Luis»; on Android number and name are
+# separate texts. The pattern matches both (F-E2E-01, SMALL-21).
+- assertVisible: "Luis|.*, Luis.*"
 # The app is stopped and opened again WITHOUT clearState: what was saved survives.
 - stopApp
 - launchApp
@@ -92,8 +94,8 @@ name: "RF-073 RF-082 E-029: a form left half-filled is lost when the app closes 
 - assertVisible: "Nuevo equipo"
 - assertNotVisible: "Guardar"
 - tapOn: "Alevín A"
-- assertVisible: "Luis"
-- assertNotVisible: "Ana"
+- assertVisible: "Luis|.*, Luis.*"
+- assertNotVisible: "Ana|.*, Ana.*"
 
 # Going back from a half-filled new-player form: no question and nothing saved.
 - tapOn: "Nuevo jugador"
@@ -119,5 +121,5 @@ name: "RF-073 RF-082 E-029: a form left half-filled is lost when the app closes 
           start: 50%, 12%
           end: 50%, 95%
 - assertNotVisible: "Guardar"
-- assertVisible: "Luis"
-- assertNotVisible: "Ana"
+- assertVisible: "Luis|.*, Luis.*"
+- assertNotVisible: "Ana|.*, Ana.*"
