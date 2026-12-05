@@ -38,7 +38,14 @@ The first Release build also failed outside the change: `pod install` stopped be
 | `us1-form-interruption` | 1 (`~/.maestro/tests/2026-12-05_002456`) | **passes**, exit 0, 64 completed steps; the three «Luis» and two «Ana» row checks pass |
 | `us1-form-interruption` | 2 (`~/.maestro/tests/2026-12-05_002634`) | **passes**, exit 0, 64 completed steps                                                 |
 
-Not run on Android: the emulator may be in use by the spec 002 session, and the flow starts with `clearState`. On Android number and name are separate texts, so the first half of the pattern, the bare name, matches as the old check did.
+Android, run afterwards the same day once the emulator was free (no Maestro run or build in progress): Android 17 emulator `Medium_Phone_API_37.0`, Release APK of this branch (`expo prebuild` + `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`, at `015c79d`, same flow and app code as `a420874`), Maestro 2.12.1.
+
+| Flow                    | Run                                      | Result                                                                                 |
+| ----------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| `us1-form-interruption` | 1 (`~/.maestro/tests/2026-12-05_085636`) | **passes**, exit 0, 66 completed steps; the three «Luis» and two «Ana» row checks pass |
+| `us1-form-interruption` | 2 (`~/.maestro/tests/2026-12-05_085827`) | **passes**, exit 0, 66 completed steps                                                 |
+
+Before installing, the APK that was on the emulator (the one the spec 002 session left there) was saved, and it was installed again after the runs. Its data was not kept: the flow starts with `clearState`, so the emulator ends with the flow's team «Alevín A» and player «Luis».
 
 ## Codex review (phase 8)
 

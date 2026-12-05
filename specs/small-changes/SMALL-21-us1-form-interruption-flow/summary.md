@@ -6,7 +6,7 @@
 
 ## What was done and what changes for the user
 
-Nothing changes for the coach: the app is the same. What changes is the end-to-end test `e2e/us1-form-interruption.yaml`, which checks that a half-filled form is lost when the app closes or on Back, and that what was saved stays. It failed on iOS at its first check of the player «Luis» (finding F-M-02 of spec 002). Now it passes on the iPhone 17 simulator with a Release build, twice in a row.
+Nothing changes for the coach: the app is the same. What changes is the end-to-end test `e2e/us1-form-interruption.yaml`, which checks that a half-filled form is lost when the app closes or on Back, and that what was saved stays. It failed on iOS at its first check of the player «Luis» (finding F-M-02 of spec 002). Now it passes with a Release build twice in a row on the iPhone 17 simulator (iOS 26.5) and twice on the Android 17 emulator.
 
 ## How: files touched and new pieces
 
@@ -31,7 +31,7 @@ Nothing changes for the coach: the app is the same. What changes is the end-to-e
 
 ## To check it
 
-On the iPhone 17 simulator, with a Release build of the branch:
+On the iPhone 17 simulator, with a Release build of the branch (on Android, `npx expo run:android --variant release` and the same Maestro command):
 
 ```bash
 npx expo run:ios --configuration Release --no-bundler
@@ -45,5 +45,5 @@ Every step ends in COMPLETED.
 
 ## Risks and pending
 
-- Not run on Android in this change: the emulator may be in use by the spec 002 session, and the flow starts by clearing the app's data. On Android the first half of the pattern is the bare name, which is what the old check matched there.
+- The emulator got back the APK it had before (spec 002's build), but not its data: the flow clears the app's data when it starts.
 - Spec 002's `review.md` still records F-M-02 as left for a small change; the spec 002 session can point it to this one. Its files were not touched here.
