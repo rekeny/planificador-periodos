@@ -9,7 +9,7 @@ import type { MatchGrid } from "@/domain/grid";
 import { MatchGrid as Grid } from "@/ui/grid/match-grid";
 import { viewOf } from "../../../tests/support/match-view-grid";
 import {
-  borderedCells,
+  cellsOffGridLines,
   headerMarks,
   legendTexts,
   lightRedCells,
@@ -65,11 +65,11 @@ describe("match grid, warnings", () => {
     expect(lightRedCells()).toEqual(["Jugador 1, P4", "Jugador 1, P5"]);
   });
 
-  it("RF-063 E-003: E-003 puts Juan in red and colours his P5", async () => {
+  it("RF-063 E-003: E-003 puts Juan in red and colours his P5, with the grid lines of every cell", async () => {
     await drawn(E003);
     expect(redPlayers()).toEqual(["Jugador 1"]);
     expect(lightRedCells()).toEqual(["Jugador 1, P5"]);
-    expect(borderedCells()).toEqual(["Jugador 1, P5"]);
+    expect(cellsOffGridLines()).toEqual([]);
   });
 
   it("RF-006 RF-072 E-008: E-008 colours P5 and P6 only and marks P1 to P6 only", async () => {
@@ -90,7 +90,7 @@ describe("match grid, warnings", () => {
     expect(lightRedCells()).toEqual([]);
     expect(redPlayers()).toEqual([]);
     expect(redCells()).toEqual([]);
-    expect(borderedCells()).toEqual([]);
+    expect(cellsOffGridLines()).toEqual([]);
     expect(headerMarks()).toEqual({});
   });
 

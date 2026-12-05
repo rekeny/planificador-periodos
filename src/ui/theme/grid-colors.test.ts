@@ -1,6 +1,8 @@
 // T005 of spec 002 (RF-096, RF-099, RF-100): the neutral colours of the grid and of the lock, and the
 // WCAG 2.x contrast of every pair the plan lists ("Colours"). The relative-luminance computation
 // lives here, in the test, so a changed constant changes the ratio and fails its row.
+// T022 (2026-12-05, RF-099): the light red cell has no border of its own, so the contrast rows of a
+// border are gone; the figures of the fill alone are pinned as accepted values, not as thresholds.
 import * as grid from "@/ui/theme/grid-colors";
 import {
   GRID_LINE,
@@ -14,12 +16,7 @@ import {
   UNLOCK_PROGRESS,
   UNLOCK_TRACK,
 } from "@/ui/theme/grid-colors";
-import {
-  LIGHT_RED,
-  LIGHT_RED_BORDER,
-  RED_ROW,
-  WARNING_BANNER,
-} from "@/ui/theme/warning-colors";
+import { LIGHT_RED, RED_ROW, WARNING_BANNER } from "@/ui/theme/warning-colors";
 
 type Rgb = [number, number, number];
 
@@ -72,7 +69,7 @@ const NEUTRALS = {
   UNLOCK_PROGRESS,
   LOCKED_TEXT,
 };
-const WARNINGS = { RED_ROW, LIGHT_RED, LIGHT_RED_BORDER, WARNING_BANNER };
+const WARNINGS = { RED_ROW, LIGHT_RED, WARNING_BANNER };
 
 describe("grid colours, the values of the plan", () => {
   it.each(Object.entries(NEUTRALS))(
@@ -144,24 +141,26 @@ describe("WCAG contrast of the colours of the grid", () => {
     expect(meets(UNLOCK_PROGRESS, UNLOCK_TRACK, 3)).toBe(true);
   });
 
+  // Accepted, not required: the light red cell is told apart by its fill alone (RF-099, decided by Fernando
+  // on 2026-12-05), so these ratios are below the 3:1 of non-text and only pin what was accepted.
   it.each([
-    ["LIGHT_RED_BORDER on LIGHT_RED", LIGHT_RED_BORDER, LIGHT_RED, 5.3],
-    ["LIGHT_RED_BORDER on RED_ROW", LIGHT_RED_BORDER, RED_ROW, 3.41],
-    ["LIGHT_RED_BORDER on ROW_BASE", LIGHT_RED_BORDER, ROW_BASE, 6.47],
-    ["LIGHT_RED_BORDER on ROW_SHADE", LIGHT_RED_BORDER, ROW_SHADE, 5.88],
+    ["LIGHT_RED against RED_ROW", LIGHT_RED, RED_ROW, 1.55],
+    ["LIGHT_RED against ROW_BASE", LIGHT_RED, ROW_BASE, 1.22],
+    ["LIGHT_RED against ROW_SHADE", LIGHT_RED, ROW_SHADE, 1.11],
+    ["GRID_LINE on LIGHT_RED", GRID_LINE, LIGHT_RED, 2.08],
   ])(
-    "RF-099: %s is %s:1 and reaches the 3:1 of non-text, so the border tells the cell apart in any row",
-    (_name, border, fill, expected) => {
-      expect(Math.abs(ratio(border, fill) - expected)).toBeLessThan(0.01);
-      expect(meets(border, fill, 3)).toBe(true);
+    "RF-099: %s is the accepted value %s:1 (an accepted figure, not a threshold) and above 1, so the two colours differ",
+    (_name, a, b, expected) => {
+      expect(Math.abs(ratio(a, b) - expected)).toBeLessThan(0.01);
+      expect(ratio(a, b)).toBeGreaterThan(1);
     },
   );
 });
 
 describe("the contrast helper", () => {
-  it("RF-100: the lowest required pair, the border on the red row (3.41 against 3), passes", () => {
-    expect(ratio(LIGHT_RED_BORDER, RED_ROW)).toBeGreaterThanOrEqual(3);
-    expect(meets(LIGHT_RED_BORDER, RED_ROW, 3)).toBe(true);
+  it("RF-100: the lowest required pair, the unlock bar on its track (5.41 against 3), passes", () => {
+    expect(ratio(UNLOCK_PROGRESS, UNLOCK_TRACK)).toBeGreaterThanOrEqual(3);
+    expect(meets(UNLOCK_PROGRESS, UNLOCK_TRACK, 3)).toBe(true);
   });
 
   it("RF-100: a pair just under 4.5 fails the text check, and one just over 3 passes the non-text check", () => {
@@ -180,7 +179,7 @@ describe("the contrast helper", () => {
 
   it.each([
     [GRID_TEXT, ROW_SHADE],
-    [LIGHT_RED_BORDER, RED_ROW],
+    [GRID_TEXT, RED_ROW],
     [HINT_TEXT, HINT_BACKGROUND],
   ])(
     "RF-100: upper-case hex gives the same ratio as lower-case (%s on %s)",
@@ -221,10 +220,8 @@ describe("the three reds", () => {
     expect(new Set(reds).size).toBe(3);
   });
 
-  it("RF-099: the light red cell is lighter than the row in red, and its border is darker than the three fills (D80)", () => {
+  it("RF-099: the light red cell is lighter than the row in red and than the warning banner, so the fill alone is the palest of the three", () => {
     expect(luminance(LIGHT_RED)).toBeGreaterThan(luminance(RED_ROW));
-    for (const fill of [RED_ROW, LIGHT_RED, WARNING_BANNER]) {
-      expect(luminance(LIGHT_RED_BORDER)).toBeLessThan(luminance(fill));
-    }
+    expect(luminance(LIGHT_RED)).toBeGreaterThan(luminance(WARNING_BANNER));
   });
 });

@@ -592,7 +592,7 @@ Branch `002-light-red-without-border`, from `main` (medium change; `plan.md`, "C
 3. **Existing tests change with the spec (rule 11).** Each test that asserted the 2-point border is replaced, in the T022 commit, by a test of the new drawing that keeps its intent: the light red cell is still found by its own fill, still differs from its row and from the banner, and only the light red cells are light red. None is deleted without its replacement, and none is weakened. The new assertions are wider: they check the edges of every cell of the grid, not only of the light red ones. The old scenarios stay in their tasks, marked "Superseded on 2026-12-05 by T022".
 4. **Size limits and formatting** as in "Rules for every task", rule 5; `npm run format` leaves the changed Markdown files as they are.
 
-- [ ] **T022** · UI: the light red cell keeps only its fill and the grid line of every cell; `LIGHT_RED_BORDER` removed (RF-099, RF-062, RF-095, E-043, E-046)
+- [x] **T022** · UI: the light red cell keeps only its fill and the grid line of every cell; `LIGHT_RED_BORDER` removed (RF-099, RF-062, RF-095, E-043, E-046)
   - Layer and files: UI and docs.
     - Code: `src/ui/grid/row-colors.ts` (`cellStyle` returns `{ backgroundColor: cell.isLightRed ? LIGHT_RED : rowBackgroundColor, ...GRID_LINES }`, its doc comment and import), `src/ui/theme/warning-colors.ts` (`LIGHT_RED_BORDER` removed; the comment of `LIGHT_RED` says that its fill alone marks the cell, RF-099).
     - Tests, existing and updated (see below): `src/ui/grid/row-colors.test.ts`, `src/ui/grid/grid-cell.warnings.test.tsx`, `src/ui/grid/match-grid.red-row.test.tsx`, `src/ui/grid/match-grid.warnings.test.tsx`, `src/ui/grid/match-grid.lines.test.tsx`, `src/ui/grid/match-grid.lines.shading.test.tsx`, `src/ui/theme/warning-colors.test.ts` and `src/ui/theme/grid-colors.test.ts`.
@@ -629,7 +629,34 @@ Branch `002-light-red-without-border`, from `main` (medium change; `plan.md`, "C
     - `src/ui/grid/match-grid.lines.shading.test.tsx`: E-047 uses `cellsOffGridLines()`, expected `[]`.
     - `src/ui/theme/warning-colors.test.ts`: the hex and red-channel table, the exports list and the values table drop `LIGHT_RED_BORDER`; new test "RF-099: LIGHT_RED_BORDER, the border of a light red cell, is gone: the fill alone marks the cell"; header comment.
     - `src/ui/theme/grid-colors.test.ts`: `WARNINGS` drops `LIGHT_RED_BORDER`; the four `LIGHT_RED_BORDER` rows become the `it.each` of the accepted figures; the lowest-pair test and the upper-case row as in T005 S3 above; "the three reds" test keeps three different colours and `LIGHT_RED` lighter than `RED_ROW`, and adds lighter than `WARNING_BANNER`, instead of the border being darker.
-  - Scenarios: written by the Test designer in phase 5, from this "Done when" and the list of superseded scenarios, with the seven kinds of `docs/architecture.md`; each superseded scenario gets its replacement.
+  - Scenarios (20): written by the Test designer in phase 5 on 2026-12-05, from this "Done when" and the list of superseded scenarios; each superseded scenario has its replacement below. Edges are read flattened (`StyleSheet.flatten`) as `match-grid.lines.test.tsx` reads them: 1 point right and bottom in `GRID_LINE`, 0 top and left (`GRID_LINES`). `cellsOffGridLines()` lists the cells that do not have exactly those edges, so a light red cell with a border of its own (any width, any colour) is listed. Interruptions do not apply (the colours are pure and nothing is saved).
+    - Happy path:
+      - **S1** · unit · RF-099 RF-095: `cellStyle` of a light red cell, for an empty, a starter and a sub cell over `ROW_BASE`, `ROW_SHADE` and `RED_ROW`, deep-equals `{ backgroundColor: LIGHT_RED, ...GRID_LINES }` (replaces T006 S11, light red half).
+      - **S2** · unit · RF-098 RF-099 RF-095: `cellStyle` of a cell that is not light red, same nine combinations, deep-equals `{ backgroundColor: <the row's>, ...GRID_LINES }`.
+      - **S3** · unit · RF-099: a light red cell and the cell next to it in the same row (same row background) differ only in `backgroundColor`: the flattened styles are equal once it is removed from both.
+      - **S4** · component · RF-099 RF-062: a `GridCell` with `isLightRed` has `LIGHT_RED` and exactly the grid-line edges over `ROW_BASE`, `ROW_SHADE` and `RED_ROW`; one without it has the row's background and the same edges.
+      - **S5** · component · RF-098 RF-099 E-043: Juan's P5 is the only `LIGHT_RED` cell, with `GRID_LINES`; his P1–P4 and P6 are `RED_ROW`; `cellsOffGridLines()` is empty (replaces T006 S1) and `redCells()` still excludes the light red cell.
+      - **S6** · component · RF-098 RF-099 E-046: after the tap, no row is red, his P4 and P5 are `LIGHT_RED` with `GRID_LINES` and `cellsOffGridLines()` is empty (replaces T006 S5).
+      - **S7** · component · RF-063 RF-099 E-003: Juan is in red, his P5 is light red and `cellsOffGridLines()` is empty.
+      - **S8** · component · RF-095 E-047: every cell of E-007 and of E-002, the two light red cells of E-002 included, passes `expectLines` (replaces T008 S1, light red half); the title says "a light red cell included".
+    - Boundaries:
+      - **S9** · component · RF-099 E-046 / E-043: exactly 2 / 1 cells are light red; `cellsOffGridLines()` is empty and no cell of the grid has `borderWidth` 2 (replaces T006 S6).
+      - **S10** · component · RF-098 RF-099 E-048: Juan's P6 and overtime cells are `RED_ROW`, his P5 is `LIGHT_RED`, `cellsOffGridLines()` is empty, and the headers of P6 and the overtime have no mark.
+      - **S11** · component · RF-095 RF-099: in a second (grey, `ROW_SHADE`) row, light red cells have `LIGHT_RED` and exactly the grid lines, both in a grid that has a red row there and after a rerender to a calm grid (the sequence of the shading test), while the row in red's other cells are `RED_ROW`.
+      - **S12** · unit · RF-099: the accepted figures, in an `it.each` whose title says they are accepted values and not thresholds, within ±0.01: `LIGHT_RED` against `RED_ROW` 1.55, against `ROW_BASE` 1.22 and against `ROW_SHADE` 1.11, and `GRID_LINE` on `LIGHT_RED` 2.08; each ratio is above 1 (replaces T005 S2).
+      - **S13** · unit · RF-100: the lowest required pair is `UNLOCK_PROGRESS` on `UNLOCK_TRACK`, 5.41 against 3 (replaces T005 S3, first half); the constructed 4.49 and 3.00 pairs and the upper-case hex row (`GRID_TEXT` on `RED_ROW`) stay.
+    - Outside the rules:
+      - **S14** · component · RF-061 RF-087: a calm grid and E-007 (no light red cell, no row in red) have `lightRedCells()` and `cellsOffGridLines()` empty (replaces T008 S3, `LIGHT_RED_BORDER` half).
+      - **S15** · component · RF-095 RF-096: the tree walk of a calm grid finds none of `RED_ROW`, `LIGHT_RED` and `WARNING_BANNER` on any node, and the walk still sees `ROW_BASE` (replaces T008 S4).
+    - Odd data:
+      - **S16** · unit · RF-099 RF-062: a light red circled X (a sub cell) has the same style as a light red empty cell: the flag, not the state, decides (inside S1).
+    - Sequences:
+      - **S17** · component · RF-060 RF-099: one `GridCell` rerendered with the flag false, true, false: the edges are the grid lines each time and only the background changes between `ROW_BASE`/`RED_ROW` and `LIGHT_RED`.
+    - The three reds and the removed constant:
+      - **S18** · unit · RF-099 RF-096 RF-098: `warning-colors.ts` exports exactly `LIGHT_RED`, `RED_ROW` and `WARNING_BANNER`, each a `#rrggbb` with the red channel the strongest, with the values of `plan.md`; `RED_ROW`, `LIGHT_RED` and `WARNING_BANNER` are three different colours (replaces T005 S6, list of warning colours).
+      - **S19** · unit · RF-099: `LIGHT_RED_BORDER` is gone: `warning` has no property of that name ("the fill alone marks the cell"); `LIGHT_RED` is lighter (relative luminance) than `RED_ROW` and than `WARNING_BANNER` (replaces T005 S7, border half).
+    - Checks without test code:
+      - **S20** · check · RF-099: a search of `src/` and `tests/` for `borderedCells` and `#b91c1c` finds nothing, and for `LIGHT_RED_BORDER` only the test of S19; `node scripts/check-traceability.mjs` passes; the two lines of `device-checklist.md`; the layout tests of spec 001 and `match-grid.lines.layout.test.tsx` pass unchanged.
   - Pending: nothing. Fernando accepted the white and grey rows on 2026-12-05 (`#fee2e2` kept; the device test of T023 judges it).
 
 - [ ] **T023** · Close of the change of 2026-12-05: verification, Codex review, device test, `summary.md` and PR

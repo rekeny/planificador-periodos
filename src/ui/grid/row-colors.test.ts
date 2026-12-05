@@ -4,17 +4,15 @@
 //   cellStyle(cell: CellView, rowBackground: string): a React Native style, an object or an array
 //     (the tests flatten it), with the cell's `backgroundColor` and its borders; no size.
 // T008 (RF-095): the rows that are not in red alternate ROW_BASE and ROW_SHADE by their index.
+// T022 (RF-099, 2026-12-05): a light red cell has no border of its own: its fill is LIGHT_RED and its
+// edges are exactly GRID_LINES, the same as every other cell.
 import { StyleSheet } from "react-native";
 
 import type { CellState } from "@/domain/grid";
 import type { CellView } from "@/state/match-view-grid";
-import { cellStyle, rowBackground } from "@/ui/grid/row-colors";
+import { cellStyle, GRID_LINES, rowBackground } from "@/ui/grid/row-colors";
 import { ROW_BASE, ROW_SHADE } from "@/ui/theme/grid-colors";
-import {
-  LIGHT_RED,
-  LIGHT_RED_BORDER,
-  RED_ROW,
-} from "@/ui/theme/warning-colors";
+import { LIGHT_RED, RED_ROW } from "@/ui/theme/warning-colors";
 import { cellViewOf, E001, JUAN } from "../../../tests/support/warning-views";
 
 describe("rowBackground", () => {
@@ -60,22 +58,40 @@ const styleOf = (state: CellState, isLightRed: boolean, row: string) =>
 
 describe("cellStyle", () => {
   it.each(STATES.flatMap((state) => ROWS.map((row) => [state, row] as const)))(
-    "RF-098 RF-099: a %s cell that is not light red takes the row background %s and has no 2-point dark red border",
+    "RF-098 RF-099 RF-095: a %s cell that is not light red takes the row background %s and exactly the grid lines of every cell",
     (state, row) => {
-      const style = styleOf(state, false, row);
-      expect(style.backgroundColor).toBe(row);
-      expect(style.borderWidth).not.toBe(2);
-      expect(style.borderColor).not.toBe(LIGHT_RED_BORDER);
+      expect(styleOf(state, false, row)).toEqual({
+        backgroundColor: row,
+        ...GRID_LINES,
+      });
     },
   );
 
   it.each(STATES.flatMap((state) => ROWS.map((row) => [state, row] as const)))(
-    "RF-099: a light red cell (%s) in a row of %s has LIGHT_RED, borderWidth 2 and LIGHT_RED_BORDER, never the row's colour",
+    "RF-099 RF-095: a light red cell (%s) in a row of %s has LIGHT_RED and exactly the grid lines of every cell, never the row's colour and no border of its own",
     (state, row) => {
       const style = styleOf(state, true, row);
-      expect(style.backgroundColor).toBe(LIGHT_RED);
-      expect(style.borderWidth).toBe(2);
-      expect(style.borderColor).toBe(LIGHT_RED_BORDER);
+      expect(style).toEqual({ backgroundColor: LIGHT_RED, ...GRID_LINES });
+      expect(style.borderWidth).toBeUndefined();
+    },
+  );
+
+  it.each(ROWS)(
+    "RF-099: a light red cell and the cell next to it in a row of %s differ only in backgroundColor",
+    (row) => {
+      const { backgroundColor: light, ...lightRest } = styleOf(
+        "empty",
+        true,
+        row,
+      );
+      const { backgroundColor: next, ...nextRest } = styleOf(
+        "empty",
+        false,
+        row,
+      );
+      expect(light).toBe(LIGHT_RED);
+      expect(next).toBe(row);
+      expect(lightRest).toEqual(nextRest);
     },
   );
 
