@@ -18,14 +18,14 @@ Reviewed `git diff main...HEAD` at `dc7735f`.
 
    **Fix:** use the final closing figures, or explicitly label 435/5,207 as the earlier phase 7 run.
 
-| Category | Result |
-|---|---|
-| Requirements, examples and scope | No new findings. The implementation and replacement assertions match amended RF-099. SMALL-22 is separately documented and approved. |
-| Constitution, layers, conventions and glossary | No findings. The interface reads the view flag without computing regulation rules. |
-| Test preservation and effectiveness | No findings. Superseded border assertions have replacements; fill, grid edges, red rows and warning distinctions remain checked. No skipped or focused tests found. |
-| Security | No findings. No application network calls, logging, queries, dependencies or permissions changed. The advisory exception records justification, approval and expiry. |
-| Explanations and reports | Two MINOR findings above. |
-| Simplicity and efficiency | No findings. One shared cell style replaces the conditional border styles. |
+| Category                                       | Result                                                                                                                                                               |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requirements, examples and scope               | No new findings. The implementation and replacement assertions match amended RF-099. SMALL-22 is separately documented and approved.                                 |
+| Constitution, layers, conventions and glossary | No findings. The interface reads the view flag without computing regulation rules.                                                                                   |
+| Test preservation and effectiveness            | No findings. Superseded border assertions have replacements; fill, grid edges, red rows and warning distinctions remain checked. No skipped or focused tests found.  |
+| Security                                       | No findings. No application network calls, logging, queries, dependencies or permissions changed. The advisory exception records justification, approval and expiry. |
+| Explanations and reports                       | Two MINOR findings above.                                                                                                                                            |
+| Simplicity and efficiency                      | No findings. One shared cell style replaces the conditional border styles.                                                                                           |
 
 Independent checks passed: TypeScript, ESLint on changed files, formatting, traceability, focused/skipped-test scan and diff whitespace. In-memory production checks passed for 18 cell-style combinations, 12 row backgrounds, grid edges and warning exports.
 

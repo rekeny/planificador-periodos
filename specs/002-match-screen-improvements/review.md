@@ -442,21 +442,21 @@ T022 changes `tests/support/warning-reading.ts`, so rule 2 of the change applies
 - **Command:** `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, as at the close of a spec. `ios/` and `android/` were moved out of the working copy for the run and moved back afterwards (Stryker fails copying `ios/Pods`). `.expo/types/router.d.ts` stayed away on purpose (a stale copy breaks the typecheck of `tests/app/not-found.test.tsx`). Both native folders are back in place and the working tree is clean.
 - **Result:** exit 0, "All checks passed". **Verdict: green.**
 
-| Stage                                     | Result                                                                                                                                                                                                 |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Types (`tsc --noEmit`)                    | passed                                                                                                                                                                                                 |
-| Lint (`eslint . --max-warnings 0`)        | passed                                                                                                                                                                                                 |
-| Format (`prettier --check .`)             | passed                                                                                                                                                                                                 |
-| Focused or skipped tests                  | none                                                                                                                                                                                                   |
-| Tests (`jest --ci --coverage`)            | **437 of 437 suites, 5239 of 5239 tests passed** (close of spec 002: 435 suites, 5207 tests)                                                                                                           |
-| Coverage (global, all of `src/`)          | statements 98.91 % (2095/2118), branches 95.90 % (1008/1051), functions 98.84 % (686/694), lines 99.16 % (1889/1905). Close: 98.90 %, 95.95 %, 98.84 %, 99.15 %                                       |
-| Traceability (`check-traceability.mjs`)   | OK, 4 specs checked                                                                                                                                                                                    |
-| Database (`drizzle-kit check`)            | "Everything's fine"                                                                                                                                                                                    |
-| Expo Doctor                               | 20/20 checks passed                                                                                                                                                                                    |
+| Stage                                     | Result                                                                                                                                                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types (`tsc --noEmit`)                    | passed                                                                                                                                                                                                         |
+| Lint (`eslint . --max-warnings 0`)        | passed                                                                                                                                                                                                         |
+| Format (`prettier --check .`)             | passed                                                                                                                                                                                                         |
+| Focused or skipped tests                  | none                                                                                                                                                                                                           |
+| Tests (`jest --ci --coverage`)            | **437 of 437 suites, 5239 of 5239 tests passed** (close of spec 002, T021: 437 suites, 5222 tests; F-C-06)                                                                                                     |
+| Coverage (global, all of `src/`)          | statements 98.91 % (2095/2118), branches 95.90 % (1008/1051), functions 98.84 % (686/694), lines 99.16 % (1889/1905). Close: 98.90 %, 95.95 %, 98.84 %, 99.15 %                                                |
+| Traceability (`check-traceability.mjs`)   | OK, 4 specs checked                                                                                                                                                                                            |
+| Database (`drizzle-kit check`)            | "Everything's fine"                                                                                                                                                                                            |
+| Expo Doctor                               | 20/20 checks passed                                                                                                                                                                                            |
 | Mutation testing (Stryker, `src/domain/`) | ran (forced); 840 mutants, 1220 tests, 26 files; **score 94.98 %** (491 killed, 20 timed out, 27 survived, 0 no coverage, 302 compile errors); threshold 80 % met; 5 min 46 s. Close: 489 killed, 22 timed out |
-| Dependencies (`npm audit`, `osv-scanner`) | passed (`check-npm-audit.mjs`: no unapproved high or critical advisories; osv-scanner: "No issues found", 14 advisories filtered by the approved list in `osv-scanner.toml`)                           |
-| Secrets (`gitleaks`)                      | no leaks found (408 commits scanned)                                                                                                                                                                   |
-| Static analysis (`semgrep`)               | passed, no findings                                                                                                                                                                                    |
+| Dependencies (`npm audit`, `osv-scanner`) | passed (`check-npm-audit.mjs`: no unapproved high or critical advisories; osv-scanner: "No issues found", 14 advisories filtered by the approved list in `osv-scanner.toml`)                                   |
+| Secrets (`gitleaks`)                      | no leaks found (408 commits scanned)                                                                                                                                                                           |
+| Static analysis (`semgrep`)               | passed, no findings                                                                                                                                                                                            |
 
 **Mutation survivors compared with the close of spec 002 (`## Verification (phase 7)` above) and with spec 001.** The 27 survivors are the same 27 mutants, one by one, in the same files and lines: `bounded-flow.ts` 62:27, 62:72, 63:18, 64:20, 66:24, 91:18, 105:9, 108:16 (two); `column.ts` 48:5; `marking.ts` 68:7, 79:21 (two), 81:7, 103:7; `overtime.ts` 11:7; `player-order.ts` 21:12; `rule-feasibility.ts` 12:7 (two); `undo.ts` 32:45, 97:8, 97:33, 98:8, 98:33, 105:7, 112:9, 123:20.
 
@@ -475,15 +475,26 @@ Codex's sandbox could not start Jest (read-only cache write denied), so the phas
 - **Where:** `specs/002-match-screen-improvements/summary.md:7` and `:16`
 - **What:** the summary says light red cells keep a 2-point dark red border, and line 16 still lists `LIGHT_RED_BORDER`. Both contradict T022.
 - **Fix suggested by Codex:** add the dated change section planned in T023, update both descriptions, and record the accepted contrast risk and the outstanding device check.
-- **Status:** Open (to be fixed in T023, when `summary.md` is written)
+- **Status:** Fixed in T023 (2026-12-05): `summary.md` has the section "Change of 2026-12-05", with the accepted contrast risk and the device test, and dated notes on the US3 bullet and on the `LIGHT_RED_BORDER` mention.
 
 ### F-C-06 · The verification report labels an earlier run as the closing baseline · MINOR
 
 - **Where:** `specs/002-match-screen-improvements/review.md:451`
 - **What:** the line gives the original close as 435 suites and 5,207 tests. The section "Close (T021)" records 437 suites and 5,222 tests.
 - **Fix suggested by Codex:** use the final closing figures, or label 435 suites and 5,207 tests explicitly as the earlier phase 7 run.
-- **Status:** Open
+- **Status:** Fixed in T023 (2026-12-05): the line now gives the close of T021, 437 suites and 5,222 tests.
 
 ### Verdict (phase 8, Codex, change of 2026-12-05)
 
 No blocking and no important finding. Two MINOR findings (F-C-05, F-C-06), both documentation. No repository files were changed by the review. T023's device check (E-043 and E-046) remains pending; this review does not certify it.
+
+### Security and Maestro (change of 2026-12-05)
+
+- **Security does not audit.** The change touches no dependency, data, navigation or configuration: only `src/ui/grid/row-colors.ts`, `src/ui/theme/warning-colors.ts`, their tests and the documents. The glob advisory found on the way was handled apart, with its own Security audit, as SMALL-22 (PR rekeny/planificador-periodos#51).
+- **Maestro does not run.** No flow in `e2e/` asserts a colour or a border (Maestro cannot read colours), and no flow changed; `e2e/002-red-row.yaml` proves P5 by its label «Juan, P5: casilla vacía», which did not change.
+
+### Device test (T023)
+
+- **Date and build:** 2026-12-05, 5th-generation iPad (iPad6,11, iPadOS 16.7.16), Release build of commit `efc263d` (`xcodebuild` with the developer team, installed with `ideviceinstaller`). Checked by Fernando.
+- **Section 3 of `device-checklist.md`:** E-043, Juan's whole row red and his P5 recognisable by its paler fill alone, with the thin grey edges and no dark red border; E-046, his P4 and P5 easy to spot in a white row and in a grey row; the grey lines visible inside the red row; number, name, «J 5 · D 1» and the X easy to read. Result: all pass («Todo se ve bien», Fernando, 2026-12-05, chat). No finding.
+- **Not checked:** an Android phone (optional in T023); the rest of `device-checklist.md` belongs to T020, waived on 2026-12-04.
