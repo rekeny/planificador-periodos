@@ -103,3 +103,13 @@ no leaks found
 ```
 
 The run used the first wording of the `reason`; after the SEC-S22-1 fix, `npm audit --omit=dev --json | node scripts/check-npm-audit.mjs` (exit 0) and `osv-scanner scan source --lockfile=package-lock.json` ("No issues found") were run again with the final text.
+
+## Codex review (2026-12-05)
+
+Run: `scripts/review.sh specs/small-changes/SMALL-22-dependency-advisories-3` at commit `057e42f`, against `main`. Full output in `codex-review.md`.
+
+Codex findings: **none**. BLOCKING: none. IMPORTANT: none. MINOR: none.
+
+Codex checked the requirements and scope, the constitution and architecture, the tests (none deleted, skipped or weakened), security, the explanations and simplicity. It also ran the Prettier check on this folder and in-memory checks of the exception (active approval, removal, expiry and the 90-day limit). It did not rerun the full verification, which is recorded above.
+
+Open point for the closing review: `summary.md` does not exist yet, so Codex could not check its explanations against the diff. That check is pending until the summary is written.
