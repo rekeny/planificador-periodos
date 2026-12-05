@@ -463,3 +463,27 @@ T022 changes `tests/support/warning-reading.ts`, so rule 2 of the change applies
 **New survivors: none.** The change touches only `src/ui/` and `tests/support/warning-reading.ts`, so the domain figures are the ones of the close. The mutants that timed out or were killed moved by one or two between runs, as in the T022 run; this depends on the machine's load.
 
 **Not covered by this verification:** the Maestro flows (run in phase 9 on Release builds, with the output recorded in this section by the orchestrator), the Codex review (`scripts/review.sh`, a later step of T023), and the device test (section 3 of `device-checklist.md`, E-043 and E-046, by Fernando).
+
+### Codex review (phase 8)
+
+Source: `codex-review.md` in this folder, reviewed at commit `dc7735f` (`git diff main...HEAD`, run 2026-12-05 21:50). The review is by Codex; severities are as Codex gave them. Blocking findings: none. Important findings: none.
+
+Codex's sandbox could not start Jest (read-only cache write denied), so the phase 7 verification above stands as recorded. Codex re-ran the TypeScript check, ESLint on the changed files, Prettier, traceability, the focused or skipped test scan, the diff whitespace check and the in-memory production checks (18 cell-style combinations, 12 row backgrounds, grid edges and warning exports).
+
+### F-C-05 · The summary still describes the removed border · MINOR
+
+- **Where:** `specs/002-match-screen-improvements/summary.md:7` and `:16`
+- **What:** the summary says light red cells keep a 2-point dark red border, and line 16 still lists `LIGHT_RED_BORDER`. Both contradict T022.
+- **Fix suggested by Codex:** add the dated change section planned in T023, update both descriptions, and record the accepted contrast risk and the outstanding device check.
+- **Status:** Open (to be fixed in T023, when `summary.md` is written)
+
+### F-C-06 · The verification report labels an earlier run as the closing baseline · MINOR
+
+- **Where:** `specs/002-match-screen-improvements/review.md:451`
+- **What:** the line gives the original close as 435 suites and 5,207 tests. The section "Close (T021)" records 437 suites and 5,222 tests.
+- **Fix suggested by Codex:** use the final closing figures, or label 435 suites and 5,207 tests explicitly as the earlier phase 7 run.
+- **Status:** Open
+
+### Verdict (phase 8, Codex, change of 2026-12-05)
+
+No blocking and no important finding. Two MINOR findings (F-C-05, F-C-06), both documentation. No repository files were changed by the review. T023's device check (E-043 and E-046) remains pending; this review does not certify it.
