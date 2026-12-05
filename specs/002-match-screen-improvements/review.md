@@ -330,7 +330,7 @@ No blocking finding. Two IMPORTANT findings (F-C-01, F-C-02) must be fixed, or a
 
 ## Codex re-review (phase 8, second run)
 
-Run on 2026-12-04 at commit `8cecf68` (`git diff main...HEAD`), after the fixes `53369af` (F-M-03), `d7499ec` (F-C-01, F-C-02) and `fef569f`, and the device checklist `c9c5cca`. The first run is kept unchanged in `codex-review-1.md`; the second run is in `codex-review.md`. Severities are as Codex gave them.
+Run on 2026-12-04 at commit `8cecf68` (`git diff main...HEAD`), after the fixes `53369af` (F-M-03), `d7499ec` (F-C-01, F-C-02) and `fef569f`, and the device checklist `c9c5cca`. The first run is kept unchanged in `codex-review-1.md`; the second run is in `codex-review.md` (moved unchanged to `codex-review-2.md` on 2026-12-05, T023, before the Codex review of the change of 2026-12-05). Severities are as Codex gave them.
 
 Status of the findings of the first run, as Codex sees them now:
 
