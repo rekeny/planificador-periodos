@@ -435,3 +435,31 @@ T022 changes `tests/support/warning-reading.ts`, so rule 2 of the change applies
 - **Result:** 840 mutants; **score 94.98 %** (490 killed, 21 timed out, 27 survived, 0 no coverage, 302 compile errors); threshold 80 % met; 6 min 18 s.
 - **Survivors:** the same 27 as in the close of spec 002 (table in "Verification" above) and as classified in spec 001: `bounded-flow.ts` 62:27, 62:72, 63:18, 64:20, 66:24, 91:18, 105:9, 108:16 (two); `column.ts` 48:5; `marking.ts` 68:7, 79:21 (two), 81:7, 103:7; `overtime.ts` 11:7; `player-order.ts` 21:12; `rule-feasibility.ts` 12:7 (two); `undo.ts` 32:45, 97:8, 97:33, 98:8, 98:33, 105:7, 112:9, 123:20.
 - **New survivors: none**, so no finding. Against the close run, one mutant moved from "timed out" to "killed" (489/22 then, 490/21 now); timeouts depend on the machine's load.
+
+### Verification (phase 7)
+
+- **Date and commit:** 2026-12-05, on `002-light-red-without-border` at `1ed182c` (the working tree was clean before the run). It is the verification of T023, after T022 (`60f4e33`).
+- **Command:** `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, as at the close of a spec. `ios/` and `android/` were moved out of the working copy for the run and moved back afterwards (Stryker fails copying `ios/Pods`). `.expo/types/router.d.ts` stayed away on purpose (a stale copy breaks the typecheck of `tests/app/not-found.test.tsx`). Both native folders are back in place and the working tree is clean.
+- **Result:** exit 0, "All checks passed". **Verdict: green.**
+
+| Stage                                     | Result                                                                                                                                                                                                 |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Types (`tsc --noEmit`)                    | passed                                                                                                                                                                                                 |
+| Lint (`eslint . --max-warnings 0`)        | passed                                                                                                                                                                                                 |
+| Format (`prettier --check .`)             | passed                                                                                                                                                                                                 |
+| Focused or skipped tests                  | none                                                                                                                                                                                                   |
+| Tests (`jest --ci --coverage`)            | **437 of 437 suites, 5239 of 5239 tests passed** (close of spec 002: 435 suites, 5207 tests)                                                                                                           |
+| Coverage (global, all of `src/`)          | statements 98.91 % (2095/2118), branches 95.90 % (1008/1051), functions 98.84 % (686/694), lines 99.16 % (1889/1905). Close: 98.90 %, 95.95 %, 98.84 %, 99.15 %                                       |
+| Traceability (`check-traceability.mjs`)   | OK, 4 specs checked                                                                                                                                                                                    |
+| Database (`drizzle-kit check`)            | "Everything's fine"                                                                                                                                                                                    |
+| Expo Doctor                               | 20/20 checks passed                                                                                                                                                                                    |
+| Mutation testing (Stryker, `src/domain/`) | ran (forced); 840 mutants, 1220 tests, 26 files; **score 94.98 %** (491 killed, 20 timed out, 27 survived, 0 no coverage, 302 compile errors); threshold 80 % met; 5 min 46 s. Close: 489 killed, 22 timed out |
+| Dependencies (`npm audit`, `osv-scanner`) | passed (`check-npm-audit.mjs`: no unapproved high or critical advisories; osv-scanner: "No issues found", 14 advisories filtered by the approved list in `osv-scanner.toml`)                           |
+| Secrets (`gitleaks`)                      | no leaks found (408 commits scanned)                                                                                                                                                                   |
+| Static analysis (`semgrep`)               | passed, no findings                                                                                                                                                                                    |
+
+**Mutation survivors compared with the close of spec 002 (`## Verification (phase 7)` above) and with spec 001.** The 27 survivors are the same 27 mutants, one by one, in the same files and lines: `bounded-flow.ts` 62:27, 62:72, 63:18, 64:20, 66:24, 91:18, 105:9, 108:16 (two); `column.ts` 48:5; `marking.ts` 68:7, 79:21 (two), 81:7, 103:7; `overtime.ts` 11:7; `player-order.ts` 21:12; `rule-feasibility.ts` 12:7 (two); `undo.ts` 32:45, 97:8, 97:33, 98:8, 98:33, 105:7, 112:9, 123:20.
+
+**New survivors: none.** The change touches only `src/ui/` and `tests/support/warning-reading.ts`, so the domain figures are the ones of the close. The mutants that timed out or were killed moved by one or two between runs, as in the T022 run; this depends on the machine's load.
+
+**Not covered by this verification:** the Maestro flows (run in phase 9 on Release builds, with the output recorded in this section by the orchestrator), the Codex review (`scripts/review.sh`, a later step of T023), and the device test (section 3 of `device-checklist.md`, E-043 and E-046, by Fernando).
