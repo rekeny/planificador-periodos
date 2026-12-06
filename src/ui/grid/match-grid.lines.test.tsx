@@ -4,8 +4,8 @@
 //     bottom edge (the edge's own key, or `borderWidth` / `borderColor`), 1 point in GRID_LINE, and 0 on
 //     the top and left edge so two neighbours never draw a double line;
 //   - the box of a header cell or of a player's row is the nearest view, at or above its Text, that has a
-//     background (the same rule as `rowBackgroundOf`); a light red cell keeps its 2-point
-//     LIGHT_RED_BORDER on all four edges instead of the line (RF-099);
+//     background (the same rule as `rowBackgroundOf`); a light red cell has the same line as every other
+//     cell, no border of its own (RF-099, changed by T022 on 2026-12-05);
 //   - the corner above the player column has no testID: it is the first element inside the 100 pt wrapper.
 // The sizes are in match-grid.lines.layout.test.tsx.
 import "@/i18n";
@@ -22,12 +22,7 @@ import {
   ROW_BASE,
   ROW_SHADE,
 } from "@/ui/theme/grid-colors";
-import {
-  LIGHT_RED,
-  LIGHT_RED_BORDER,
-  RED_ROW,
-  WARNING_BANNER,
-} from "@/ui/theme/warning-colors";
+import { LIGHT_RED, RED_ROW, WARNING_BANNER } from "@/ui/theme/warning-colors";
 import { gridWith, viewOf } from "../../../tests/support/match-view-grid";
 import {
   backgroundOf,
@@ -59,7 +54,6 @@ const edges = (style: Style): string =>
       : "different colours",
   ].join("/");
 const LINES = `1/1/${GRID_LINE}`;
-const LIGHT_RED_EDGES = `2/2/${LIGHT_RED_BORDER}`;
 
 function expectLines(style: Style): void {
   expect(edges(style)).toBe(LINES);
@@ -109,19 +103,13 @@ describe("match grid, a line around every cell (RF-095)", () => {
     ["E-047, empty and X cells", E007, 0],
     ["a circled X and the two light red cells of E-002", E002, 2],
   ])(
-    "RF-095 E-047: every cell of %s has the right and bottom line in GRID_LINE, a light red cell its 2-point border instead",
+    "RF-095 RF-099 E-047: every cell of %s, a light red cell included, has the right and bottom line in GRID_LINE and nothing on the top and left",
     async (_name, grid, lightRed) => {
       await drawn(grid);
       expect(lightRedCells()).toHaveLength(lightRed);
       const cells = allCells();
       expect(cells).toHaveLength(60);
-      for (const cell of cells) {
-        if (backgroundOf(cell) === LIGHT_RED) {
-          expect(edges(flat(cell))).toBe(LIGHT_RED_EDGES);
-        } else {
-          expectLines(flat(cell));
-        }
-      }
+      for (const cell of cells) expectLines(flat(cell));
     },
   );
 
@@ -148,7 +136,7 @@ describe("match grid, a line around every cell (RF-095)", () => {
 
   it("RF-095 RF-096: a calm grid has no warning colour on any node of the tree, and the walk really sees colours", async () => {
     await drawn(calmGrid());
-    const warning = [RED_ROW, LIGHT_RED, LIGHT_RED_BORDER, WARNING_BANNER];
+    const warning = [RED_ROW, LIGHT_RED, WARNING_BANNER];
     const seen = new Set<string>();
     const walk = (node: unknown): void => {
       if (typeof node !== "object" || node === null) return;

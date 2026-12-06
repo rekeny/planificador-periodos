@@ -4,14 +4,10 @@
 // T005 of spec 002 adds RED_ROW (the whole row of a player in red, RF-098), LIGHT_RED_BORDER (the
 // mandatory 2-point border of a light red cell, RF-099) and WARNING_BANNER (the general warning,
 // unchanged). T006 removes RED, the old colour of the name of a player in red (RF-063, RF-064), with
-// its last user: the row is RED_ROW now and the name is never red (RF-100).
+// its last user: the row is RED_ROW now and the name is never red (RF-100). T022 (2026-12-05) removes
+// LIGHT_RED_BORDER: the light red cell has no border of its own and its fill alone marks it (RF-099).
 import * as warning from "@/ui/theme/warning-colors";
-import {
-  LIGHT_RED,
-  LIGHT_RED_BORDER,
-  RED_ROW,
-  WARNING_BANNER,
-} from "@/ui/theme/warning-colors";
+import { LIGHT_RED, RED_ROW, WARNING_BANNER } from "@/ui/theme/warning-colors";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -29,7 +25,6 @@ describe("warning colours", () => {
   it.each([
     ["light red", LIGHT_RED],
     ["row in red", RED_ROW],
-    ["border of the light red cell", LIGHT_RED_BORDER],
     ["warning banner", WARNING_BANNER],
   ])(
     "RF-062 RF-098 RF-099: the %s is a #rrggbb colour whose red channel is the strongest",
@@ -43,7 +38,7 @@ describe("warning colours", () => {
 
   it("RF-096: every export of warning-colors.ts is a #rrggbb string (no #fff, no rgb())", () => {
     expect(Object.keys(warning).sort()).toEqual(
-      ["LIGHT_RED", "LIGHT_RED_BORDER", "RED_ROW", "WARNING_BANNER"].sort(),
+      ["LIGHT_RED", "RED_ROW", "WARNING_BANNER"].sort(),
     );
     for (const colour of Object.values(warning)) {
       expect(colour).toMatch(/^#[0-9a-f]{6}$/);
@@ -53,7 +48,6 @@ describe("warning colours", () => {
   it.each([
     ["RED_ROW", RED_ROW, "#fca5a5"],
     ["LIGHT_RED", LIGHT_RED, "#fee2e2"],
-    ["LIGHT_RED_BORDER", LIGHT_RED_BORDER, "#b91c1c"],
     ["WARNING_BANNER", WARNING_BANNER, "#fecaca"],
   ])(
     "RF-098 RF-099: %s is the colour of plan.md, «Colours»",
@@ -77,5 +71,9 @@ describe("warning colours", () => {
 
   it("RF-098 RF-100: RED, the old colour of the name of a player in red, is gone: the row is RED_ROW and the name is never red", () => {
     expect(warning).not.toHaveProperty("RED");
+  });
+
+  it("RF-099: LIGHT_RED_BORDER, the border of a light red cell, is gone: the fill alone marks the cell", () => {
+    expect(warning).not.toHaveProperty("LIGHT_RED_BORDER");
   });
 });

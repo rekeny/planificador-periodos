@@ -21,7 +21,8 @@ One session on real devices closes T020. Write the results in `review.md`, secti
 ## 3 · Row in red (RF-098 to RF-100, E-043)
 
 - [ ] E-043 on the iPad at arm's length (6 periods, Juan with X in P1–P4 and P6): Juan's whole row is clearly red, from the name to P6.
-- [ ] His P5 is recognisable as a light red cell by its dark red border, and looks the same as a light red cell in a row that is not red.
+- [ ] His P5 is recognisable as a light red cell by its paler fill alone, with the same thin grey edges as the cells next to it and no dark red border; it looks the same as a light red cell in a row that is not red (RF-099, changed on 2026-12-05).
+- [ ] After tapping Juan's P4 (E-046), his P4 and P5 are light red in a row that is not red: they are easy to spot in a white row and in a grey row (note it if not).
 - [ ] Number, name, «J 5 · D 1» and the X are easy to read on the red row.
 - [ ] The grey lines are still visible inside the red row (if not: note it; `plan.md` has a darker `GRID_LINE` fallback).
 - [ ] The legend reads «Fila en rojo: no cumple la regla del tramo.»; tapping Juan's P4 removes the red row and that legend line.

@@ -330,7 +330,7 @@ No blocking finding. Two IMPORTANT findings (F-C-01, F-C-02) must be fixed, or a
 
 ## Codex re-review (phase 8, second run)
 
-Run on 2026-12-04 at commit `8cecf68` (`git diff main...HEAD`), after the fixes `53369af` (F-M-03), `d7499ec` (F-C-01, F-C-02) and `fef569f`, and the device checklist `c9c5cca`. The first run is kept unchanged in `codex-review-1.md`; the second run is in `codex-review.md`. Severities are as Codex gave them.
+Run on 2026-12-04 at commit `8cecf68` (`git diff main...HEAD`), after the fixes `53369af` (F-M-03), `d7499ec` (F-C-01, F-C-02) and `fef569f`, and the device checklist `c9c5cca`. The first run is kept unchanged in `codex-review-1.md`; the second run is in `codex-review.md` (moved unchanged to `codex-review-2.md` on 2026-12-05, T023, before the Codex review of the change of 2026-12-05). Severities are as Codex gave them.
 
 Status of the findings of the first run, as Codex sees them now:
 
@@ -370,3 +370,131 @@ Accepted as not checked on a real device: the colours and contrast of the grid l
 Spec 002 set to "Closed". Open items at the close, all accepted: F-C-01 (pending, Fernando), F-C-03 (accepted, Fernando), SEC-002-01 (informational), SEC-002-02 (not checked on a device), T020 waived; outside this spec: F-M-02 and F-M-04 (pre-existing flow issues, separate small changes).
 
 Close verification: `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` with the spec "Closed", exit 0 in 863 s (`ios/`, `android/` and `.expo/types` moved aside): 437 suites and 5,222 tests passed, coverage 98.9 % statements and 99.15 % lines, traceability OK (4 specs), Expo Doctor 20/20, mutation score 94.98 % with 27 survivors (the classified set of spec 001), all checks passed.
+
+## Change of 2026-12-05 · Light red cell without its own border (RF-099, RF-062)
+
+### Pre-implementation analysis (phase 4, 2026-12-05)
+
+- **Date and scope:** 2026-12-05, branch `002-light-red-without-border`, changes not committed. Read: `spec.md` (RF-099, RF-062 note, Clarifications, Change history), `plan.md` ("Change of 2026-12-05", "Colours", "The grid", "Deviations"), `tasks.md` (T022, T023 and the superseded markers), the RF-062 note of spec 001, `device-checklist.md`, and the sources that still mention the border (`src/ui/grid/row-colors.ts`, `src/ui/theme/warning-colors.ts`, `tests/support/warning-reading.ts` and eight test files). Role: Reviewer, clean context, nothing in the code was changed.
+
+| ID   | Finding                                                                                                                                                                   | Severity  | Status |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ |
+| P-15 | The risk Fernando accepted names only the red row (about 1.55:1); the white (1.22:1) and grey (1.11:1) rows are an open question, and the spec does not record any answer | Important | Fixed  |
+| P-16 | The approval of this change has no place in `spec.md`; phase 4 asks for it in `spec.md` and `plan.md`                                                                     | Minor     | Fixed  |
+| P-17 | T022 "Done when" asks that a search of `src/` and `tests/` for `LIGHT_RED_BORDER` finds nothing, but the test that pins its absence has to name it                        | Minor     | Fixed  |
+| P-18 | T005 and T006 still describe the border without a marker in their title, "Layer and files" and "Existing tests updated here"                                              | Minor     | Fixed  |
+| P-19 | `scripts/review.sh specs/002-…` writes `codex-review.md`, which already holds the two Codex runs of the original close; T023 does not say how they are kept               | Minor     | Fixed  |
+
+### P-15 · The accepted risk does not cover the white and grey rows
+
+- **What:** RF-099 and the Clarifications row of 2026-12-05 record Fernando's «Sí, sigue» for the red row only (about 1.55:1 against `RED_ROW`). Without the border the light red cell is also faint in a normal row: `#fee2e2` against white is 1.22:1 and against `ROW_SHADE` 1.11:1 (I recomputed them: 1.55, 1.22, 1.11 and 2.08 for `GRID_LINE` on `LIGHT_RED` are correct). In spec 001 the fill was `#fecaca`, about 1.45:1 on white; D80 lightened it counting on the border, so this is a real step down for RF-062's main job, warning the coach about a cell that is not marked yet.
+- **Why Important:** RF-062 is one of the few warnings the app gives, and it is now harder to see in the most common case (a row that is not red). The plan already flags it as a question, but T022 pins the 1.22 and 1.11 figures as "accepted" before Fernando has accepted them.
+- **Fix:** Fernando answers before phase 5. If he accepts, add the white and grey rows to the "known risk" sentence of RF-099 and to the Clarifications row (dated), and remove the "Pending" from T022. If he does not, the tints are chosen again before phase 5 (the plan already says T022 and its figures change). A darker `LIGHT_RED` would have to be checked against `WARNING_BANNER` and `RED_ROW` (RF-099, D80), which are three different reds.
+- **Question for Fernando (in Spanish when the orchestrator asks):** does the accepted risk also cover the light red cell being faint in white and grey rows, and do you want the device test (T023) to be the place where it is judged, given that the device test of T020 was waived?
+
+### P-16 · Approval of the change not recorded in the spec
+
+`plan.md` says "Approval: pending" and T023 updates "the approval line" of `plan.md` only. `AGENTS.md`, phase 4, asks for the approval in `spec.md` and `plan.md`. When Fernando approves, record it in both: a dated line in the "Change history" row of 2026-12-05 of `spec.md` (or "Clarifications") and in the plan header and section. Add `spec.md` to T023's "Layer and files".
+
+### P-17 · The search in T022 contradicts its own pin test
+
+T022 requires "a search of `src/` and `tests/` for `LIGHT_RED_BORDER`, `borderedCells` and `#b91c1c` finds nothing", and also a new test titled "RF-099: LIGHT_RED_BORDER, the border of a light red cell, is gone…" in `warning-colors.test.ts`. The test needs the name (to check that the export is absent), so the search cannot be empty. Reword: "no file imports or uses them, except the one test that checks `LIGHT_RED_BORDER` is not exported". `borderedCells` and `#b91c1c` can stay at "nothing".
+
+### P-18 · Old border text without a marker
+
+The Done-when and scenarios of T005, T006 and T008 carry "Superseded on 2026-12-05", and T020 and the US3 checkpoint too, so no scenario is left without a replacement (see the table below). Three places still describe the old border with no marker: the title of T006 («the light red cell's mandatory border»), the "Layer and files" of T006 («`LIGHT_RED_BORDER`, `borderWidth: 2`») and of T005 (`LIGHT_RED_BORDER` `#b91c1c`), and T005's "Existing tests updated here". They are history, but a reader of `tasks.md` alone could think they still apply. Add "(superseded on 2026-12-05 by T022)" to each, or accept that T022's list is the single source.
+
+### P-19 · `codex-review.md` is overwritten
+
+The file holds the first and second Codex runs of the original close, which `review.md` quotes by finding ID (F-C-01 to F-C-04). `scripts/review.sh` overwrites it. T023 should say that the previous content is kept: the findings are already copied into `review.md` (so only a note is needed), or the new run goes to a section of the same file. Decide before T023.
+
+### Checks with no finding
+
+| Check                                                                                                           | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec, plan and tasks agree with the request (fill only, edges are the grid line, risk accepted for the red row) | Yes. RF-099, the RF-062 note, D63/D80 "superseded", the Clarifications row, the plan section, the colours and contrast tables and T022 say the same thing; the figures 1.55, 1.22, 1.11 and 2.08 are right.                                                                                                                                                                                                                                              |
+| Every changed RF and E has T022 scenarios                                                                       | RF-099, RF-062, RF-095, E-043 and E-046 are in T022's title and "Done when"; E-043 and E-046 are drawn through `MatchGrid` (replacing T006 S1, S5, S6); RF-095 through `match-grid.lines.test.tsx` (T008 S1, S3). The Test designer writes the scenarios in phase 5 from that list.                                                                                                                                                                      |
+| No test weakened, none deleted without replacement                                                              | Every old border assertion is listed with its replacement: T005 S2, S3, S6, S7; T006 S1, S5, S6, S11; T008 S1, S3, S4; T020 line 3 and S2. The new ones are wider (`cellsOffGridLines()` over the whole grid, `GRID_LINES` equality, `borderWidth` 2 absent, three reds and their order). The eight test files in "Existing tests updated here" are exactly the test files that still mention the border today, plus `tests/support/warning-reading.ts`. |
+| Level Medium and no `src/domain/`                                                                               | Right: an existing behaviour changes, no domain code, no data, no text, no new dependency. `git status` shows only four spec files modified; the code still has the border, as expected before phase 6. Only `src/ui/` is planned. Spec 001 gets a dated note, as T002 did, and stays "Closed".                                                                                                                                                          |
+| "Before" explanation                                                                                            | Has What, How, Why (with discarded options), To learn, To check it and Pending, at the start of the plan section, as `AGENTS.md` asks. The orchestrator gives it in the chat with the approval request.                                                                                                                                                                                                                                                  |
+| Constitution, architecture, security                                                                            | The interface still reads only `isLightRed` (rule 16); no new text, no dependency; Security does not need to audit (no dependency, data, navigation or configuration).                                                                                                                                                                                                                                                                                   |
+| Texts and docs                                                                                                  | `es.json` has no word about the border (the legend says «Si la marcas, no descansará el mínimo del tramo.»), so no text changes. The only doc to change is `device-checklist.md` line 24, listed in T022. `summary.md` mentions are handled in T023.                                                                                                                                                                                                     |
+| T023 complete                                                                                                   | Has the full verification with mutation testing, Codex review, device test, `summary.md`, the PR and Fernando's merge, and says why Security and Maestro do not run (`e2e/002-red-row.yaml` finds P5 by its label, which does not change). Missing only what P-16 and P-19 say. The orchestrator also opens the PR with Auto-fix and asks about the merge (`CLAUDE.md`).                                                                                 |
+| `[DOUBT]`                                                                                                       | None open in the spec; the one question is P-15.                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+### Verdict (phase 4, change of 2026-12-05)
+
+No blocking finding. One Important finding (P-15) needs Fernando's answer before phase 5, and four minor ones (P-16 to P-19) can be fixed in the documents in one pass. When P-15 is answered and P-16 and P-17 are fixed, the spec, the plan and the tasks agree and phase 4 can be approved; then record the approval and start T022.
+
+**Outcome (2026-12-05).** P-15 answered by Fernando in the chat («Sí, apruebo»): the accepted risk also covers the white and grey rows, `#fee2e2` is kept and the device test of T023 judges it; recorded in RF-099, Clarifications and the plan. P-16 to P-19 fixed by the Planner in `plan.md` and `tasks.md`. Spec and plan of the change approved by Fernando, 2026-12-05 (chat, «Sí, apruebo»).
+
+### Stryker run of T022 (2026-12-05)
+
+T022 changes `tests/support/warning-reading.ts`, so rule 2 of the change applies: after the T022 commit (`60f4e33`), `npx stryker run --incremental --incrementalFile reports/stryker-incremental.json --force` ran on its own, with `ios/` and `android/` moved out of the working copy for the run and moved back afterwards.
+
+- **Result:** 840 mutants; **score 94.98 %** (490 killed, 21 timed out, 27 survived, 0 no coverage, 302 compile errors); threshold 80 % met; 6 min 18 s.
+- **Survivors:** the same 27 as in the close of spec 002 (table in "Verification" above) and as classified in spec 001: `bounded-flow.ts` 62:27, 62:72, 63:18, 64:20, 66:24, 91:18, 105:9, 108:16 (two); `column.ts` 48:5; `marking.ts` 68:7, 79:21 (two), 81:7, 103:7; `overtime.ts` 11:7; `player-order.ts` 21:12; `rule-feasibility.ts` 12:7 (two); `undo.ts` 32:45, 97:8, 97:33, 98:8, 98:33, 105:7, 112:9, 123:20.
+- **New survivors: none**, so no finding. Against the close run, one mutant moved from "timed out" to "killed" (489/22 then, 490/21 now); timeouts depend on the machine's load.
+
+### Verification (phase 7)
+
+- **Date and commit:** 2026-12-05, on `002-light-red-without-border` at `1ed182c` (the working tree was clean before the run). It is the verification of T023, after T022 (`60f4e33`).
+- **Command:** `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, as at the close of a spec. `ios/` and `android/` were moved out of the working copy for the run and moved back afterwards (Stryker fails copying `ios/Pods`). `.expo/types/router.d.ts` stayed away on purpose (a stale copy breaks the typecheck of `tests/app/not-found.test.tsx`). Both native folders are back in place and the working tree is clean.
+- **Result:** exit 0, "All checks passed". **Verdict: green.**
+
+| Stage                                     | Result                                                                                                                                                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types (`tsc --noEmit`)                    | passed                                                                                                                                                                                                         |
+| Lint (`eslint . --max-warnings 0`)        | passed                                                                                                                                                                                                         |
+| Format (`prettier --check .`)             | passed                                                                                                                                                                                                         |
+| Focused or skipped tests                  | none                                                                                                                                                                                                           |
+| Tests (`jest --ci --coverage`)            | **437 of 437 suites, 5239 of 5239 tests passed** (close of spec 002, T021: 437 suites, 5222 tests; F-C-06)                                                                                                     |
+| Coverage (global, all of `src/`)          | statements 98.91 % (2095/2118), branches 95.90 % (1008/1051), functions 98.84 % (686/694), lines 99.16 % (1889/1905). Close: 98.90 %, 95.95 %, 98.84 %, 99.15 %                                                |
+| Traceability (`check-traceability.mjs`)   | OK, 4 specs checked                                                                                                                                                                                            |
+| Database (`drizzle-kit check`)            | "Everything's fine"                                                                                                                                                                                            |
+| Expo Doctor                               | 20/20 checks passed                                                                                                                                                                                            |
+| Mutation testing (Stryker, `src/domain/`) | ran (forced); 840 mutants, 1220 tests, 26 files; **score 94.98 %** (491 killed, 20 timed out, 27 survived, 0 no coverage, 302 compile errors); threshold 80 % met; 5 min 46 s. Close: 489 killed, 22 timed out |
+| Dependencies (`npm audit`, `osv-scanner`) | passed (`check-npm-audit.mjs`: no unapproved high or critical advisories; osv-scanner: "No issues found", 14 advisories filtered by the approved list in `osv-scanner.toml`)                                   |
+| Secrets (`gitleaks`)                      | no leaks found (408 commits scanned)                                                                                                                                                                           |
+| Static analysis (`semgrep`)               | passed, no findings                                                                                                                                                                                            |
+
+**Mutation survivors compared with the close of spec 002 (`## Verification (phase 7)` above) and with spec 001.** The 27 survivors are the same 27 mutants, one by one, in the same files and lines: `bounded-flow.ts` 62:27, 62:72, 63:18, 64:20, 66:24, 91:18, 105:9, 108:16 (two); `column.ts` 48:5; `marking.ts` 68:7, 79:21 (two), 81:7, 103:7; `overtime.ts` 11:7; `player-order.ts` 21:12; `rule-feasibility.ts` 12:7 (two); `undo.ts` 32:45, 97:8, 97:33, 98:8, 98:33, 105:7, 112:9, 123:20.
+
+**New survivors: none.** The change touches only `src/ui/` and `tests/support/warning-reading.ts`, so the domain figures are the ones of the close. The mutants that timed out or were killed moved by one or two between runs, as in the T022 run; this depends on the machine's load.
+
+**Not covered by this verification:** the Maestro flows (run in phase 9 on Release builds, with the output recorded in this section by the orchestrator), the Codex review (`scripts/review.sh`, a later step of T023), and the device test (section 3 of `device-checklist.md`, E-043 and E-046, by Fernando).
+
+### Codex review (phase 8)
+
+Source: `codex-review.md` in this folder, reviewed at commit `dc7735f` (`git diff main...HEAD`, run 2026-12-05 21:50). The review is by Codex; severities are as Codex gave them. Blocking findings: none. Important findings: none.
+
+Codex's sandbox could not start Jest (read-only cache write denied), so the phase 7 verification above stands as recorded. Codex re-ran the TypeScript check, ESLint on the changed files, Prettier, traceability, the focused or skipped test scan, the diff whitespace check and the in-memory production checks (18 cell-style combinations, 12 row backgrounds, grid edges and warning exports).
+
+### F-C-05 · The summary still describes the removed border · MINOR
+
+- **Where:** `specs/002-match-screen-improvements/summary.md:7` and `:16`
+- **What:** the summary says light red cells keep a 2-point dark red border, and line 16 still lists `LIGHT_RED_BORDER`. Both contradict T022.
+- **Fix suggested by Codex:** add the dated change section planned in T023, update both descriptions, and record the accepted contrast risk and the outstanding device check.
+- **Status:** Fixed in T023 (2026-12-05): `summary.md` has the section "Change of 2026-12-05", with the accepted contrast risk and the device test, and dated notes on the US3 bullet and on the `LIGHT_RED_BORDER` mention.
+
+### F-C-06 · The verification report labels an earlier run as the closing baseline · MINOR
+
+- **Where:** `specs/002-match-screen-improvements/review.md:451`
+- **What:** the line gives the original close as 435 suites and 5,207 tests. The section "Close (T021)" records 437 suites and 5,222 tests.
+- **Fix suggested by Codex:** use the final closing figures, or label 435 suites and 5,207 tests explicitly as the earlier phase 7 run.
+- **Status:** Fixed in T023 (2026-12-05): the line now gives the close of T021, 437 suites and 5,222 tests.
+
+### Verdict (phase 8, Codex, change of 2026-12-05)
+
+No blocking and no important finding. Two MINOR findings (F-C-05, F-C-06), both documentation. No repository files were changed by the review. T023's device check (E-043 and E-046) remains pending; this review does not certify it.
+
+### Security and Maestro (change of 2026-12-05)
+
+- **Security does not audit.** The change touches no dependency, data, navigation or configuration: only `src/ui/grid/row-colors.ts`, `src/ui/theme/warning-colors.ts`, their tests and the documents. The glob advisory found on the way was handled apart, with its own Security audit, as SMALL-22 (PR rekeny/planificador-periodos#51).
+- **Maestro does not run.** No flow in `e2e/` asserts a colour or a border (Maestro cannot read colours), and no flow changed; `e2e/002-red-row.yaml` proves P5 by its label «Juan, P5: casilla vacía», which did not change.
+
+### Device test (T023)
+
+- **Date and build:** 2026-12-05, 5th-generation iPad (iPad6,11, iPadOS 16.7.16), Release build of commit `efc263d` (`xcodebuild` with the developer team, installed with `ideviceinstaller`). Checked by Fernando.
+- **Section 3 of `device-checklist.md`:** E-043, Juan's whole row red and his P5 recognisable by its paler fill alone, with the thin grey edges and no dark red border; E-046, his P4 and P5 easy to spot in a white row and in a grey row; the grey lines visible inside the red row; number, name, «J 5 · D 1» and the X easy to read. Result: all pass («Todo se ve bien», Fernando, 2026-12-05, chat). No finding.
+- **Not checked:** an Android phone (optional in T023); the rest of `device-checklist.md` belongs to T020, waived on 2026-12-04.

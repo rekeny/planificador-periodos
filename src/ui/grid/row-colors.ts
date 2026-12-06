@@ -2,11 +2,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 
 import type { CellView } from "@/state/match-view-grid";
 import { GRID_LINE, ROW_BASE, ROW_SHADE } from "@/ui/theme/grid-colors";
-import {
-  LIGHT_RED,
-  LIGHT_RED_BORDER,
-  RED_ROW,
-} from "@/ui/theme/warning-colors";
+import { LIGHT_RED, RED_ROW } from "@/ui/theme/warning-colors";
 
 /** The background of a row: red when it is in red (RF-098), else base and shade alternate from the first row (RF-095). */
 export function rowBackground(index: number, isInRed: boolean): string {
@@ -23,16 +19,13 @@ export const GRID_LINES: ViewStyle = {
   borderColor: GRID_LINE,
 };
 
-/** The colours of a cell: the row's, or the light red fill with its mandatory 2-point border (RF-099). No size. */
+/** The colours of a cell: the row's, or the light red fill; every cell has the same grid lines and no border of its own (RF-099, RF-095). No size. */
 export function cellStyle(
   cell: CellView,
   rowBackgroundColor: string,
 ): StyleProp<ViewStyle> {
-  return cell.isLightRed
-    ? {
-        backgroundColor: LIGHT_RED,
-        borderWidth: 2,
-        borderColor: LIGHT_RED_BORDER,
-      }
-    : { backgroundColor: rowBackgroundColor, ...GRID_LINES };
+  return {
+    backgroundColor: cell.isLightRed ? LIGHT_RED : rowBackgroundColor,
+    ...GRID_LINES,
+  };
 }

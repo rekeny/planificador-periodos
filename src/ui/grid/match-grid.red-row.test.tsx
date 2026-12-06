@@ -2,7 +2,8 @@
 // row, from the player column to the last overtime, through the assembled grid and the real view
 // (buildMatchView). Read as tests/support/warning-reading.ts describes: the row's colour is the
 // background of the name's row in the player column (`rowBackgroundOf`) and of every cell's pressable;
-// a light red cell keeps its own fill and its 2-point `LIGHT_RED_BORDER`; the text is `GRID_TEXT`.
+// a light red cell keeps its own fill and, as every other cell, only the grid line (T022, 2026-12-05,
+// RF-099: no border of its own, `cellsOffGridLines()` is empty); the text is `GRID_TEXT`.
 import "@/i18n";
 import {
   fireEvent,
@@ -21,8 +22,8 @@ import { gridWith, viewOf } from "../../../tests/support/match-view-grid";
 import { JUAN, marksIn } from "../../../tests/support/match-view-warnings";
 import {
   backgroundOf,
-  borderedCells,
   cellsOf,
+  cellsOffGridLines,
   colourOf,
   headerMarks,
   lightRedCells,
@@ -63,7 +64,7 @@ const styleOf = (node: ReturnType<typeof screen.getByText>) =>
 afterEach(async () => restoreWindow());
 
 describe("match grid, row in red", () => {
-  it("RF-098 RF-099 E-043: Juan's row is RED_ROW in the player column and in every cell, his P5 excepted; his P5 is light red with the 2-point border; no other row is red", async () => {
+  it("RF-098 RF-099 E-043: Juan's row is RED_ROW in the player column and in every cell, his P5 excepted; his P5 is light red with the grid lines of every cell; no other row is red", async () => {
     await drawn(E043);
     expect(redPlayers()).toEqual(["Jugador 1"]);
     expect(rowOf(1)).toBe(RED_ROW);
@@ -76,7 +77,7 @@ describe("match grid, row in red", () => {
       ["P6", RED_ROW],
     ]);
     expect(lightRedCells()).toEqual(["Jugador 1, P5"]);
-    expect(borderedCells()).toEqual(["Jugador 1, P5"]);
+    expect(cellsOffGridLines()).toEqual([]);
     for (let n = 2; n <= 10; n += 1) {
       expect(rowOf(n)).not.toBe(RED_ROW);
       for (const [, colour] of cellColours(n)) {
@@ -152,27 +153,27 @@ describe("match grid, row in red", () => {
     expect(rowOf(1)).not.toBe(RED_ROW);
   });
 
-  it("RF-098 RF-099 E-046: after Juan's P4 is emptied his row is not red and his P4 and P5 are light red with the same 2-point border", async () => {
+  it("RF-098 RF-099 E-046: after Juan's P4 is emptied his row is not red and his P4 and P5 are light red with the grid lines of every cell", async () => {
     await drawn(E046);
     expect(redPlayers()).toEqual([]);
     expect(redCells()).toEqual([]);
     expect(lightRedCells()).toEqual(["Jugador 1, P4", "Jugador 1, P5"]);
-    expect(borderedCells()).toEqual(["Jugador 1, P4", "Jugador 1, P5"]);
+    expect(cellsOffGridLines()).toEqual([]);
   });
 
   it.each([
     ["E-046", 2, E046],
     ["E-043", 1, E043],
   ] as const)(
-    "RF-099 %s: exactly the light red cells have the 2-point border, %i of them, and no other cell has a border of that width or colour",
+    "RF-099 %s: no cell has a border of its own: every cell, the %i light red ones included, has the grid lines, and none has borderWidth 2",
     async (_example, expected, source) => {
       await drawn(source);
-      expect(borderedCells()).toHaveLength(expected);
-      expect(borderedCells()).toEqual(lightRedCells());
+      expect(lightRedCells()).toHaveLength(expected);
+      expect(cellsOffGridLines()).toEqual([]);
       const wide = screen
         .getAllByRole("button")
         .filter((cell) => styleOf(cell).borderWidth === 2);
-      expect(wide).toHaveLength(expected);
+      expect(wide).toEqual([]);
     },
   );
 
@@ -206,7 +207,7 @@ describe("match grid, row in red", () => {
       PR1: RED_ROW,
     });
     expect(lightRedCells()).toEqual(["Jugador 1, P5"]);
-    expect(borderedCells()).toEqual(["Jugador 1, P5"]);
+    expect(cellsOffGridLines()).toEqual([]);
     expect(Object.keys(headerMarks()).sort()).toEqual([
       "P1",
       "P2",

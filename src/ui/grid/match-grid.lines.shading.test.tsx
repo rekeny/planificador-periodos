@@ -16,8 +16,8 @@ import { gridWith, viewOf } from "../../../tests/support/match-view-grid";
 import { JUAN, marksIn } from "../../../tests/support/match-view-warnings";
 import {
   backgroundOf,
-  borderedCells,
   cellsOf,
+  cellsOffGridLines,
   headerMarks,
   lightRedCells,
   redCells,
@@ -76,7 +76,7 @@ describe("match grid, alternating shading (RF-095)", () => {
   it("RF-096 E-047: no cell or row is light red or red, only P5 shows «!»", async () => {
     await drawn(E007);
     expect(lightRedCells()).toEqual([]);
-    expect(borderedCells()).toEqual([]);
+    expect(cellsOffGridLines()).toEqual([]);
     expect(redCells()).toEqual([]);
     expect(redPlayers()).toEqual([]);
     expect(headerMarks()).toEqual({ P5: "!" });
@@ -115,7 +115,7 @@ const second = () => cellsOf(nameOf(2));
 const colourOfCell = (cell: Host) => backgroundOf(cell);
 
 describe("match grid, a row in red and the shading", () => {
-  it("RF-098 RF-095: a player in the second row is RED_ROW in the column and the cells, and when he stops the row goes back to ROW_SHADE, not to white", async () => {
+  it("RF-098 RF-099 RF-095: a player in the second row is RED_ROW in the column and the cells, and when he stops the row goes back to ROW_SHADE, not to white", async () => {
     const [red, calm] = grids();
     const { rerender } = await drawn(red);
     expect(backgroundOf(rowBox(2))).toBe(RED_ROW);
@@ -127,6 +127,8 @@ describe("match grid, a row in red and the shading", () => {
       LIGHT_RED,
       RED_ROW,
     ]);
+    // T022 (RF-099): the light red cell in the red row has the grid lines, like every cell of the grid.
+    expect(cellsOffGridLines()).toEqual([]);
     expect(backgroundOf(rowBox(1))).toBe(ROW_BASE);
     expect(backgroundOf(rowBox(3))).toBe(ROW_BASE);
     await rerender(
@@ -145,6 +147,9 @@ describe("match grid, a row in red and the shading", () => {
       LIGHT_RED,
       ROW_SHADE,
     ]);
+    // T022 (RF-099): the two light red cells of the grey row have the grid lines and no border of their own.
+    expect(lightRedCells()).toHaveLength(2);
+    expect(cellsOffGridLines()).toEqual([]);
   });
 });
 

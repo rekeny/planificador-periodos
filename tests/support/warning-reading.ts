@@ -1,10 +1,10 @@
 // What the warning tests read from a rendered grid. This file holds no test calls.
-// How the warnings are drawn (spec 001 T059, changed by spec 002 T006; the accessible labels of the
-// cells, the header titles «P1» and the counters stay as T054/T083 fixed them):
-//   - colours: `src/ui/theme/warning-colors.ts` exports `LIGHT_RED`, `LIGHT_RED_BORDER` and `RED_ROW`
-//     (and `WARNING_BANNER`). A light red cell is the cell's own pressable (role button) with
-//     `backgroundColor: LIGHT_RED` and, always, `borderWidth: 2` and `borderColor: LIGHT_RED_BORDER`
-//     in its flattened style (RF-099). A player in red is a whole row (RF-098): the part of the
+// How the warnings are drawn (spec 001 T059, changed by spec 002 T006 and T022; the accessible labels
+// of the cells, the header titles «P1» and the counters stay as T054/T083 fixed them):
+//   - colours: `src/ui/theme/warning-colors.ts` exports `LIGHT_RED`, `RED_ROW` and `WARNING_BANNER`. A
+//     light red cell is the cell's own pressable (role button) with `backgroundColor: LIGHT_RED` in its
+//     flattened style and no border of its own: its edges are the grid line of every cell, 1 point right
+//     and bottom in `GRID_LINE` and 0 top and left (RF-099, RF-095; `cellsOffGridLines`). A player in red is a whole row (RF-098): the part of the
 //     player column holding the name has `backgroundColor: RED_ROW` on the name's own View (the
 //     nearest ancestor of the name Text that has a background) and every cell of the row, free periods
 //     and overtimes included, has `backgroundColor: RED_ROW` on its pressable, except a light red
@@ -26,11 +26,8 @@ import { screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import type { LegendItem } from "@/domain/legend";
-import {
-  LIGHT_RED,
-  LIGHT_RED_BORDER,
-  RED_ROW,
-} from "@/ui/theme/warning-colors";
+import { GRID_LINE } from "@/ui/theme/grid-colors";
+import { LIGHT_RED, RED_ROW } from "@/ui/theme/warning-colors";
 
 /** What a screen reader adds to the name of a player in red (RF-111, `grid.playerInRedLabel`). */
 export const PLAYER_IN_RED_LABEL = "no cumple la regla del tramo";
@@ -83,11 +80,26 @@ export const lightRedCells = (): string[] =>
 export const redCells = (): string[] =>
   cellsWhere((cell) => backgroundOf(cell) === RED_ROW);
 
-/** The cells with the 2-point dark red border of a light red cell (RF-099), sorted. */
-export const borderedCells = (): string[] =>
+/**
+ * The cells whose edges are not exactly the grid line of every cell (RF-099, RF-095), sorted: 1 point on
+ * the right and at the bottom in `GRID_LINE`, 0 on the top and the left. An edge is read from its own
+ * key or, failing that, from `borderWidth` / `borderColor`. Empty when no cell has a border of its own.
+ */
+export const cellsOffGridLines = (): string[] =>
   cellsWhere((cell) => {
     const style = flat(cell);
-    return style.borderWidth === 2 && style.borderColor === LIGHT_RED_BORDER;
+    const width = (side: string) =>
+      Number(style[`border${side}Width`] ?? style.borderWidth ?? 0);
+    const colour = (side: string) =>
+      style[`border${side}Color`] ?? style.borderColor;
+    return !(
+      width("Right") === 1 &&
+      width("Bottom") === 1 &&
+      width("Top") === 0 &&
+      width("Left") === 0 &&
+      colour("Right") === GRID_LINE &&
+      colour("Bottom") === GRID_LINE
+    );
   });
 
 /** The cells of one player, in tree order, by the name in their labels, as «Jugador 1». */
