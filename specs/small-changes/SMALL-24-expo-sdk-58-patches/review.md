@@ -64,3 +64,50 @@ Nothing else in the lockfile changed (the diff is only these version lines and t
 - The Security audit of the lockfile (new entries checked against registry checksums, publishers and install scripts; `redirectSystemPath` guard with `expo-router` 58.0.35) is phase 8, not part of this verification.
 - The Codex review and the device or simulator checks listed in `form.md` are not part of this verification.
 - Maestro flows are not run here (phase 9).
+
+## Security (phase 8, 2026-12-10)
+
+Audited commit `1b99c0e` against `main`. **Verdict: no blocking or important finding; two minor ones.**
+
+### Lockfile against the npm registry
+
+- The 67 added or changed entries (61 distinct `name@version`) have the `integrity` and `resolved` values that the registry publishes. All resolve to `registry.npmjs.org`.
+- `npm audit signatures`: 1515 installed packages with verified registry signatures, 451 with verified attestations.
+- Provenance: the digest of each attested new or changed version matches the lockfile, and the source repositories are the expected ones (`expo/expo` branch `sdk-58`, `react/react-native`, `react/metro`, `babel/babel`, `software-mansion/react-native-screens`, `expo/multitars`, `kitten/fetch-nodeshim`). No version lost provenance or trusted publishing that the previous one had.
+- Without provenance, as their previous versions: `@expo/ws-tunnel`, `ws`, `accepts`, `negotiator`, `flow-parser`, `flow-estree` and the old packages whose entry only gained the `dev` and `peer` flags.
+- `accepts` 1.3.9 and `negotiator` 0.6.5 have a newer publisher than `accepts` 1.3.8 and `negotiator` 0.6.3 (`blakeembrey`, who also published `negotiator` 0.6.4). The diffs are small and match the package: no new `require`, network or process use.
+- Licences unchanged (MIT; BSD-3-Clause for `@react-native/debugger-frontend`).
+- Install scripts: none in any added or changed entry. The list of entries with `hasInstallScript` in the whole lockfile is the same before and after (`esbuild` ×3, `@parcel/watcher`, `fsevents`).
+
+### The 5 added and 17 removed entries
+
+- **Removed:** `main` had Metro split in two. The root `metro` family was 0.87.1 while the root `metro-config` and `metro-runtime` were 0.87.3, so each needed nested copies of the other (15 entries under `metro-config/node_modules/`, 2 under `metro/node_modules/`). The root family is now 0.87.3 and the 17 copies are deduplicated.
+- **Added:** `react-native` 0.88.2, `expo-router`, `@expo/metro-config`, `@expo/cli` and `@react-native/metro-config` ask for exactly 0.88.2 of `js-polyfills` or `normalize-colors`. The root copies stay at 0.88.1 because `@expo/prebuild-config`, `expo-system-ui` and `@react-native/jest-preset` (development) still ask for 0.88.1, so the 0.88.2 copies are nested.
+- `micromatch`, `braces`, `fill-range`, `to-regex-range`, `is-number` and `picomatch` only gain the `dev` and `peer` flags: `metro-file-map` 0.87.3 no longer depends on `micromatch`.
+
+### The guard in `src/app/+native-intent.ts`
+
+It still holds with the installed `expo-router` 58.0.35 (its `build/` is identical to the registry tarball).
+
+- `build/link/linking.js` is unchanged: for a link received by the running app it calls `redirectSystemPath` with `initial: false` and passes the result to the navigator only `if (href)`, so `null` is dropped. `useLinking.native.js` is unchanged too.
+- `build/getLinkingConfig.js` changed only the starting link: it still calls the guard with `initial: true`.
+- 58.0.35 changelog, [#54867](https://github.com/expo/expo/pull/54867): the router now skips `redirectSystemPath` when a redirect of the `expo-router` config plugin leads to an external address. The app configures no `redirects` (`app.json`, `app.config.js`), so this path, and the new `openInitialExternalRedirect`, never run. If redirects are ever added, the guard must be reviewed.
+- #54358 moved `expo-router/_ctx`, which is what loads `+native-intent.ts` in the app. Transpiling the new `_ctx/_ctx.ios.js` and `_ctx.android.js` with the project's Babel preset gives a `sync` context over `src/app` that includes `+native-intent`.
+- `tests/app/links-while-running.test.tsx` and `tests/app/match-screen.lock.leave.test.tsx` re-run with the installed router: 25 tests pass.
+
+### Permissions, manifest, `Info.plist` and native code
+
+- The prebuild template inside `expo` differs only in version numbers.
+- The library manifests of `react-native-screens` (empty) and of the AARs of `expo-router`, `@expo/ui`, `expo-file-system` and `expo-status-bar` declare the same permissions and components as before. `react-native-screens` 4.31.0 adds no Gradle dependency, no podspec change and no privacy manifest; its new `Package.swift` and `spm/` are for Swift Package Manager.
+- `react-native` 0.88.2 changes no manifest or `Info.plist`. The pod `React-RuntimeApple` now depends on the local pod `Yoga`.
+- Read from the folders that the orchestrator prebuilt today: `AndroidManifest.xml` keeps `allowBackup="false"`, the two backup XML files (9 and 18 exclusions) and the four `tools:node="remove"` permissions; the only other permission is `INTERNET`, expected without `APP_VARIANT=production`. `Info.plist` holds the schemes and the dev-client keys already known. `AppDelegate.swift` has the backup exclusion block once, before `let delegate = ReactNativeDelegate()`.
+- **Not checked here:** the merged Android manifest and the built `Info.plist`, because the builds had not finished. The release checklist of `docs/security.md` asks for them again after every Expo upgrade, before publishing.
+
+### Other checks
+
+`npm audit` (through `scripts/check-npm-audit.mjs`): no unapproved high or critical advisory. `osv-scanner`: no issues beyond the 14 already excepted. `gitleaks`: no leaks. No change in `src/`, `app.json`, `app.config.js`, `plugins/`, `scripts/` or `.github/`.
+
+### Findings
+
+- **SEC-S24-1 (minor): some transitive versions are hours or one day old.** `npx expo install --fix` also resolved `@expo/ws-tunnel` 2.1.2 (published 2026-12-10 12:00 UTC, by hand, without provenance), `ws` 8.23.2 (2026-12-09, without provenance), `multitars` 1.0.5 and `fetch-nodeshim` 0.4.12 (2026-12-09, both with provenance). The form only lists the age of the six direct packages (2026-12-04 to 12-08). All four come only through `@expo/cli` (development tooling, not in the app's JavaScript or native code), their publishers are those of the previous versions and their diffs show no new `require`, address or process use. Residual risk, the same kind accepted in earlier rounds; no change asked.
+- **SEC-S24-2 (minor): no automated test covers how the app loads the guard.** The Jest tests use their own route context, not `expo-router/_ctx`, which this version rewrote. The static check above is positive. To close it, on each development build send `planificadorperiodos://matches/<another id>` to the running app, with the grid locked and unlocked, and check that the screen does not change (the form already plans the locked case).
