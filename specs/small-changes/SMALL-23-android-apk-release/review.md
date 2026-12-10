@@ -6,21 +6,21 @@
 
 **Result: red at Expo Doctor, for a network reason. The run stopped there (exit 1), so the steps after it were run one by one, as `scripts/verify.sh` runs them.** Every step that ran here passed, except the two that could not reach their hosts from this cloud session (Expo Doctor, Semgrep) and osv-scanner, which could not query its database. None of the failures comes from the code. Each one must be confirmed by the GitHub Actions run of the PR, which runs `scripts/verify.sh` on a machine with network access.
 
-| Step (as in `scripts/verify.sh`)            | Result here                | Why                                                                                                       |
-| ------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Types (`tsc --noEmit`)                      | Passed                     |                                                                                                           |
-| Lint (`eslint . --max-warnings 0`)          | Passed                     |                                                                                                           |
-| Format (`prettier --check .`)               | Passed                     | "All matched files use Prettier code style!"                                                              |
-| Focused or skipped tests                    | Passed                     |                                                                                                           |
-| Tests and coverage (`jest --ci --coverage`) | Passed                     | 440 suites, 5331 tests, all passed                                                                        |
-| Traceability                                | Passed                     | "Traceability OK (4 specs checked)."                                                                      |
-| Database schema and migrations              | Passed                     | `drizzle-kit check`: "Everything's fine"                                                                  |
-| Expo Doctor (`expo-doctor@1.21.6`)          | **2 of 20 failed, network** | Needs exp.host and the Expo directory API; this session cannot reach them (see below)                     |
-| Mutation testing                            | Skipped by the script      | `src/domain/` has no change since `origin/main` (merge-base `6118d5d`), so `FORCE_MUTATION` was not needed |
-| Dependencies: `npm audit` + `check-npm-audit.mjs` | Passed (run by hand)  | "npm audit: no unapproved high or critical advisories." Exit 0                                           |
-| Dependencies: `osv-scanner`                 | **Could not run here, network** | `api.osv.dev` is blocked, so it found nothing to check; its "0 known vulnerabilities" is not valid       |
-| Secrets (`gitleaks git`)                    | Passed (run by hand)       | "233 commits scanned", "no leaks found", exit 0                                                           |
-| Static analysis (`semgrep`)                 | **Could not run here, network** | `semgrep.dev` is blocked, so the rule packs `p/typescript`, `p/react`, `p/secrets` could not be downloaded |
+| Step (as in `scripts/verify.sh`)                  | Result here                     | Why                                                                                                        |
+| ------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Types (`tsc --noEmit`)                            | Passed                          |                                                                                                            |
+| Lint (`eslint . --max-warnings 0`)                | Passed                          |                                                                                                            |
+| Format (`prettier --check .`)                     | Passed                          | "All matched files use Prettier code style!"                                                               |
+| Focused or skipped tests                          | Passed                          |                                                                                                            |
+| Tests and coverage (`jest --ci --coverage`)       | Passed                          | 440 suites, 5331 tests, all passed                                                                         |
+| Traceability                                      | Passed                          | "Traceability OK (4 specs checked)."                                                                       |
+| Database schema and migrations                    | Passed                          | `drizzle-kit check`: "Everything's fine"                                                                   |
+| Expo Doctor (`expo-doctor@1.21.6`)                | **2 of 20 failed, network**     | Needs exp.host and the Expo directory API; this session cannot reach them (see below)                      |
+| Mutation testing                                  | Skipped by the script           | `src/domain/` has no change since `origin/main` (merge-base `6118d5d`), so `FORCE_MUTATION` was not needed |
+| Dependencies: `npm audit` + `check-npm-audit.mjs` | Passed (run by hand)            | "npm audit: no unapproved high or critical advisories." Exit 0                                             |
+| Dependencies: `osv-scanner`                       | **Could not run here, network** | `api.osv.dev` is blocked, so it found nothing to check; its "0 known vulnerabilities" is not valid         |
+| Secrets (`gitleaks git`)                          | Passed (run by hand)            | "233 commits scanned", "no leaks found", exit 0                                                            |
+| Static analysis (`semgrep`)                       | **Could not run here, network** | `semgrep.dev` is blocked, so the rule packs `p/typescript`, `p/react`, `p/secrets` could not be downloaded |
 
 ### Expo Doctor (network)
 
@@ -81,3 +81,83 @@ Tests:       5331 passed, 5331 total
 - **Green:** types, lint, format, focused tests, Jest (440 suites, 5331 tests), traceability, database, npm audit, gitleaks, Mutation (skipped: no domain change).
 - **Not confirmed here (network):** Expo Doctor (2 of 20 checks), osv-scanner, Semgrep. The verification is not complete until the GitHub Actions run of the PR is green on these three.
 - **Blocking failures found in the code:** none.
+
+## Security (phase 8)
+
+2026-12-10, Security role, `git diff main...HEAD` of branch `claude/laughing-mayer-nr1xom` against the "Audit of each change" list of `docs/security.md`. The change touches configuration (`eas.json`, a comment in `app.config.js`) and documentation. No dependency is added and no file in `src/` changes.
+
+**Result: no BLOCKING finding. 3 IMPORTANT and 4 MINOR.** The three IMPORTANT ones are documentation or `.gitignore` gaps around the signing key and the install instructions, cheap to fix before the first APK is shared.
+
+### What was checked and holds
+
+- **The `production` profile gives the hardened build.** `eas.json` lines 7 to 11: `env.APP_VARIANT` is exactly `"production"`, no `developmentClient`, `android.buildType: "apk"`, `autoIncrement: true`. EAS applies the profile `env` while it evaluates `app.config.js` (on the CLI and on the build worker), and `app.config.js` reads `process.env.APP_VARIANT` at every call and compares it with `!== "production"`. The `android.permission.INTERNET` block, `addGeneratedScheme: false` and the ATS replacement then apply. `app.config.js` changed only in its header comment (no code change, lines 9 to 11).
+- **The tests would catch a profile that ships INTERNET.** `tests/plugins/eas-profile-checks.ts` resolves `extends` and per-platform `android.env` / `ios.env` overrides and requires exactly `"production"` for every profile that does not set `developmentClient: true`. Covered by `eas-production-profile-variant.test.ts` (missing env, wrong value, child dropping env, chains, cycles, a profile named "development" without the flag) and `eas-production-profile-platform.test.ts` (platform overrides, `buildType`, `autoIncrement`, `developmentClient`, missing `cli` block). They read the real `eas.json`. The `INTERNET` block itself is already tested in `tests/plugins/blocked-permissions-config.test.ts`. See SEC-S23-5 for what they do not cover.
+- **No secret in the repository.** The diff has no keystore, password or token. `git ls-files` shows no `credentials.json`, keystore or `.env` file. gitleaks was green in the verification. `.gitignore` already covers `*.jks`, `*.p12`, `*.p8`, `*.key`, `*.pem`, `*.mobileprovision` (see SEC-S23-1 for what it does not).
+- **`cli.requireCommit: true`** (`eas.json` line 5) is a valid key of `@expo/eas-json` 28.2.0 and makes EAS refuse a dirty tree. It does not prove the commit is pushed (SEC-S23-4).
+- **`npx eas-cli@28.2.0`** (`docs/release.md` line 5 and all commands). Checked on the npm registry on 2026-12-10: the version exists and is the current `latest`; it was published on 2026-12-05 by the Expo maintainers; it carries a SLSA provenance attestation; it declares no `preinstall`, `install` or `postinstall` script; its direct dependencies are mostly exact versions. Keeping it out of `package.json` keeps its tree out of `npm audit` and OSV-Scanner, as ADR-009 says; the cost is that nothing scans it (SEC-S23-6).
+- **Permissions, backup, state, data:** `app.json` is unchanged, so `allowBackup: false`, the four blocked permissions and the backup-exclusion plugin stay. No network call, no data in logs, no route, no database or navigation change.
+- **Workflows:** untouched.
+- **Commands run here:** `npm view eas-cli` (registry only). `npm audit`, osv-scanner, gitleaks and Semgrep results are those of the verification section above (osv-scanner and Semgrep still to be confirmed by the GitHub Actions run).
+
+### Findings
+
+**SEC-S23-1 · IMPORTANT · `.gitignore` does not cover the files EAS writes when credentials are downloaded**
+
+- File: `/home/user/planificador-periodos/.gitignore` (native block, lines 14 to 19) and `docs/release.md` lines 32 to 38.
+- `eas credentials` can write `credentials.json` (plain text: keystore path, keystore password, key alias, key password) and the keystore under `credentials/android/`, and a keystore saved by hand often ends as `*.keystore`. `.gitignore` covers `*.jks` only, so `credentials.json` and `*.keystore` would show up as untracked files. With `cli.requireCommit: true`, EAS complains about an unclean tree, which pushes whoever sees it toward `git add -A`. A committed `credentials.json` on a public repository (`rekeny/planificador-periodos`) exposes the key of every coach's installation, and a force-push does not undo it. gitleaks scans after the commit, not before.
+- Fix: add to `.gitignore` `credentials.json`, `credentials/`, `*.keystore` and `*.pfx`. Add to the backup step of `docs/release.md` that the downloaded files must be moved out of the repository folder at once, and that `git status` must be clean afterwards.
+
+**SEC-S23-2 · IMPORTANT · The keystore backup instructions are not enough to restore the key, and the account that holds it is not protected**
+
+- File: `docs/release.md` lines 32 to 38 and 93 to 95; `docs/security.md` line 45 (backup item).
+- The loss of the key is the one irreversible failure of this change (ADR-009, Consequences). The guide says to "download the keystore" and keep "its passwords", but:
+  - it does not say that the CLI prints three values that are needed together with the file (keystore password, key alias, key password) and that the file alone is useless;
+  - it does not say where the file lands (the current folder, which is the repository, see SEC-S23-1);
+  - it does not ask to check the backup (`keytool -list -keystore <file>` opens it with the password) nor to keep two copies in different places;
+  - it does not record the certificate fingerprint of the first APK (`apksigner verify --print-certs app.apk`, SHA-256), so "check that the build used the keystore of the first build" (line 95) has nothing to compare with;
+  - the Expo account holds the key and starts every build, so a taken-over account can sign an APK that every coach's phone accepts as an update. Nothing asks for two-factor authentication on the Expo and GitHub accounts.
+- Fix: extend step 4 of "Once" with the three values, "move the file out of the repository", the `keytool -list` check and two copies. Add the SHA-256 of the signing certificate to the first row of "Published versions" (or a line under it) and the same check to "Each release" step 5. Add "turn on two-factor authentication on the Expo and GitHub accounts" to "Once". Add the same to the backup item of `docs/security.md`.
+
+**SEC-S23-3 · IMPORTANT · The instructions for the coaches leave "install unknown apps" on and say nothing about where the APK comes from**
+
+- File: `docs/release.md` lines 84 to 91 and line 66 ("Share the APK with the coaches").
+- Coaches are told to allow their messaging or files app to install unknown apps, and never to turn it off again. That permission stays for every file that app ever opens. The only thing that tells a coach the file is genuine is that Fernando sent it, and the guide does not say so, nor how to share it without it being swapped (a shared folder open to anyone with the link). The app holds children's names. Android may also show a Play Protect warning for an app from an unknown developer, and a coach who has not been told to expect it will either give up or learn to tap through such warnings.
+- Fix: in "What to tell the coaches" add: turn "install unknown apps" off again for that app after installing; install only a file that Fernando sent to you directly, and ask him if in doubt; do not forward the APK; a Play Protect "unknown developer" notice is expected for this app and Fernando can confirm it. In step 8, share only through a direct message or a folder shared with named people, never an open link. Optionally publish the SHA-256 of each APK in the table (a `Checksum` column) so a coach who wants can compare it.
+
+**SEC-S23-4 · MINOR · Nothing ties the APK to a pushed commit of `main`**
+
+- File: `docs/release.md` lines 49 to 66; `eas.json` line 5.
+- `cli.requireCommit` guarantees a clean tree, not that `HEAD` is a commit of `origin/main`: a build from a local commit that was never pushed passes, and the tag in step 6 is placed afterwards on whatever `HEAD` is. The "Commit" column of the table would then name a commit that nobody can review.
+- Fix: add before step 3 `git fetch origin && git status -sb`, and require `HEAD` equal to `origin/main` (`git rev-parse HEAD origin/main` print the same hash). In step 6 say to tag the commit shown on the EAS build page, and record that hash in the table.
+
+**SEC-S23-5 · MINOR · The tests do not pin the other `eas.json` keys that could change what is built or how it is signed**
+
+- File: `tests/plugins/eas-profile-checks.ts` lines 92 to 150 (`appVariantProblems`, `productionProblems`).
+- They check `env`, `developmentClient`, `buildType`, `autoIncrement` and `cli`. A later edit that adds to the production profile `android.gradleCommand` (for example `:app:assembleDebug`), `prebuildCommand`, `credentialsSource: "local"` (signing from a `credentials.json` in the repository) or `distribution: "internal"` would pass every test. There is also no test that evaluates `app.config.js` with the `env` of the real `production` profile and expects `INTERNET` in `blockedPermissions`, so a rename of `APP_VARIANT` on one side only would go unseen.
+- Fix: in `productionProblems`, fail when the resolved profile sets `gradleCommand`, `prebuildCommand` or `credentialsSource` (other than the default) on either platform, and add one test that calls `app.config.js` with `process.env.APP_VARIANT` taken from the resolved production profile and asserts that `android.blockedPermissions` contains `android.permission.INTERNET`. The artifact check ("Pending for the release", below) remains the final guard.
+
+**SEC-S23-6 · MINOR · `npx eas-cli@28.2.0` runs unscanned code with the Expo account's credentials**
+
+- File: `docs/release.md` lines 5 to 6, `docs/decisions/ADR-009-android-apk-distribution.md` (Decision 2).
+- The exact version is pinned and verified (see above), but npm resolves the few dependency ranges at each run and nothing audits the tool. It logs in with the Expo account and receives the signing key. `cli.version` is a floor (`>= 28.2.0`), not a pin, which is harmless with `npx` at a fixed version but not what ADR-009 says ("the same range").
+- Fix: add to `docs/release.md` how to change the version: only on purpose, choosing a release that is at least a week old, with `npm view eas-cli@X dist.attestations` showing provenance and no `preinstall`/`install`/`postinstall` script, and changing `cli.version` in the same commit. Leave `cli.version` as it is or pin it, and fix the ADR wording ("a floor equal to the version") in the same edit.
+
+**SEC-S23-7 · MINOR · `eas init` and the first build ask questions whose wrong answer breaks a principle**
+
+- File: `docs/release.md` lines 15 to 30.
+- `eas init` and `eas build` may offer to configure other EAS services. `expo-updates` or EAS Update would download code from the network (constitution, principle 3; `AGENTS.md`, "No over-the-air updates"). The guide says to answer yes only to the keystore question but not to refuse the rest.
+- Fix: add under step 3 "Answer no to anything that adds `expo-updates` or EAS Update, and run `git diff` afterwards: `app.json` must only gain `owner` and `extra.eas.projectId`".
+
+### Pending for the release (not findings of this diff)
+
+These cannot be done until Fernando builds the first APK on his Mac. They stay open in `docs/security.md` ("Before each release") and are recorded here so they are not forgotten.
+
+- [ ] `apkanalyzer manifest permissions` or `aapt2 dump permissions` on the APK: `android.permission.INTERNET` absent, and the four blocked permissions absent. This is also the final check that the `APP_VARIANT` of the profile reached `app.config.js` on the EAS worker.
+- [ ] Merged `AndroidManifest.xml` of the APK: no `exp+` scheme, `android:allowBackup="false"`, `dataExtractionRules` and `fullBackupContent` present, `android:debuggable` not true, no `usesCleartextTraffic="true"`, no `tools:node="remove"` left unresolved.
+- [ ] `gradle.properties` / the build: no `expo.devlauncher.configureInRelease` or `expo.devmenu.configureInRelease`.
+- [ ] MobSF on the APK with no open high findings.
+- [ ] `apksigner verify --print-certs`: signed with the EAS keystore; record the SHA-256 (SEC-S23-2).
+- [ ] The keystore backup exists, opens with `keytool -list`, and is outside the repository.
+- [ ] `apkanalyzer manifest version-name` is 1.0.0 and `version-code` is 1.
+- [ ] Install on a real phone: works offline, data survives a close and reopen, a second APK installs as an update over the first.
+- [ ] The GitHub Actions run of the PR is green on Expo Doctor, osv-scanner and Semgrep (not confirmed in the verification here).
