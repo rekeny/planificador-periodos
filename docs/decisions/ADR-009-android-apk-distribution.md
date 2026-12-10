@@ -1,8 +1,8 @@
 # ADR-009 · Android APK shared directly, and the version system
 
-- **Status:** Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **Status:** Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **Date:** 2026-12-10
-- **Decided by:** — <!-- name, date and where -->
+- **Decided by:** Fernando, 2026-12-10 (chat, «Sí, apruebo el ADR y el formulario, versión 1.0.0»)
 
 ## Context
 

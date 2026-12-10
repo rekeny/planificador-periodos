@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-10
 - **Branch:** `claude/laughing-mayer-nr1xom` (the branch this cloud session is allowed to push; `AGENTS.md` would name it `fix/android-apk-release`)
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-12-10 (chat: «Sí, apruebo el ADR y el formulario, versión 1.0.0»). He already has an Expo account.
 
 ## What
 
@@ -37,7 +37,7 @@ Fernando wants some coaches to start using the app on Android before it is in an
    The keys were checked against the types of `@expo/eas-json` 28.2.0 (`cli.appVersionSource`, `cli.requireCommit`, `build.<profile>.env`, `autoIncrement`, `android.buildType`), because docs.expo.dev cannot be reached from this session. The exact `eas-cli` version is fixed at implementation with `npm view eas-cli version`.
 
 3. **`docs/release.md`** (new), in English, with:
-   - once: create the Expo account, `npx eas-cli@<version> login`, link the project (`eas init`, which writes the project id into `app.json`), first build, and the keystore backup with `eas credentials`;
+   - once: `npx eas-cli@<version> login` with the Expo account, link the project (`eas init`, which writes the project id into `app.json`), first build, and the keystore backup with `eas credentials`;
    - each release: bump `version` in `app.json`, merge to `main`, run `verify`, build with `--profile production --platform android`, the release checks of `docs/security.md`, tag `vX.Y.Z`, add a row to the table, share the APK;
    - what to tell the coaches: allow installing unknown apps once, install over the old version, never uninstall;
    - the table of published versions: version, `versionCode`, date, commit and what changes.
@@ -84,7 +84,7 @@ The test fails for the right reason first: missing file, then each broken `eas.j
 
 ## Pending
 
-- **ADR-009** has to be accepted before implementing.
-- **Expo account:** Fernando creates it, logs in and runs the builds on his Mac. This session cannot log in to Expo or run the interactive keystore step.
-- **First version shared:** is it 1.0.0, as `app.json` says now?
+- **ADR-009:** accepted by Fernando on 2026-12-10.
+- **Expo account:** Fernando already has one; he logs in and runs the builds on his Mac. This session cannot log in to Expo or run the interactive keystore step.
+- **First version shared:** 1.0.0, as `app.json` says now (Fernando, 2026-12-10).
 - **Maestro:** this change touches no flow in `e2e/`, so no Maestro run is planned. The flows could still run on the EAS APK as an extra check, if Fernando wants.
