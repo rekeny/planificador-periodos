@@ -82,6 +82,33 @@ Tests:       5331 passed, 5331 total
 - **Not confirmed here (network):** Expo Doctor (2 of 20 checks), osv-scanner, Semgrep. The verification is not complete until the GitHub Actions run of the PR is green on these three.
 - **Blocking failures found in the code:** none.
 
+### Re-run on the Mac (2026-12-10)
+
+2026-12-10, commit `37b4eef` (`SMALL-23: merge main into claude/laughing-mayer-nr1xom`, which brought in `main` with SMALL-24 and the Expo SDK 58 updates), branch `claude/laughing-mayer-nr1xom`, `npm run verify` on the developer's Mac, after `npm ci`. The tree was clean before the run; `.expo/` is git-ignored and `expo-env.d.ts` did not exist, so nothing had to be moved out of the repository.
+
+**Result: green. `npm run verify` exit code 0, "All checks passed".** Output saved in the session scratchpad (`/private/tmp/claude-501/s/344667261843/scratchpad/verify1.log`), not in the repository.
+
+This run supersedes the network-dependent results above. Expo Doctor, osv-scanner and Semgrep were now run for real, and what they reported:
+
+| Step                                         | Result on the Mac                                                                 |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
+| Types, lint, format                          | Passed ("All matched files use Prettier code style!")                              |
+| Focused or skipped tests                     | Passed                                                                            |
+| Tests and coverage (`jest --ci --coverage`)  | Passed: 441 suites, 5363 tests, all passed (the cloud run had 440 and 5331, before the merge of SMALL-24) |
+| Coverage                                     | Statements 98.91%, branches 95.9%, functions 98.84%, lines 99.16%                  |
+| Traceability                                 | Passed ("Traceability OK (4 specs checked).")                                      |
+| Database schema and migrations               | Passed ("Everything's fine")                                                       |
+| Expo Doctor                                  | **Passed: "20/20 checks passed. No issues detected!"** (the cloud run had 2 of 20 failing for network reasons; that failure no longer applies) |
+| Mutation testing                             | Skipped by the script: no domain changes                                           |
+| Dependencies: `npm audit` + `check-npm-audit.mjs` | Passed: "no unapproved high or critical advisories."                          |
+| Dependencies: `osv-scanner`                  | **Passed: "No issues found"**, 1279 packages scanned; 14 advisories filtered by `osv-scanner.toml`, each one with an approval by Fernando dated 2026-11-10, 2026-12-01 or 2026-12-05 (the cloud run found 0 packages because the database was unreachable; that result is not valid and is replaced by this one) |
+| Secrets (`gitleaks`)                         | Passed: "432 commits scanned", "no leaks found" (the cloud run scanned 233)         |
+| Static analysis (`semgrep`)                  | **Passed: "All checks passed"** (the cloud run could not download the rule packs)  |
+
+Statements of the earlier verification that are now outdated: the "Expo Doctor 2 of 20 failed, network" row and its section, the "osv-scanner could not run" row and its section, the "Semgrep could not run" row and its section, and the item "not confirmed here" in "Result for the orchestrator". They are kept as recorded. The pending check "GitHub Actions run of the PR is green on Expo Doctor, osv-scanner and Semgrep" in the Security section can now be confirmed by this local run, but the GitHub Actions run of the PR is still the reference for the merge.
+
+Blocking findings from this run: none. No file in `src/` or in the tests was changed by this run; only this file was edited.
+
 ## Security (phase 8)
 
 2026-12-10, Security role, `git diff main...HEAD` of branch `claude/laughing-mayer-nr1xom` against the "Audit of each change" list of `docs/security.md`. The change touches configuration (`eas.json`, a comment in `app.config.js`) and documentation. No dependency is added and no file in `src/` changes.
