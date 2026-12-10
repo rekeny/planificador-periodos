@@ -132,3 +132,43 @@ Codex compared against local `main`, which is 72 commits behind `origin/main`, s
 ### Verdict
 
 Codex: no BLOCKING finding. F-S24-01 is IMPORTANT and open: it must be fixed or accepted by the developer as pending before the change closes. Not approved by this review; the developer decides on the pending device checks.
+
+## Device checks (2026-12-10, orchestrator)
+
+Code of `1b99c0e` (no source or dependency change since). Resolved versions: `expo` 58.1.2, `@expo/ui` 58.1.1, `expo-router` 58.0.35, `expo-status-bar` 58.0.6, `react-native` 0.88.2, `react-native-screens` 4.31.0. Native folders regenerated with `npx expo prebuild --clean`. Test data seeded into the app's SQLite database.
+
+### iOS: iPhone 18 Pro simulator, iOS 27.2, development build
+
+| Check                                                                    | Outcome |
+| ------------------------------------------------------------------------ | ------- |
+| Build (0 errors, 2 warnings) and launch                                  | Pass    |
+| Open «Nuevo equipo»                                                      | Pass    |
+| Teams → all matches → match screen                                       | Pass    |
+| Back from a match by swipe gesture, grid unlocked                        | Pass    |
+| Back from all matches by header button                                   | Pass    |
+| Open the match form and dismiss it by swiping down                       | Pass    |
+| Date picker and time picker open                                         | Pass    |
+| Grid locked: swipe back and header button do not leave, the hint shows   | Pass    |
+| Grid locked: `planificadorperiodos://matches/2` stays on match 1         | Pass    |
+| Unlock by holding «Desbloquear» (about 3 s; one hold of 2 s did not)     | Pass    |
+| Grid unlocked: the same link does not change the screen (SEC-S24-2, iOS) | Pass    |
+
+The built `Info.plist` holds the app schemes, the development client scheme, `_expo._tcp`, its local network text and `NSAllowsArbitraryLoads` false: the keys of a development build.
+
+### Android: compile only
+
+- `./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=4`: **BUILD SUCCESSFUL**.
+- Merged debug manifest: `allowBackup="false"`, `usesCleartextTraffic="true"` (debug). Permissions requested: `INTERNET` and `SYSTEM_ALERT_WINDOW` (generated main manifest), `ACCESS_NETWORK_STATE` and `CHANGE_WIFI_MULTICAST_STATE` (`expo-dev-launcher`), `ACCESS_LOCAL_NETWORK` (`react-android` 0.88.2 debug). The last one was not compared with 0.88.1; the release APK check of SMALL-23 covers what ships.
+- **Not run: every runtime check of the form on Android** (navigation, pickers, locked back and deep link). This Mac has no Android emulator. This is a deviation from `form.md`; the checks stay pending for the phone test of the SMALL-23 APK.
+
+### Observation outside this change
+
+The iOS date picker shows English text («12 Dec 2026», «December 2026», «MON») on a simulator set to Spanish, although `src/ui/date-time-field.tsx` passes `locale="es-ES"`. The date button read the same in a build with the `DatePickerView.swift` of `@expo/ui` 58.1.0, so that line of the update does not cause it. The built app has `CFBundleDevelopmentRegion` `en` and no `CFBundleLocalizations`; whether that is the cause is not verified.
+
+## Status of F-S24-01
+
+Results recorded above; `summary.md` added. The iOS checks pass. The Android runtime checks are **still pending**, against the line "Nothing for Fernando to test now" of `form.md`. They run on the SMALL-23 APK, which is built from `main` after this change is merged, so it carries these versions; its commit and versions are recorded in the SMALL-23 reports. The developer accepts the pending checks, or not, when deciding the merge.
+
+## Verification after the device checks (2026-12-10)
+
+First run: **failed at Types**, `tests/app/not-found.test.tsx(92,19): error TS2345` (an unknown pathname against the typed routes), the failure Codex saw. The cause is local: running the dev server generates `.expo/types/router.d.ts` and `expo-env.d.ts` (both ignored by git, `typedRoutes` is on in `app.json`), and CI does not have them. With the two generated files set aside, `npm run verify` is **green**: 437 suites, 5239 tests, Expo Doctor 20/20, no dependency issue, no leak, static analysis passed, mutation testing skipped (no domain change). The test is unchanged by this work; whether it fails in the same way with the previous versions was not checked.
