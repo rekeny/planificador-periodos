@@ -6,9 +6,9 @@
 //    (`addGeneratedScheme: false`), and the iOS `NSAllowsLocalNetworking` of the prebuild template
 //    (the whole `NSAppTransportSecurity` is replaced).
 // The debug build and the dev client keep all of it because they reach Metro through it.
-// `APP_VARIANT` is the variable of Expo's "multiple app variants" guide. EAS is not set up yet, so
-// there is no eas.json: the release preparation creates it with
-// `build.production.env.APP_VARIANT = "production"` (docs/security.md, "Before each release").
+// `APP_VARIANT` is the variable of Expo's "multiple app variants" guide. eas.json sets
+// `build.production.env.APP_VARIANT = "production"` (ADR-009, SMALL-23), so the EAS production
+// build gets all of the above.
 // A local production build sets it by hand: `APP_VARIANT=production npx expo prebuild --platform
 // android --clean`. After a production prebuild, regenerate the native folders with
 // `npx expo prebuild --clean` WITHOUT the variable before going back to the dev client, on iOS as
