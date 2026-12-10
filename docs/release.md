@@ -2,7 +2,7 @@
 
 How to build the Android APK and share it with coaches (ADR-009). The app is not in any store yet, and it never checks for updates by itself: each new version reaches the coaches as a file that Fernando shares by hand.
 
-Every command uses `npx eas-cli@28.2.0`, a fixed version of the EAS command line. It is not a dependency of the project. If you change the version here, change `cli.version` in `eas.json` too.
+Every command uses `npx eas-cli@28.2.0`, a fixed version of the EAS command line. It is not a dependency of the project. To change the version, follow "Updating eas-cli" below.
 
 ## Once
 
@@ -18,7 +18,7 @@ Every command uses `npx eas-cli@28.2.0`, a fixed version of the EAS command line
    npx eas-cli@28.2.0 init
    ```
 
-   It writes `owner` and `extra.eas.projectId` into `app.json`. That change must be committed and reach `main` through a PR, because `eas.json` has `cli.requireCommit: true` and every APK must match a commit.
+   It writes `owner` and `extra.eas.projectId` into `app.json`. If it offers to set up EAS Update or `expo-updates`, decline: the app never downloads code from the network (constitution, principle 3; ADR-009). Run `git diff app.json`: it must show only `owner` and `extra.eas.projectId`. That change must be committed and reach `main` through a PR, because `eas.json` has `cli.requireCommit: true` and every APK must match a commit.
 
 3. **First build:**
 
@@ -27,6 +27,7 @@ Every command uses `npx eas-cli@28.2.0`, a fixed version of the EAS command line
    ```
 
    - It asks to generate the Android keystore. Answer yes.
+   - Decline anything that adds EAS Update or `expo-updates`, and run `git diff` afterwards: `app.json` must not change beyond the two keys above.
    - Because `appVersionSource` is `remote` and no remote version exists yet, it may ask to initialise it. Start at versionCode 1.
 
 4. **Back up the keystore.** Run:
@@ -35,7 +36,17 @@ Every command uses `npx eas-cli@28.2.0`, a fixed version of the EAS command line
    npx eas-cli@28.2.0 credentials
    ```
 
-   Choose Android, then `production`, and download the keystore. Keep it, with its passwords, outside the repository: a password manager or an encrypted drive. Never commit it (`.gitignore` ignores `*.jks`). If the key is lost, no coach can update without uninstalling, and uninstalling deletes all their data.
+   Choose Android, then `production`, and download the keystore.
+
+   1. The file lands in the current folder, which is the repository. Move it, and any `credentials.json` or `credentials/` folder the command wrote, out of the repository right away. Then run `git status`: it must be clean. Never run `git add -A` after `eas credentials`. `.gitignore` covers these files as a safety net, not as a plan.
+   2. The file alone is useless. Record together with it the keystore password, the key alias and the key password, in a password manager or an encrypted drive.
+   3. Check the backup: `keytool -list -v -keystore <file>` must open it with the password and show the alias.
+   4. Keep a second copy in a different place (for example the password manager and an encrypted drive).
+   5. Never commit it. If the key is lost, no coach can update without uninstalling, and uninstalling deletes all their data.
+
+5. **Protect the accounts.** The Expo account holds the key and starts every build, and the GitHub account controls `main`. Turn on two-factor authentication on both.
+
+6. **Record the signing certificate.** After the first APK is built, run `apksigner verify --print-certs app.apk` and write the SHA-256 of the certificate in the "Signing certificate" line of "Published versions". A certificate fingerprint is public, not a secret.
 
 ## Each release
 
@@ -46,7 +57,16 @@ Every command uses `npx eas-cli@28.2.0`, a fixed version of the EAS command line
 
    Do not add `android.versionCode`: EAS keeps it and raises it on every production build.
 
-2. On an up-to-date `main` with a clean working tree, run `npm run verify`.
+2. On `main` with a clean working tree, check that it matches the remote:
+
+   ```sh
+   git fetch origin && git status
+   git rev-parse HEAD
+   git rev-parse origin/main
+   ```
+
+   `git status` must say `main` is up to date with `origin/main`, and the two hashes must be equal. Then run `npm run verify`.
+
 3. Build:
 
    ```sh
@@ -54,16 +74,17 @@ Every command uses `npx eas-cli@28.2.0`, a fixed version of the EAS command line
    ```
 
 4. Download the APK from the build page.
-5. Run the release checks of `docs/security.md` ("Before each release") on the APK, including the permissions check below.
-6. Tag the commit that was built and push the tag:
+5. Run the release checks of `docs/security.md` ("Before each release") on the APK, including the permissions check below. Run `apksigner verify --print-certs app.apk` and compare the SHA-256 with the "Signing certificate" line: it must be the same on every release.
+6. Tag the commit shown on the EAS build page and push the tag:
 
    ```sh
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
 
-7. Add a row to the table of published versions below.
-8. Share the APK with the coaches.
+7. Compute the checksum: `shasum -a 256 app.apk`.
+8. Add a row to the table of published versions below, with the commit and the SHA-256.
+9. Share the APK with the coaches by direct message, or in a folder shared with named people. Never use a public link.
 
 ## Checking the APK on the Mac
 
@@ -85,7 +106,9 @@ apkanalyzer manifest version-code app.apk
 
 The message to send with the APK should say:
 
-- The first time, allow the app you open the file from (messaging app, files app) to install unknown apps.
+- The first time, allow the app you open the file from (messaging app, files app) to install unknown apps. After installing, turn "install unknown apps" off again for that app.
+- Install only a file that Fernando sent to you directly, never a forwarded one or one from a link found elsewhere. If in doubt, ask him. Do not forward the file to anybody.
+- Play Protect may warn about an unknown developer. This is expected for this app only; Fernando can confirm it.
 - Install each new version over the old one. Android shows "update" and keeps all the data.
 - Never uninstall the app to update it: every team and match is lost, because the data lives only on the phone.
 - To see the installed version: Android Settings, Apps, Planificador de periodos.
@@ -94,7 +117,18 @@ The message to send with the APK should say:
 
 If Android says the app is not compatible or conflicts with the installed one, the APK was signed with another key or has a lower versionCode than the installed one. Do not ask the coach to uninstall. Check that the build used the keystore of the first build and that the versionCode is higher than the last published one.
 
+## Updating eas-cli
+
+Change the version only on purpose, never to "get the latest":
+
+1. Choose a release at least a week old.
+2. Check that Expo published it with provenance: `npm view eas-cli@<v> dist.attestations`.
+3. Check that it has no install scripts: `npm view eas-cli@<v> scripts` must show no `preinstall`, `install` or `postinstall`.
+4. In one commit, change every `npx eas-cli@<v>` in this guide and the `cli.version` of `eas.json`. `cli.version` is the floor (`>=`) of the pinned version, so it must not be higher than it.
+
 ## Published versions
 
-| Version | versionCode | Date | Commit | What changes |
-| ------- | ----------- | ---- | ------ | ------------ |
+Signing certificate (SHA-256): _to be recorded after the first build_
+
+| Version | versionCode | Date | Commit | SHA-256 of the APK | What changes |
+| ------- | ----------- | ---- | ------ | ------------------ | ------------ |
