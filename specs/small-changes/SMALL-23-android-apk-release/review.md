@@ -202,3 +202,15 @@ These cannot be done until Fernando builds the first APK on his Mac. They stay o
 | SEC-S23-7 | `docs/release.md`: decline EAS Update and `expo-updates` at `eas init` and at the first build; `git diff app.json` must show only `owner` and `extra.eas.projectId`                                                                                                                                                                                                                                                                               | `8b0566a` |
 
 No BLOCKING finding was raised, so phase 8 does not send the change back to phase 6. The Codex review (`scripts/review.sh`) is still to run: the Codex CLI is not available in the cloud session, so Fernando runs it on the Mac.
+
+## Codex review (phase 8, 2026-12-10)
+
+Reviewed commit `3cbbdf5` (`SMALL-23: verification on the Mac recorded`), branch `claude/laughing-mayer-nr1xom` against `origin/main`. Full output in `codex-review.md` of this folder. Codex verdict: **changes requested.**
+
+| ID          | Severity | File                                       | Line | Status | Finding and proposed fix                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------- | -------- | ------------------------------------------ | ---- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-S23-01    | BLOCKING | `specs/small-changes/SMALL-23-android-apk-release/review.md` | 93   | Open   | The verification table added in "Re-run on the Mac" fails Prettier (`prettier --check` exit code 1, reproduced by Codex), so `scripts/verify.sh` and CI would stop at the format step. The recorded green verification does not cover the final edits of this document. Proposed fix: format this file with Prettier, rerun verification and record the result while preserving the formatting. |
+
+Codex also reported no IMPORTANT and no MINOR findings. Its checks on requirements and scope, constitution and architecture, tests, security and explanations raised nothing else. Codex could not start Jest in its read-only sandbox (cache write blocked); the Jest run is covered by the Mac re-run above.
+
+Verdict of this review: **not approved.** F-S23-01 is BLOCKING and stays open until it is fixed in phase 6 and verification is rerun.
