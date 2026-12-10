@@ -111,3 +111,24 @@ It still holds with the installed `expo-router` 58.0.35 (its `build/` is identic
 
 - **SEC-S24-1 (minor): some transitive versions are hours or one day old.** `npx expo install --fix` also resolved `@expo/ws-tunnel` 2.1.2 (published 2026-12-10 12:00 UTC, by hand, without provenance), `ws` 8.23.2 (2026-12-09, without provenance), `multitars` 1.0.5 and `fetch-nodeshim` 0.4.12 (2026-12-09, both with provenance). The form only lists the age of the six direct packages (2026-12-04 to 12-08). All four come only through `@expo/cli` (development tooling, not in the app's JavaScript or native code), their publishers are those of the previous versions and their diffs show no new `require`, address or process use. Residual risk, the same kind accepted in earlier rounds; no change asked.
 - **SEC-S24-2 (minor): no automated test covers how the app loads the guard.** The Jest tests use their own route context, not `expo-router/_ctx`, which this version rewrote. The static check above is positive. To close it, on each development build send `planificadorperiodos://matches/<another id>` to the running app, with the grid locked and unlocked, and check that the screen does not change (the form already plans the locked case).
+
+## Codex review (phase 8, 2026-12-10)
+
+Source: `scripts/review.sh specs/small-changes/SMALL-24-expo-sdk-58-patches`, saved in `codex-review.md` of this folder. Reviewed commit `77c8375`. Codex's own verdict: **no BLOCKING finding; one IMPORTANT; no MINOR.**
+
+Codex compared against local `main`, which is 72 commits behind `origin/main`, so its diff included earlier merged work. Against `origin/main` the change is `package.json`, `package-lock.json`, `form.md` and `review.md`.
+
+### Findings
+
+- **F-S24-01 (IMPORTANT, status: open).** `form.md:60` says there is nothing left to test and that the SMALL-23 APK covers these versions. The committed reports contain no results for the planned iOS/Android navigation, picker, back-navigation and deep-link checks, and `review.md` "Pending" excludes them. SMALL-23's branch still declares the previous versions, so its device test needs artifact evidence. The local iOS build compiles, which does not establish those runtime outcomes. Concrete fix (Codex): record the tested commit, platform/build, resolved versions and outcome of each planned check; identify the SMALL-23 APK and its versions, or repeat its device check; keep unfinished checks pending; add `summary.md` when closing.
+
+### Other Codex notes (not numbered findings)
+
+- Requirements, scope, constitution, layers, glossary, test integrity, simplicity: no findings. SMALL-24 adds no RF or E IDs and changes no tests.
+- Security (static): no additional findings; registry URLs and integrity hashes; no new install scripts; app configuration, queries, logging and permissions unchanged. The router guard is retained. Codex cites upstream PR expo/expo#54867 (external redirects at startup).
+- `summary.md` is absent, so its explanation could not be assessed.
+- Codex's sandbox was read-only: Jest stopped before running tests (cache writes), formatting passed. `tsc --noEmit` failed at `tests/app/not-found.test.tsx:92` because generated route types reject the deliberately unknown pathname. Codex did not establish this as a SMALL-24 regression; the test is unchanged. Open question for the orchestrator: the verification recorded above is green, so the tsc failure may be an artifact of the read-only sandbox or of the generated types, and needs confirmation with `scripts/verify.sh` outside the sandbox.
+
+### Verdict
+
+Codex: no BLOCKING finding. F-S24-01 is IMPORTANT and open: it must be fixed or accepted by the developer as pending before the change closes. Not approved by this review; the developer decides on the pending device checks.
