@@ -27,7 +27,7 @@ The app the coach uses does not change. What changes is that it can now be built
 - **`eas-cli` with `npx` at a fixed version.** It is a publishing tool, not part of the app, and adding it to `package.json` would put hundreds of packages into `npm audit` and OSV-Scanner. The cost is that nothing scans it, so `docs/release.md` has a procedure to change its version.
 - **The test designer was stricter than the form** in a few points, all met by the planned `eas.json`: `autoIncrement` exactly `true`, `buildType` exactly `apk`, no `developmentClient` in production, `requireCommit` exactly `true`, and a version that matches `MAJOR.MINOR.PATCH` with no leading zeros.
 - **Security found 3 important and 4 minor points, none blocking**, all fixed (see `review.md`). The most valuable: the files that `eas credentials` downloads land inside the repository, and the first backup instructions were not enough to restore the key.
-- **What could not run in the cloud session:** Expo Doctor (2 of 20 checks), Semgrep and OSV-Scanner need hosts that its network blocks. The GitHub Actions run of the PR runs them. The Codex review needs the Codex CLI with Fernando's login.
+- **What could not run in the cloud session:** Expo Doctor (2 of 20 checks), Semgrep and OSV-Scanner need hosts that its network blocks. The GitHub Actions run of the PR runs them. The Codex review needs the Codex CLI with Fernando's login. All of them ran later on the Mac (2026-12-10): verification green; Codex found one blocking formatting point (F-S23-01, fixed) and, on the second run, one minor (F-S23-02).
 
 ## To learn, with the real code
 
@@ -46,7 +46,7 @@ The app the coach uses does not change. What changes is that it can now be built
 
 ## Pending
 
-- Codex review: `scripts/review.sh specs/small-changes/SMALL-23-android-apk-release` on the Mac.
+- F-S23-02 (MINOR, accepted as pending on 2026-12-10): the `eas.json` checker of the tests replaces `env` as a whole while EAS merges its keys, so it can report a false failure.
 - `eas init` writes `owner` and `extra.eas.projectId` into `app.json`; that change has to reach `main` before the first production build.
 - The release checks on the first APK and the device test.
 - The first row of the published versions table, with the version, `versionCode`, commit and SHA-256, once the APK is shared.
