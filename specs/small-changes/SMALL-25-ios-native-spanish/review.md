@@ -35,3 +35,23 @@ Audit of the working tree against `HEAD` (704238a) and `origin/main` (2026-12-10
 ## Maestro (phase 9)
 
 Not run, by decision of the developer on 2026-12-10: Maestro is not installed on this Mac and is not installed for this change. The new previous-month selector of `us2-match-and-call-up.yaml` and `us6-matches.yaml` rests on the system string tables of iOS 27.2 and on the Jest tests of the flows, not on a run.
+
+## Codex review (2026-12-10)
+
+Source: `codex-review.md` in this folder, commit `59fe0c6`, branch `fix/ios-native-spanish`, compared with `origin/main` because local `main` is 79 commits behind it.
+
+| Severity  | Finding                    | Status |
+| --------- | -------------------------- | ------ |
+| Blocking  | None                       | —      |
+| Important | None                       | —      |
+| Minor     | None in the SMALL-25 delta | —      |
+
+Codex's review by category: requirements and scope, constitution and architecture, test integrity, security, explanations and reports, and simplicity and efficiency, with no findings in any of them.
+
+Points left open by the review, for the orchestrator:
+
+- `summary.md` is absent, so the accuracy of the explanations is checked only at closure.
+- Jest did not run inside the Codex sandbox (read-only cache), so Codex did not confirm the full verification or the simulator results. They rest on the verification and simulator sections above.
+- The diff requested as `main...HEAD` included earlier merged work because local `main` is stale; the review used `origin/main`.
+
+Verdict: no open blocking finding. Maestro is still not run (waived by the developer, see the section above).
