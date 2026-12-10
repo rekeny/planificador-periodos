@@ -1,26 +1,29 @@
 # Codex review
 
-- Date: 2026-12-10 17:25
+- Date: 2026-12-10 17:36
 - Branch: claude/laughing-mayer-nr1xom against origin/main
-- Commit: 3cbbdf5
+- Commit: 58c6e84
 
-**Verdict: changes requested.** Reviewed `git diff origin/main...HEAD`. SMALL-23 is correctly classified as small.
+Reviewed `git diff origin/main...HEAD` at `58c6e84`.
 
-- **BLOCKING · F-SMALL-23-01 — The latest report breaks the required formatting check.**  
-  File: [review.md:93](/Users/rekeny/code/planificador-periodos/specs/small-changes/SMALL-23-android-apk-release/review.md:93).  
-  The added verification table fails Prettier. I reproduced exit code 1 with `prettier --check`; consequently, `scripts/verify.sh` and CI will stop at formatting. The recorded green verification does not cover the final document edits.  
-  **Fix:** format this file with Prettier, rerun verification, and record the result while preserving formatting.
+**BLOCKING:** No findings. The previous formatting failure is fixed in the committed files.
 
-**IMPORTANT:** No findings.  
-**MINOR:** No findings.
+**IMPORTANT:** No findings.
 
-The remaining review checks produced no additional findings:
+**MINOR · F-S23-02 — Configuration tests reject safe EAS environment inheritance.**  
+File: [eas-profile-checks.ts:78](/Users/rekeny/code/planificador-periodos/tests/plugins/eas-profile-checks.ts:78), also the merge at line 34.
 
-1. **Requirements and scope:** configuration matches the approved form and ADR-009. RF-011 has configuration guards and a test connecting the real profile to `app.config.js`. No new E identifiers or application behavior were introduced.
-2. **Constitution and architecture:** no application layers or domain rules changed; the architecture update has an accepted ADR.
-3. **Tests:** no existing tests were deleted, skipped or weakened. Added cases cover incorrect configuration values and production hardening.
-4. **Security:** no runtime network calls, player logging, query changes, dependencies or permissions were added. Credential exclusions and signing instructions are present.
-5. **Explanations:** broadly match the diff; the current verification discrepancy is covered above.
-6. **Clarity:** no additional actionable simplicity or efficiency findings.
+The checker replaces `env` wholesale, whereas [EAS CLI 28.2.0 merges environment keys](https://raw.githubusercontent.com/expo/eas-cli/v28.2.0/packages/eas-json/src/build/resolver.ts). For example, adding `android.env: { OTHER: "1" }` preserves the profile’s `APP_VARIANT=production` in EAS, but this checker reports it missing. The current production profile is unaffected.
 
-Validation passed for TypeScript, lint on added files, traceability, focused/skipped-test detection, and read-only configuration assertions. **Jest could not start because the read-only sandbox blocked its cache write.** APK inspection, MobSF and device/update tests remain pending as documented.
+**Concrete fix:** merge environment keys during inheritance and platform resolution. Update the corresponding tests to accept inherited values and reject explicit incorrect `APP_VARIANT` overrides.
+
+The six review checks found:
+
+1. **Requirements and scope:** no findings; the approved form is implemented, RF-011 has guards, and no new E identifiers were introduced.
+2. **Constitution, layers, conventions and glossary:** no findings.
+3. **Tests:** no existing tests deleted, skipped or weakened; the minor finding above concerns their configuration model.
+4. **Security:** no findings; no runtime network calls, player logging, query changes, dependencies or permissions added.
+5. **Explanations and reports:** no additional findings.
+6. **Simplicity and efficiency:** no additional findings.
+
+TypeScript, lint on added files, committed-file formatting, traceability and focused/skipped-test checks passed. Jest could not start because the read-only sandbox blocked its cache write. APK inspection, MobSF and device/update checks remain pending as documented.
