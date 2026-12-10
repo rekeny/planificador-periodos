@@ -80,6 +80,13 @@ function effective(profile: Json, platform: Platform, key: string): unknown {
   return own !== undefined ? own : profile[key];
 }
 
+/** The `env` a build of `name` gets on `platform`, or why the profile cannot be resolved. */
+export function profileEnv(eas: Json, name: string, platform: Platform): Json {
+  const resolved = resolveProfile(eas, name);
+  if (resolved.problem !== undefined) throw new Error(resolved.problem);
+  return asObject(effective(resolved.profile, platform, "env"));
+}
+
 const isDevelopment = (profile: Json, platform: Platform): boolean =>
   effective(profile, platform, "developmentClient") === true;
 
@@ -119,6 +126,30 @@ export function appVersionSourceProblems(eas: Json): string[] {
     : [`cli.appVersionSource is ${JSON.stringify(source)}, not "remote"`];
 }
 
+// Keys that change what is built or how it is signed (SEC-S23-5). Each maps to the values that keep
+// the default behaviour; `undefined` is the key being absent. The production profile may set a key
+// only to one of them, on either platform.
+const DEFAULT_ONLY: Readonly<Record<string, readonly unknown[]>> = {
+  gradleCommand: [undefined],
+  prebuildCommand: [undefined],
+  credentialsSource: [undefined, "remote"],
+  distribution: [undefined, "store"],
+};
+
+/** What the production profile sets that replaces the default build command, signing or channel. */
+function buildOverrideProblems(profile: Json): string[] {
+  const problems: string[] = [];
+  for (const platform of PLATFORMS)
+    for (const [key, allowed] of Object.entries(DEFAULT_ONLY)) {
+      const value = effective(profile, platform, key);
+      if (!allowed.includes(value))
+        problems.push(
+          `production (${platform}) sets ${key} to ${JSON.stringify(value)}, which changes what is built or how it is signed`,
+        );
+    }
+  return problems;
+}
+
 /** What is wrong with the `production` profile and the `cli` block that ADR-009 requires. */
 export function productionProblems(eas: Json): string[] {
   const problems = appVersionSourceProblems(eas);
@@ -142,7 +173,7 @@ export function productionProblems(eas: Json): string[] {
     );
   if (isDevelopment(profile, "android"))
     problems.push("production sets developmentClient to true");
-  return problems;
+  return [...problems, ...buildOverrideProblems(profile)];
 }
 
 /** The versionCode is kept by EAS: app.json must not carry `android.versionCode` at all. */
