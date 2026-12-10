@@ -28,7 +28,7 @@ The `es_ES` column was checked with a throwaway copy of the project, and the reg
 - `src/ui/date-time-field.tsx`: `locale="es_ES"` on both pickers.
 - `app.json`: `expo.ios.infoPlist.CFBundleDevelopmentRegion: "es"`. `expo config --type introspect` shows it reaches `Info.plist`, with and without `APP_VARIANT=production`.
 - Tests (below).
-- `e2e/us2-match-and-call-up.yaml` and `e2e/us6-matches.yaml`: the iOS selector for the previous month is `(?i)previous.*|anterior.*`, which has to match the whole label. A Spanish label such as «Mes anterior» would not match, so it is checked and fixed.
+- `e2e/us2-match-and-call-up.yaml` and `e2e/us6-matches.yaml`: the iOS selector for the previous month was `(?i)previous.*|anterior.*`, which has to match the whole label, so it missed the Spanish label of iOS, «Mes anterior» (read in the system string tables of iOS 27.2, `calendar.change.month.decrement`). It is now `(?i)previous.*|(mes )?anterior.*`, in the two flows and in `tests/support/e2e-flows.ts` and `tests/support/us6-scenes.ts`. Not yet run with Maestro.
 - No new dependency. `ios/` is not edited by hand: it is generated again.
 
 Discarded:
@@ -45,8 +45,10 @@ It fixes a bug against RF-012 and RF-083, which already describe the behaviour. 
 
 - `tests/app/new-match.date-time-locale.test.tsx`: the iOS cases ask for exactly `es_ES`. Today's expression, `^es([-_]ES)?$`, accepts the value that does not work. It is made stricter, not weaker.
 - A new test in `tests/plugins/`: the configuration has the Spanish development region, in the normal and in the production variant (RF-012).
+- `tests/app/new-match.time-states.ios.test.tsx`: the iOS time picker is now asked for exactly `es_ES`, with the same expression made stricter.
+- `tests/plugins/production-dev-client-residue.test.ts`: it assumed that `app.json` has no `ios.infoPlist`. It now requires exactly the Spanish region block there (plus the ATS block in production), so it is not weaker.
 
-Both fail before the change and pass after it.
+They fail before the change and pass after it.
 
 ## To learn
 
