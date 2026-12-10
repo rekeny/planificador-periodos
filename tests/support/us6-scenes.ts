@@ -27,7 +27,7 @@ export const PICKER_TEXTS = {
   hour18: "(?i)18 hours?|18 horas?",
   minutes30: "(?i)30 minutes?|30 minutos?",
   iosDate: "(?i)date picker|selector de fecha",
-  iosPrevious: "(?i)previous.*|anterior.*",
+  iosPrevious: "(?i)previous.*|(mes )?anterior.*",
 };
 /** What the lists show of match A: the date and the time the picker gave (12:00 on iOS, 18:30 on Android). */
 export const ROW_IOS = ".*01/03/2026 12:00.*";

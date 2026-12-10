@@ -226,7 +226,7 @@ name: "RF-010 RF-030 RF-031 RF-033 RF-035 RF-036 RF-037 RF-068 RF-082 RF-083 RF-
           while:
             notVisible: "(?i).*mar.* 2026.*"
           commands:
-            - tapOn: "(?i)previous.*|anterior.*"
+            - tapOn: "(?i)previous.*|(mes )?anterior.*"
 # On Android (checked on an Android 17 emulator, 2026-11-20) the date is the button «Fecha», which
 # opens a Material calendar. Its month and day names follow the device language, so both are matched.
 - runFlow:
