@@ -65,3 +65,58 @@ Surprises: none that block. The whole Metro family under `@expo/metro` moved tog
 - Phase 8: the Reviewer (Codex) and Security review are not part of this verification.
 - The runtime checks listed in `form.md` (iOS development build, Android on the phone with the SMALL-23 APK) are not part of this verification.
 - Maestro flows are not run here (phase 9).
+
+## Security (phase 8, 2026-12-13)
+
+Audited commits `7f9a142`, `4002fc5` and `66c84fb` (`git diff f011b60...HEAD`: `package.json`, `package-lock.json`, `form.md`, `review.md`). **Verdict: no blocking or important finding; three minor ones.** Nothing in `src/`, `app.json`, `app.config.js`, `plugins/`, `scripts/`, `.github/` or `osv-scanner.toml` changed.
+
+### Lockfile against the npm registry
+
+- The 31 changed entries (the 5 direct packages, 9 Expo packages, 15 Metro 0.88.2 packages nested under `@expo/metro/node_modules/`, plus `multitars` and `postcss`; none added or removed) have the `integrity` that `npm view <pkg>@<version> dist.integrity` returns, all 31. All `resolved` values on the added lines point to `registry.npmjs.org`.
+- `npm audit signatures`: 1515 installed packages with verified registry signatures, 451 with verified attestations. The installed versions are the lockfile ones (`expo` 58.1.3, `expo-router` 58.1.0, `expo-sqlite` 58.0.19, `expo-dev-client` 58.0.23, `expo-dev-launcher` 58.1.1, `@expo/ui` 58.1.2).
+- Publisher and provenance: 30 of the 31 versions were published by `GitHub Actions` through npm trusted publishing (OIDC) and have SLSA provenance. Source repositories: `expo/expo`, `expo/multitars`, `postcss/postcss`, `react/metro`. The exception is `@expo/metro` 58.1.1, see SEC-S26-1.
+- Publish dates (UTC): the Expo packages on 2026-12-12 00:42 to 00:48; Metro 0.88.2 on 2026-12-09 17:00 to 17:05; `@expo/metro` 58.1.1 on 2026-12-10; `multitars` 1.0.6 on 2026-12-10; `postcss` 8.5.35 on 2026-12-11. See SEC-S26-2.
+- Install scripts: none of the 31 versions declares `install`, `postinstall`, `prepare` or `prepublish` (`npm view <pkg>@<version> scripts`), and no lockfile entry gains `hasInstallScript`. The entries that have it in the whole lockfile are the same before and after (`esbuild` ×3, `@parcel/watcher`, `fsevents`).
+- Licences unchanged (MIT for all 31). Dependency edges: the only ones that changed besides the version bumps themselves are `postcss` 8.5.35 asking `source-map-js` ^1.3.0 (the installed 1.3.0 already satisfies it, so no entry moved), `@expo/cli` 58.1.25 asking `@expo/ws-tunnel` ^2.1.2 (the installed 2.1.2 already satisfies it) and the peer ranges `expo-router` → `@expo/ui` ^58.1.2 and `babel-preset-expo` → `expo-widgets` ^58.0.33.
+- Not listed in the form, as the Verification section already notes: `multitars` 1.0.5 → 1.0.6 and `postcss` 8.5.34 → 8.5.35. Both come only through development tooling (`@expo/cli`, Metro and Expo's CSS handling), neither is in the app's JavaScript or native code. Diffs of the tarballs:
+  - `multitars` 1.0.6 only adds size limits to `untar()` (PAX header at most 256 KiB, paths and link targets at most 96 KiB), a hardening; no new `require`, address or process use.
+  - `postcss` 8.5.35 is a hardening release: it escapes HTML in the `css` of a result, treats `\r` and `\f` as spaces, makes the `data:application/json` source map prefixes case-insensitive and fixes the `!important` parser; no new `require` or network use.
+- Tarball diffs of the native or runtime packages against their previous versions, read from the registry:
+  - `expo-file-system` 58.0.18: a fix for file names accepted incorrectly when downloading, copying or moving into a directory ([#55068](https://github.com/expo/expo/pull/55068)). The app does not import it; it is a dependency of Expo.
+  - `expo-modules-core` 58.2.2: moves the web UUID file (`src/uuid/index.web.ts` to `uuid.web.ts`) and rebuilds the prebuilt native libraries; no new permission or manifest entry.
+  - `@expo/ui` 58.1.2: `Host` `fitContents` and the Android widgets modifier, as the form says.
+  - `expo` 58.1.3: `build/async-require/hmr.js` (development server only), `bundledNativeModules.json` and the template.
+  - `@expo/metro` 58.1.1: Metro 0.88.2 and its `d.ts` and `flow` files.
+
+### The guard in `src/app/+native-intent.ts`
+
+It still holds with the installed `expo-router` 58.1.0. The installed folder is identical to the registry tarball of 58.1.0 (`diff -r`, only the `node_modules` of its own dependencies differ).
+
+- `build/link/linking.js` and `build/getLinkingConfig.js` are byte-identical to 58.0.35. For a link received by the running app, `linking.js` still calls `nativeLinking.redirectSystemPath({ path, initial: false })` and passes the result to the navigator only `if (href)`, so `null` is dropped. `getLinkingConfig.js` still calls it with `initial: true` for the link that starts the app, and loads `+native-intent` through `context.keys()`. `_ctx` is unchanged too.
+- The router's `redirects` option is still not configured (`app.json`, `app.config.js`), so the external redirect path of 58.0.35 (#54867) never runs, as in SMALL-24.
+- The only changed code that touches links: `getRoutesRedirects.js` (a change to how a repeated dynamic segment is joined, in `redirects` only, which the app does not use) and `global-state/router.js`, where the router now calls `assertSafeExternalHref` before `openURL` for an external `href`. It blocks `javascript:` (and `data:` on web) and logs a warning with `console.warn`; it applies to programmatic external navigation, not to links received by the system, which still go through `redirectSystemPath`. The app has no `openURL`, `Linking` or external `href` in `src/`, so this control does not change its behaviour; it is an extra layer.
+- Stack changes in `resolveNavigationDestination.js` (preload, rejected navigation, `preloadTarget`) concern `Protected` routes and prefetch, which the app does not use. They were checked by the full suite (442 suites, 5367 tests, including `tests/app/links-while-running.test.tsx` and `tests/app/match-screen.lock.leave.test.tsx`), recorded above.
+- `expo-router` has no changed native source: `android/build.gradle`, its `package.json` and the local Maven folder (which holds the AAR of the version) change in version only.
+
+### Dev client, production build and `expo-updates`
+
+- `expo-dev-client` 58.0.23 differs from 58.0.22 only in the `expo-dev-launcher` range (`~58.1.1`) and version numbers; its `plugin/` is identical. `expo-dev-launcher` 58.1.1 changes the plugin nowhere (`plugin/` identical), `android/build.gradle` only in version and, in source, only the account GraphQL query of the launcher (`meActor` instead of `meUserActor`, [#55377](https://github.com/expo/expo/pull/55377)) in `src/debug` on Android and `ios/SwiftUI/GraphQL` on iOS. It adds no permission and no manifest entry.
+- `APP_VARIANT=production npx expo config --json` (read-only) still gives `["expo-dev-client", { "addGeneratedScheme": false }]`, `NSAppTransportSecurity: { NSAllowsArbitraryLoads: false }` and `android.permission.INTERNET` in `blockedPermissions` next to the four already blocked, and `allowBackup: false`. `app.config.js` is unchanged. The generated `android/app/src/main/AndroidManifest.xml` of the working tree has `allowBackup="false"` and the two backup rule attributes; `ios/*/AppDelegate.swift` has the `with-backup-exclusion-ios` tag (opening and closing line, so `2` matches).
+- `expo-updates` is not installed (`npm ls expo-updates`: empty). `expo-updates-interface` 58.0.1 is in the lockfile once before and after, as a dependency of `expo-dev-client`, so the interface pod is not new.
+- **Not checked here, as in SMALL-24:** the built `Info.plist` and the merged manifest of a Release build, which `docs/security.md` asks for after every Expo upgrade and before each release. They stay on the release checklist.
+
+### `expo-sqlite` 58.0.19
+
+The tarball differs from 58.0.18 in the native close routine only: `SQLiteModule.swift` and `SQLiteModule.kt` empty the statement list before finalizing, to avoid quadratic work. The `defaultDatabaseDirectory` code (`Documents/SQLite` on iOS, cache folder variant included), the config plugin (`plugin/`) and `src/SQLiteDatabase.ts` are identical, so the file stays in the folder that `plugins/with-backup-exclusion.js` excludes from backups. No new `directory` argument, no permission and no backup setting changes. The web `dev-plugin-dist` bundle is rebuilt; it is the dev inspector, not in the app.
+
+### Other checks
+
+`npm audit` (through `scripts/check-npm-audit.mjs`): no unapproved high or critical advisory (the `npm audit` listing shows the already accepted development ones). `osv-scanner --lockfile=package-lock.json --config=osv-scanner.toml`: no issues, 14 filtered (the existing exceptions, none new). `gitleaks detect`: no leaks. No new permission, no network call, no `console` in `src/` (nothing in `src/` changed).
+
+### Findings
+
+- **SEC-S26-1 (minor): `@expo/metro` 58.1.1 has no provenance.** `package-lock.json`, entry `node_modules/@expo/metro`. It was published by hand on 2026-12-10 by the maintainer `philpl`, the same publisher as 58.1.0, which also had no attestation, so nothing was lost. The maintainer list of the package gained `gabrieldonadel`, who is already a maintainer of `expo` and `expo-router`. It only reaches development tooling (Metro configuration for the bundle), and its 15 Metro dependencies have provenance. Residual risk, the same kind as SEC-S24-1; fix: none now. When Expo moves it to trusted publishing, check the next bump has an attestation.
+- **SEC-S26-2 (minor): the versions are one to four days old.** `expo`, `expo-router`, `@expo/ui`, `expo-dev-client`, `expo-sqlite` and the Expo packages are one day old (published 2026-12-12); Metro 0.88.2 is 4 days old, `multitars` 1.0.6 and `@expo/metro` 58.1.1 are 3 days old and `postcss` 8.5.35 is 2 days old. All come from trusted publishing with the expected repositories (except SEC-S26-1) and the form already accepts this residual risk (SMALL-24). Fix: none; if the developer wants a delay, build the first APK a few days after merging, and check first that none was deprecated.
+- **SEC-S26-3 (minor): the unlocked-grid deep link is not in the runtime checks of the form.** `form.md` plans the locked case only ("with the grid locked check that back and a deep link do not leave it"). The static reading above is positive, but no automated test loads the guard through `expo-router/_ctx` (SEC-S24-2, still open). Fix: on the iOS development build, also send `planificadorperiodos://matches/<another id>` with the grid unlocked and check that the screen does not change, and record both results in the device checks; the same check on the phone with the SMALL-23 APK.
+
+No change asked to code, lockfile or configuration.
