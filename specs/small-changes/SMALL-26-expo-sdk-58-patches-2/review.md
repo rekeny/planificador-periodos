@@ -153,3 +153,16 @@ The link target is the team route, not another match, because the database held 
 - `npx expo prebuild --platform android --clean`, then `./gradlew assembleDebug`: **BUILD SUCCESSFUL** (6 min 29 s, all architectures).
 - Merged debug manifest: `allowBackup="false"`, `usesCleartextTraffic="true"` (debug). Permissions requested: `INTERNET`, `SYSTEM_ALERT_WINDOW`, `ACCESS_NETWORK_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, `ACCESS_LOCAL_NETWORK` and the app's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: the same set as the debug build of SMALL-24. What ships is checked on the release APK of SMALL-23.
 - **Not run: the runtime checks on Android** (navigation, pickers, locked back and deep link). This Mac has no Android emulator, as the form says; they run on the phone with the first APK of SMALL-23, built from `main` after this change.
+
+## Codex review (phase 8, 2026-12-13)
+
+Reviewed commit `a25c4bc` (`SMALL-26: device checks recorded`), branch `fix/expo-sdk-58-patches-2` against `main` (`git diff main...HEAD`). Full output in `codex-review.md` of this folder. Codex verdict: **no blocking findings** (BLOCKING none, IMPORTANT none, MINOR none in the SMALL-26 delta).
+
+| ID  | Severity | File | Line | Status | Finding and proposed fix |
+| --- | -------- | ---- | ---- | ------ | ------------------------ |
+
+No findings were raised. Codex checked requirements and scope (the five approved updates are present; the 31 changed lockfile versions match the report; no packages added or removed), constitution and architecture, test integrity, security (registry hosts unchanged, no new install scripts), explanations and reports, and simplicity. It also passed TypeScript, lint, formatting, focused or skipped-test detection, traceability, diff whitespace and Expo's offline dependency check (which Codex notes is less reliable offline).
+
+Codex could not run Jest in its read-only sandbox (cache write blocked), so it did not confirm the full test run, the registry audit or the native runtime results. Those are covered by the verification and security sections above. `summary.md` is not written yet; its accuracy will be checked at closure. The Android runtime checks remain pending under the approved plan.
+
+Verdict of this review: **no blocking finding**. No finding is open.
