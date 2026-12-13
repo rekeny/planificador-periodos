@@ -120,3 +120,36 @@ The tarball differs from 58.0.18 in the native close routine only: `SQLiteModule
 - **SEC-S26-3 (minor): the unlocked-grid deep link is not in the runtime checks of the form.** `form.md` plans the locked case only ("with the grid locked check that back and a deep link do not leave it"). The static reading above is positive, but no automated test loads the guard through `expo-router/_ctx` (SEC-S24-2, still open). Fix: on the iOS development build, also send `planificadorperiodos://matches/<another id>` with the grid unlocked and check that the screen does not change, and record both results in the device checks; the same check on the phone with the SMALL-23 APK.
 
 No change asked to code, lockfile or configuration.
+
+## Device checks (2026-12-13, orchestrator)
+
+Code of `4002fc5` (no source or dependency change since). Resolved versions, as installed by CocoaPods for the build: `expo-router` 58.1.0, `expo-sqlite` 58.0.19, `@expo/ui` 58.1.2, `expo-dev-client` 58.0.23, `expo-dev-launcher` 58.1.1, `expo-modules-core` 58.2.2. Native folders regenerated with `npx expo prebuild --clean` without `APP_VARIANT`. `pod install` failed first with a Ruby encoding error of CocoaPods (`Unicode Normalization not appropriate for ASCII-8BIT`) and passed when run again with `LANG=en_US.UTF-8`; a local environment issue, not of this change.
+
+### iOS: iPhone 17 simulator, iOS 26.5, development build
+
+The app database already held one team («Alevín A», one player) and no match. The test created match 1.
+
+| Check                                                                                  | Outcome |
+| -------------------------------------------------------------------------------------- | ------- |
+| Build (`expo run:ios`) and launch                                                      | Pass    |
+| Teams → team screen                                                                    | Pass    |
+| Open «Nuevo partido» (form sheet), scroll it                                           | Pass    |
+| Date picker opens in Spanish («Diciembre de 2026», «LUN»), choosing 20 sets 20/12/2026 | Pass    |
+| «Añadir hora», time picker opens, dragging the hour wheel sets 13:00                   | Pass    |
+| «Guardar» with one player: the call-up warning shows and does not block                | Pass    |
+| After «Guardar» the grid replaces the form: its back button names the team (`replace`) | Pass    |
+| Grid locked: header back button does not leave, the hint shows                         | Pass    |
+| Grid locked: swipe from the left edge does not leave                                   | Pass    |
+| Grid locked: `planificadorperiodos://teams/1` does not change the screen               | Pass    |
+| Unlock by holding «Desbloquear» (2.5 s)                                                | Pass    |
+| Grid unlocked: `planificadorperiodos://teams/1` does not change the screen (SEC-S26-3) | Pass    |
+| Grid unlocked: swipe back returns to the team, which lists the match 20/12/2026 13:00  | Pass    |
+| Header back button from the team returns to «Equipos»                                  | Pass    |
+
+The link target is the team route, not another match, because the database held only one match; the guard in `src/app/+native-intent.ts` drops every link that arrives while the app runs, whatever its target. A tap on a number of the time wheel does not select it (a drag does): that is how the iOS wheel works.
+
+### Android: compile only
+
+- `npx expo prebuild --platform android --clean`, then `./gradlew assembleDebug`: **BUILD SUCCESSFUL** (6 min 29 s, all architectures).
+- Merged debug manifest: `allowBackup="false"`, `usesCleartextTraffic="true"` (debug). Permissions requested: `INTERNET`, `SYSTEM_ALERT_WINDOW`, `ACCESS_NETWORK_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, `ACCESS_LOCAL_NETWORK` and the app's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`: the same set as the debug build of SMALL-24. What ships is checked on the release APK of SMALL-23.
+- **Not run: the runtime checks on Android** (navigation, pickers, locked back and deep link). This Mac has no Android emulator, as the form says; they run on the phone with the first APK of SMALL-23, built from `main` after this change.
