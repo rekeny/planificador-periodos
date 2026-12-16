@@ -7,6 +7,12 @@
 // component has NO locale prop: the month and day names of its Material 3 dialog come from
 // `LocalConfiguration.current.locales[0]` (DatePickerView.kt lines 372 and 500), which JavaScript
 // cannot change, so only the button labels are pinned there. The doubles keep every prop given.
+//
+// SMALL-25: on iOS the value must be exactly `es_ES`, with an underscore. @expo/ui 58 applies the
+// `locale` modifier only when `Locale.availableIdentifiers` contains the string as it is
+// (ios/Modifiers/EnvironmentModifier.swift), and that list holds `es_ES`, not `es-ES`: with the
+// language tag nothing happens and the picker follows the phone, in English and 12-hour time on an
+// en-US one (RF-012, RF-083). The double cannot show what iOS does, only which value it is given.
 import { Platform } from "react-native";
 
 import es from "@/i18n/es.json";
@@ -59,7 +65,7 @@ type Labelled = {
   readonly positiveButton?: { label?: string };
   readonly negativeButton?: { label?: string };
 };
-const SPANISH = /^es([-_]ES)?$/;
+const IOS_SPANISH = "es_ES";
 const MODES: readonly PickerMode[] = ["date", "time"];
 let alevin: number;
 let platform: ReturnType<typeof jest.replaceProperty> | undefined;
@@ -86,14 +92,14 @@ describe("the native pickers speak Spanish", () => {
   });
 
   it.each(MODES)(
-    "RF-012: on iOS the inline %s picker receives the Spanish locale",
+    "RF-012 RF-083: on iOS the inline %s picker receives the locale «es_ES», the form iOS knows",
     async (mode) => {
       expect(Platform.OS).toBe("ios");
       await openFormAlone(alevin);
       if (mode === "time") {
         await pressAddTime();
       }
-      expect((await labelled(mode)).locale).toMatch(SPANISH);
+      expect((await labelled(mode)).locale).toBe(IOS_SPANISH);
     },
   );
 

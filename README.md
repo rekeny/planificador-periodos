@@ -2,7 +2,7 @@
 
 An iOS and Android app that helps youth basketball coaches plan which periods each player plays. It warns when the plan breaks the rules of the format (4, 6 or 8 periods) and never blocks the coach, except that a period never has more than 5 X. It works offline and all data stays on the device. The app is in Spanish.
 
-**Status:** version 1 (spec 001) is finished and closed. It is not published in the stores yet.
+**Status:** version 1 (spec 001) is finished and closed. It is not in the stores yet: the Android APK is shared directly with some coaches (ADR-009). How a release is built and shared is in [`docs/release.md`](docs/release.md).
 
 ## How it is built
 

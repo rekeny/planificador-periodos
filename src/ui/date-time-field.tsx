@@ -9,6 +9,9 @@ import { NoTime } from "./no-time";
 import { ADDED_TIME, toLocalDate, toLocalTime } from "./date-time-field-shared";
 import type { DateTimeFieldProps } from "./date-time-field-shared";
 
+// iOS only accepts the underscore form: with «es-ES» the picker follows the phone's language.
+const IOS_LOCALE = "es_ES";
+
 // iOS keeps both pickers inline (they report nothing on mount); Android opens dialogs from buttons
 // because its inline picker reports its initial value on mount (see date-time-field-android.tsx).
 export function DateTimeField(props: DateTimeFieldProps): ReactElement {
@@ -34,7 +37,7 @@ function DateTimeFieldInline({
       <DateTimePicker
         mode="date"
         presentation="inline"
-        locale="es-ES"
+        locale={IOS_LOCALE}
         value={toLocalDate(date, time)}
         onValueChange={(_event, picked) =>
           onDateChange({
@@ -79,7 +82,7 @@ function TimePart({
           <DateTimePicker
             mode="time"
             presentation="inline"
-            locale="es-ES"
+            locale={IOS_LOCALE}
             value={toLocalTime(time)}
             onValueChange={(_event, picked) =>
               onTimeChange({

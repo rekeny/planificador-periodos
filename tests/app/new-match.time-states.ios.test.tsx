@@ -119,7 +119,8 @@ describe("iOS time field, without a time and with one (RF-083, E-032, E-033)", (
     expectWithTime("12:00");
     expect(localParts(await pickerValue("time")).slice(3)).toEqual([12, 0]);
     const props = (await pickerProps("time")) as unknown as { locale?: string };
-    expect(props.locale).toMatch(/^es([-_]ES)?$/);
+    // Exactly this form: iOS ignores «es-ES» (new-match.date-time-locale.test.tsx, SMALL-25).
+    expect(props.locale).toBe("es_ES");
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

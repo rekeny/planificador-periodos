@@ -3,6 +3,8 @@
 // RF-011, constitution principle 3): with APP_VARIANT exactly "production" the expo-dev-client plugin
 // is configured with addGeneratedScheme false (no exp+ URL scheme) and the iOS ATS block is replaced
 // (no NSAllowsLocalNetworking). Every other value keeps app.json as it is.
+// Since SMALL-25 app.json has an ios.infoPlist of its own, the Spanish development region (RF-012),
+// so these tests ask for that exact block: nothing else may be in it.
 import {
   INTERNET,
   blockedOf,
@@ -22,6 +24,7 @@ const NOT_PRODUCTION = [
 ];
 const DEV_CLIENT = "expo-dev-client";
 const DROP_SCHEME = [DEV_CLIENT, { addGeneratedScheme: false }];
+const SPANISH_REGION = { CFBundleDevelopmentRegion: "es" };
 const entriesOf = (config: Expo): unknown[] =>
   (config.plugins ?? []).filter((plugin) =>
     Array.isArray(plugin) ? plugin[0] === DEV_CLIENT : plugin === DEV_CLIENT,
@@ -54,13 +57,18 @@ describe("production build drops the dev-client residue, app.config.js", () => {
       );
     });
 
-    it("RF-011: with APP_VARIANT=production the other ios and android keys, and the INTERNET block, are kept", () => {
+    it("RF-011 RF-012: with APP_VARIANT=production the other ios and android keys, the Spanish region and the INTERNET block are kept", () => {
       const config = evaluateAppConfig("production");
       const { infoPlist, ...ios } = config.ios ?? {};
       const { blockedPermissions, ...android } = config.android ?? {};
 
-      expect(infoPlist).toBeDefined();
-      expect(ios).toEqual(readAppJsonExpo().ios);
+      expect(infoPlist).toEqual({
+        ...SPANISH_REGION,
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: false },
+      });
+      expect({ ...ios, infoPlist: SPANISH_REGION }).toEqual(
+        readAppJsonExpo().ios,
+      );
       expect(android).toEqual({
         ...readAppJsonExpo().android,
         blockedPermissions: undefined,
@@ -178,12 +186,12 @@ describe("production build drops the dev-client residue, app.config.js", () => {
 
   describe("outside the rules", () => {
     it.each(NOT_PRODUCTION)(
-      "RF-011: APP_VARIANT=%j leaves no dev-client entry and no ios.infoPlist change",
+      "RF-011 RF-012: APP_VARIANT=%j leaves no dev-client entry and only the Spanish region in ios.infoPlist",
       (variant) => {
         const config = evaluateAppConfig(variant);
 
         expect(entriesOf(config)).toEqual([]);
-        expect(infoPlistOf(config)).toBeUndefined();
+        expect(infoPlistOf(config)).toEqual(SPANISH_REGION);
         expect(config.ios).toEqual(readAppJsonExpo().ios);
         expect(config.plugins).toEqual(readAppJsonExpo().plugins);
       },

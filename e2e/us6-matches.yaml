@@ -79,7 +79,7 @@ name: "RF-028 RF-029 RF-039 RF-057 RF-074 RF-075 RF-082 RF-083 E-016 E-032: matc
           while:
             notVisible: "(?i).*mar.* 2026.*"
           commands:
-            - tapOn: "(?i)previous.*|anterior.*"
+            - tapOn: "(?i)previous.*|(mes )?anterior.*"
       - tapOn: "1"
       - tapOn:
           point: "50%, 15%"
