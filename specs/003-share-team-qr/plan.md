@@ -2,10 +2,10 @@
 
 - **Spec:** [spec.md](spec.md) (RF-113–RF-130, E-067–E-099, D82–D128)
 - **Level:** Large
-- **Status:** Draft <!-- Draft | Approved -->
-- **Approved by:** — <!-- name and date -->
-- **ADR:** [ADR-010](../../docs/decisions/ADR-010-share-team-qr.md) (Proposed): principles 3, 5 and 7 of the constitution, the stack, the layers, the permissions and the glossary. The spec cannot be approved without it, so Fernando approves the spec, this plan and ADR-010 in one and the same answer, and the approval commit records the three (see "Deliveries").
-- **Branch:** `003-share-team-qr`, one delivery, one PR (see "Deliveries").
+- **Status:** Approved <!-- Draft | Approved -->
+- **Approved by:** Fernando, 2026-12-18 (chat, «Apruebo todo»), together with the spec and ADR-010
+- **ADR:** [ADR-010](../../docs/decisions/ADR-010-share-team-qr.md) (Accepted): principles 3, 5 and 7 of the constitution, the stack, the layers, the permissions and the glossary. The spec cannot be approved without it, so Fernando approves the spec, this plan and ADR-010 in one and the same answer, and the approval commit records the three (see "Deliveries").
+- **Branch:** `003-share-team-qr`, one delivery, one PR (see "Deliveries"). Deviation, 2026-12-18: this work is done in a cloud session that can only push to `claude/wizardly-dirac-hosjm6`, so the branch of the PR is that one unless Fernando asks for the other name.
 
 Task IDs in this plan are those of spec 003 (T001–T028), per spec as ADR-004 says and as Fernando confirmed on 2026-12-03 (plan of spec 002, decision 2). A task of another spec is always named "of spec 001" or "of spec 002". The order of the IDs is the order of work. `review.md` uses two older numberings: the first analysis (P-01–P-16) the first one, T001–T023, which "Answers and findings" below maps where it matters; the re-check (P-17–P-22) the second one, T001–T028, in which T020 was the early device check, T021 the links and interruptions, T022 the name question and T023 the messages. With Fernando's answer R3 those four are now T022, T023, T020 and T021; every other ID is unchanged.
 

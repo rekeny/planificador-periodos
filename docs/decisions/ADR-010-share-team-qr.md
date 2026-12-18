@@ -1,8 +1,8 @@
 # ADR-010 · A team leaves the device only inside the QR code the coach shows
 
-- **Status:** Proposed <!-- Proposed | Accepted | Superseded by ADR-NNN -->
+- **Status:** Accepted <!-- Proposed | Accepted | Superseded by ADR-NNN -->
 - **Date:** 2026-12-18
-- **Decided by:** — (proposed by the Planner on 2026-12-18 from D82, D90, D91 and D93 of spec 003, and completed the same day with Fernando's answers to the questions of the plan and of the phase 4 review, «Aceptamos las 14 propuestas», and with his answers to the three open points of the re-check, «Acepto las tres» (in this ADR, they and the re-check finding P-22 only changed glossary rows); Fernando accepts or rejects it in phase 4 in the same answer in which he approves spec 003 and its plan, and the commit "003: approval recorded", made by the orchestrator, sets this status to "Accepted" with the date and his words)
+- **Decided by:** Fernando, 2026-12-18 (chat, «Apruebo todo»), in the same answer in which he approved spec 003 and its plan. Proposed by the Planner on 2026-12-18 from D82, D90, D91 and D93 of spec 003 and completed the same day with his answers to the questions of the plan and of the phase 4 review.
 
 ## Context
 

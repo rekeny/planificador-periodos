@@ -1,9 +1,9 @@
 # Spec 003 · Share a team with a QR code
 
-- **Status:** Clarified <!-- Draft | Clarified | Approved | In progress | Closed -->
+- **Status:** Approved <!-- Draft | Clarified | Approved | In progress | Closed -->
 - **Level:** Large
 - **Date:** 2026-12-18
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-12-18 (chat, «Apruebo todo»), together with the plan and ADR-010
 - **Source:** Fernando's request of 2026-12-18, translated from Spanish by the orchestrator (see "Source request" below), and the decisions he took in the chat the same day (see Clarifications).
 
 ## Purpose and principles
