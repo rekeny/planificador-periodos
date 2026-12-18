@@ -258,3 +258,10 @@ The data layer exports `importTeam(db, values)` (T011) and the squad store gets 
 ### Verdict of the re-check
 
 No blocking finding. The first analysis's findings are all fixed or justified (P-15 is a choice for Fernando, not a defect). One Important finding is new (P-17) and five Minor ones; none changes a requirement or an example. Once Fernando answers the three open points, the Planner should (1) rewrite T020 or reorder T020, T022 and T023 as P-17 says, and (2) fix the Minor items P-18 to P-22 or record them as accepted; they are wording and ordering changes in `plan.md`, `tasks.md`, the spec text and ADR-010's glossary, with no new decision. With those, the set is ready for the developer's approval. Rule 6 and the constitution are met as ADR-010 changes it.
+
+## Findings of the Codex review of PR 58 (2026-12-18, commit bdcf930)
+
+Both are comments of the automated Codex reviewer on the documents; each was checked against the files before acting. Fixed in commit "003 F-003-01" (the commit message should have used one ID per finding; the IDs are kept as written).
+
+- **F-003-01 · A partly covered code cannot always show the message (RF-121, E-084).** Valid. A camera that cannot read a code delivers no text to the app, so the reader keeps waiting and shows nothing; one that error correction can read is a valid team. The message is only for a text that was read and is not a team. Fixed in E-084 of the spec and in T022 and T027.
+- **F-003-02 · 20 emoji per name do not make a team too large (RF-116, E-093).** Valid. An emoji is 4 bytes but 2 UTF-16 units, so a name of 40 units has 20 of them and takes 80 bytes, the same as 40 accented letters: the team fits (2,030 bytes). Only 3-byte characters such as «€» (120 bytes per name) make it too large. Fixed in T010 S11 and in the plan's "What may not fit".
