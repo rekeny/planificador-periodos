@@ -172,3 +172,89 @@ In addition to the ten of `plan.md`:
 ## Verdict
 
 No blocking finding. The spec, the plan, the tasks and ADR-010 agree on the requirements, the order and the layers, every RF and E has a task, and the plan respects the constitution as ADR-010 changes it. The seven Important findings change the plan, the ADR or one line of the spec (P-01, P-03, P-04, P-07 are wording and a decision; P-02, P-05 and P-06 are task changes), so they should be fixed or answered before approval; the Minor ones can be fixed with them or recorded as accepted. After the ten pending questions and the three new ones are answered and the Important findings fixed, the set is ready for the developer's approval.
+
+## Re-check (phase 4), 2026-12-18
+
+Second pass by the reviewer subagent with a clean context, after Fernando's 14 answers (D111–D124, E-096–E-099), the update of `plan.md` and `tasks.md` (T001–T028) and ADR-010. The commit was not recorded (no shell in this pass). Read in full: `spec.md` (Clarified), `plan.md` and `tasks.md` (Draft), ADR-010 (Proposed), `docs/constitution.md`, the first analysis above, and, for the claims the plan makes about the code, `src/domain/squad-validation.ts`, `src/ui/input-limits.ts`, `eas.json` and `docs/release.md`. The files were not edited by this pass. Not verified here, as in the first pass: anything about `expo-camera`, ML Kit, `qrcode-generator` and `jsqr` (nothing is installed in this checkout).
+
+### Status of the P-findings
+
+| #    | Status                   | How it stands now                                                                                                                                                                                                                                                                                                                     |
+| ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P-01 | Fixed                    | One answer approves spec, plan and ADR-010; the approval commit sets the ADR to "Accepted"; T001 only applies the texts; decision 3 no longer says "Fernando decides at the approval". The spec sentence "cannot be approved until ADR-010 is accepted" stays and holds because both happen in the same answer. See P-19 (small gap). |
+| P-02 | Fixed                    | Answer 11: `plugins/with-no-code-scanner-download.js` (T015), the built manifest checked in T016 and T027, ADR-010 decisions 3 and 7, a risk row for the case that removing the entry breaks reading.                                                                                                                                 |
+| P-03 | Fixed                    | D115, D116, RF-126, E-090, E-099: after a failure the coach goes back to the list, the store ignores every later `codeRead` (T013), the list shows the message (T019). The text of the read-failure message is one of the three known open points.                                                                                    |
+| P-04 | Fixed                    | RF-123 and D118 now say the total includes the deactivated players; E-089, T013 and T018 agree.                                                                                                                                                                                                                                       |
+| P-05 | Fixed, with one defect   | T020 puts a real-camera check on the iPhone and the iPad before the format is frozen; the Android reader stays for T027 (answer 13, risk row, accepted). The text of T020 cannot be run as written: see P-17.                                                                                                                         |
+| P-06 | Fixed                    | `RECORD_AUDIO` joins `blockedPermissions` (T014); T016 builds with `APP_VARIANT=production` through Gradle, reads the merged manifest and the merger report, and lists `uses-permission`, `uses-feature` and `meta-data`; the plan says no automatic test sees the libraries' manifests and names the manual checks.                  |
+| P-07 | Fixed                    | D123 and D124 in the spec, RF-129 says the tablet is not checked on a real device, a risk row, and the Maestro flows run once on an Android tablet emulator (T024, T025).                                                                                                                                                             |
+| P-08 | Fixed                    | ADR-010 decision 8 keeps "the stores are told that the app collects no data" and adds ML Kit to the release item; `docs/release.md` gets the `CAMERA` line; decision 5 argues principle 1. All in T001.                                                                                                                               |
+| P-09 | Fixed                    | E-096 on RF-119 and on T017 (`onMountError`); ADR-004's counter in T002 is RF-130, E-099, D124 and matches the spec. See P-21 about how D120 is recorded.                                                                                                                                                                             |
+| P-10 | Fixed                    | I recomputed the table: 2,030 bytes is version 38 at M (v37 holds 1,989, v38 2,099, from memory of the ISO table), 463 bytes is version 17, "by a test" replaces "by construction". One residual figure: P-20.                                                                                                                        |
+| P-11 | Fixed                    | T003 checks the global `TextEncoder` first and records the answer in the commit body.                                                                                                                                                                                                                                                 |
+| P-12 | Fixed, watch three tasks | The old T014 is now T014, T015, T016 and the old T016 is T018 and T019. T013 (four test files), T017 (reader, camera double, `AppState`, four texts, three test files) and T018 (route, dialog, five texts, two test files) are still close to three hours; split them when they turn out to be too big, as in specs 001 and 002.     |
+| P-13 | Fixed                    | Every name the plan uses before code is in the glossary rows of ADR-010 decision 7 (`ImportMessage`, `ImportStep`, `TeamImportState`, `ImportResult`, `ImportedTeamValues`, `TeamCodeEncoding`, `TEXT_MAX_LENGTH`, `newTeamImport`, `QrModules`, `qrPath`, `importFailed`…). P-22 is about one duplicated name.                       |
+| P-14 | Fixed                    | T017 reads the permission again when the app becomes active, on both platforms; `canAskAgain` is declared unused, with the reason; T027 line 6 checks it.                                                                                                                                                                             |
+| P-15 | Justified, closed        | Spec 003 decided not to edit spec 001 and lists the changes in "Changes to spec 001"; the plan keeps that decision and says a note in spec 001 is one more file in T002 if Fernando asks. The question was not among the 14; it can be one line at the approval, or dropped.                                                          |
+| P-16 | Fixed                    | T026 is its own task in this PR; `eas.json` has `appVersionSource: remote` and `autoIncrement`, so the test APK and the later release get increasing `versionCode`s as the plan says, and `docs/release.md` step 1 (bump merged to `main` before the build) is met by the PR for the published build.                                 |
+
+### Checks done
+
+- **Every RF and E has a task.** RF-113–RF-130 and E-067–E-099: each ID is on at least one task line, and every ID on a task exists in the spec. New since the first pass: E-096 on T017; E-097 and E-098 on T006; E-099 on T013 and T019; RF-126 on T013, T018 and T019. T001, T002, T026 and T028 carry no IDs. IDs on T020 and T027 (no test code) and on the Maestro tasks also appear on earlier tasks with Jest tests, so `check-traceability.mjs` is not left with an untested ID.
+- **No open `[DOUBT]`** in the spec; the 14 answers are in "Clarifications" (D111–D124), and answers 10–13 (ML Kit, the plugin, the test APK and version, the early check) are recorded in the plan and ADR-010, which is enough because they change no behaviour the coach sees.
+- **Spec, plan, tasks and ADR agree on:** the 18 texts (the spec table, the list in "Texts", each task's "Done when"; `share.close` and `import.cameraUnavailable` included), E-081/E-097/E-098 and T006 (36 characters plus « (2)», 35 plus « (2)» when a space is cut, the first free number checked on the cut name), the summary count (D118), the reader that stays stopped after a failure (D108, D115, D116), the order T001–T028, the file list, the permissions (`CAMERA` only, `RECORD_AUDIO` blocked twice, `INTERNET` blocked in production), and the wording of principles 3, 5 and 7 as ADR-010 decisions 1, 2 and 6 write them against `docs/constitution.md` as it is today. The plan's "validity" rule matches the code: `validateTeamInput` trims (so "unchanged" is a comparison against the input), `validatePlayerInput` never trims the number, `VALID_NUMBER` refuses «07», and the 40 limit is only in `NAME_MAX_LENGTH`, so `toSharedTeam` must check the length itself, as the plan says.
+- **Order of tasks:** no dependency points forward except the one in P-17. The libraries come before the code that uses them (T008, T014), the config plugin and the manifest check (T015, T016) after `expo-camera` and before the reader, the domain before state, state before the screens.
+- **New dependencies:** unchanged since the first pass (`expo-camera`, `react-native-svg`, `qrcode-generator`, `jsqr` for tests); each has its reason, alternative, licence and review in `plan.md`. Level Large is right.
+- **Nothing new invented (rule 6):** the answers add no behaviour that Fernando did not accept, apart from what P-18 and P-21 point at. The `importFailed` flag, the way back to the list and `redirectSystemPath` are technical choices that the plan explains.
+
+### New findings
+
+| #    | Finding                                                                                                            | Severity  | Status |
+| ---- | ------------------------------------------------------------------------------------------------------------------ | --------- | ------ |
+| P-17 | T020 (the early device check) needs the name question (T022) and the messages (T023), which come after it          | Important | Open   |
+| P-18 | Nothing says when the message over the reader (`notATeam`, `newerVersion`) goes away                               | Minor     | Open   |
+| P-19 | The approval commit does not set the spec's status to "Approved"                                                   | Minor     | Open   |
+| P-20 | The "ordinary D86 team" is 1,240 bytes only with one-digit numbers; T004 states it as exact                        | Minor     | Open   |
+| P-21 | The record of the answers has three small mismatches (D120, the "P-10" citation, the numbering of questions 11–14) | Minor     | Open   |
+| P-22 | `importTeam` is the name of two different functions (data layer and squad store)                                   | Minor     | Open   |
+
+### P-17 · T020 cannot be run with what exists at T020
+
+T018 builds the import screen with the summary only; the name question is T022 and the messages are T023. At T020, therefore:
+
+- Line 1 ends with "the iPhone shares it back and the iPad imports it (name question, «Crear»)". The iPad still has the original team, so the store goes to `nameInUse`, and the screen has nothing to show for that step: the reader is stopped and the coach sees no question and no way out except Back.
+- Line 1 also says the summary appears "not «Este código no es un equipo…»". That message does not exist until T023. A code refused because the camera misread an accent (the case the line is looking for) shows nothing at all, so Fernando cannot tell "refused for the check value" from "not read yet".
+
+This is tied to the second open point (where the early check goes), but it is a defect of the text of T020 whatever the answer is. Fix, either way: (a) move T022 and T023 before T020 (the check is still before the Maestro flows, the links work and T027, and the name question and the messages are already in place); or (b) keep T020 where it is and reword it: the return trip uses a team name that is not in use (or the original is deleted first), the pass signal is "the summary appears", the failure signal is "nothing appears", and the plan says the screen at that point has no messages. (a) is the smaller change and tests the real screens. Also say in T018 what the screen does for `nameInUse` and for a message until T022 and T023 (nothing, by design), so the Test designer does not invent it.
+
+### P-18 · When the reader's message goes away
+
+RF-121, RF-122 and D94 say the reader "stays open to read another code", and T023 says the message shows "over the reader, which keeps reading". Neither the spec nor the plan says when the message disappears: with the next code that can be imported (the step changes), when the camera stops seeing the code, after some seconds, or never until the coach leaves. With the store as designed it stays until a valid code is read. The Test designer would have to choose. Record the choice in the plan as a layout decision (suggestion: it stays until a code that can be imported is read or the coach leaves the reader; no timer), and say so in T023.
+
+### P-19 · The status of the spec in the approval commit
+
+`plan.md` ("Deliveries") and `tasks.md` list what the commit "003: approval recorded" writes: "Approved by" in the spec and the plan, the plan "Approved", the ADR "Accepted". The spec's own status ("Clarified") is not in the list, and T002 then sets "In progress". The spec template has the state "Approved" between them. Add "sets the spec to Approved" to the description of the commit in both files.
+
+### P-20 · Bytes of the ordinary D86 team
+
+"Capacity" counts 55 bytes per player for the ordinary team (a name of 47 bytes with its quotes and a number of one digit, `"7"`, 3 bytes). With two-digit numbers, which the absolute worst case uses (`"12"`, 4 bytes), each player is 56 bytes and the team is 1,260 bytes, 4 below the version 29 limit (1,264). T004's "Done when" says the ordinary team "is 1,240 bytes" as if exact. Fix: define the numbers of the fixture (the plan's figure holds with one-digit numbers), or write "about 1,240 to 1,260" and a version "29 or 30". Not a risk for the decision (it fits at M with room either way).
+
+### P-21 · Recording of the answers
+
+- D120 ("an example for the no-camera case, E-096", "Accepted (review P-09)") is recorded as Fernando's answer in the chat, but it is not one of the 14 questions listed in `plan.md`, "Answers and findings" (the 14 give D111–D119 and D121–D124). If he did say yes, nothing changes; if not, it is a Specifier addition that his approval of the spec covers, and the table should say so.
+- The paragraph "Doubts" of the spec says D111–D124 come from "P-03, P-04, P-07, P-10"; the table says D120 is from P-09, and P-10 (capacity figures) gave no decision. Read "P-10" as "P-09".
+- `plan.md` says questions 11–13 were the reviewer's and 14 the orchestrator's. In the table, 12 is the plan's own pending 8 (the APK and the version) and the reviewer's question 12 (the Android tablet) is 14; question 13 is the reviewer's. No effect on the content.
+
+### P-22 · Two functions called `importTeam`
+
+The data layer exports `importTeam(db, values)` (T011) and the squad store gets `importTeam(team, name)` (T012), which calls the first. In `squad-team-import.ts` that needs an alias or a rename; the glossary lists both names in the same row. Choose a different name for one (for example the data function) before T001, since the glossary gate (rule 7 of `tasks.md`) makes later renames go back through ADR-010 and the plan.
+
+### Open points of the developer, not counted as findings
+
+1. The text of the message when reading the list of teams fails (D116, E-099): the plan shows `error.saveFailed` on the list for both failures, and the spec says only "an error message".
+2. The place of the early device check (T020), which P-17 touches: see its fix.
+3. How long the failure message stays on the list of teams: the plan's choice is until the coach leaves the list.
+
+### Verdict of the re-check
+
+No blocking finding. The first analysis's findings are all fixed or justified (P-15 is a choice for Fernando, not a defect). One Important finding is new (P-17) and five Minor ones; none changes a requirement or an example. Once Fernando answers the three open points, the Planner should (1) rewrite T020 or reorder T020, T022 and T023 as P-17 says, and (2) fix the Minor items P-18 to P-22 or record them as accepted; they are wording and ordering changes in `plan.md`, `tasks.md`, the spec text and ADR-010's glossary, with no new decision. With those, the set is ready for the developer's approval. Rule 6 and the constitution are met as ADR-010 changes it.
