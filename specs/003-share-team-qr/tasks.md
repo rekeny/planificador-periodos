@@ -124,7 +124,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
     - Odd data:
       - **S9** · unit · RF-114: names with `"`, `\`, `/`, a tab, a line feed, `:`, `,`, `[`, `]`, the words `PLANPER:1:`, an emoji, «€» and accents are JSON-escaped; the part after the third colon parses with `JSON.parse` back to the same values, and the colons inside names do not break that.
       - **S10** · unit · RF-114: a name holding a lone surrogate is written with a `\ud83d`-style escape (6 ASCII bytes), so the whole text is well-formed UTF-8 (`TextDecoder` with `fatal: true` accepts it) and its length counts those 6 bytes.
-      - **S11** · unit · RF-116 E-093: names of 3-byte and 4-byte characters (40 «€» per name, 20 emoji per name) make a 20-player team `tooLarge`, as the plan says («What may not fit»).
+      - **S11** · unit · RF-116 E-093: names of 3-byte characters (40 «€» per name, 120 bytes) make a 20-player team `tooLarge`; names of 20 emoji (40 UTF-16 units, 80 bytes, as many bytes as the D86 worst case) make the same team a `code` of 2,030 bytes, not `tooLarge` (plan, «What may not fit»).
       - **S12** · unit · RF-114: the check value always has 8 lower-case hex digits: a fixture whose CRC-32 is below `0x10000000` (the Test designer searches one when writing the test) gives a value with leading zeros, which catches a missing pad.
       - **S13** · unit · D92: the text never starts with `planificadorperiodos:` and always with `PLANPER:1:`, also for a team named «planificadorperiodos://teams/import».
     - Sequences:
@@ -761,7 +761,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
     2. **Android ↔ iOS, both directions, both orientations (E-068, E-069):** in airplane mode with Wi-Fi and Bluetooth off, the Android phone in landscape shares a team and the iPad in portrait imports it; the iPhone in portrait shares one and the Android phone in landscape imports it. A team with accents goes in each direction and arrives letter for letter (the Android half of T022, line 1).
     3. **A copy, not a sync (E-071):** after line 1, change Juan's number on the iPhone and deactivate Ana on the iPad: neither change reaches the other.
     4. **The name in use (E-076, E-082, E-083):** import «Alevín A» again on the iPhone: the question shows «Alevín A (2)»; «Cancelar» goes to the list with nothing created; again and «Crear»: «Alevín A (2)» exists and «Alevín A» is unchanged.
-    5. **A code that is not a team (E-084):** point the reader at a web-address QR code (for example one on the Mac's screen) and at a team's code half covered: the message, the reader still open, nothing created.
+    5. **A code that is not a team (E-084):** point the reader at a web-address QR code (for example one on the Mac's screen) and then at a team's code half covered: the web address gives the message with the reader still open and nothing created; the covered code gives no message (the camera cannot read it and the reader keeps waiting, or error correction reads it and the summary appears) and nothing is created until the coach confirms.
     6. **The camera (E-087):** on the iPhone, deny the permission at the first «Importar equipo»: the message and «Abrir ajustes», which opens the app's settings; allow it there and come back: the camera shows (P-14).
     7. **Closing the app (E-091):** from the app switcher, close the iPad with the code shown, and the iPhone with the reader open and then with the name question open: each opens on the list of teams; nothing new on the iPhone, the iPad's team unchanged.
     8. **The largest team (E-092):** the iPhone shares the D86 worst team of T022 to the Android phone, which reads it, and the Android phone shares it back to the iPad; note how close the camera had to be and how long it took.
@@ -780,7 +780,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
     - Outside the rules: not applicable.
     - Odd data:
       - **S6** · device · RF-114 RF-129 E-068: in line 2 a team with accents goes in each direction and arrives letter for letter (the Android half of T022, line 1).
-      - **S7** · device · RF-121 E-084: line 5, the reader pointed at a web-address QR code and at a team's code half covered: the message, the reader still open, nothing created.
+      - **S7** · device · RF-121 E-084: line 5, the reader pointed at a web-address QR code (the message, the reader still open, nothing created) and at a team's code half covered (no message: the reader keeps waiting, or it reads the code and shows the summary; nothing created before the coach confirms).
     - Sequences:
       - **S8** · device · RF-124 E-071: line 3, after line 1, Juan's number changed on the iPhone and Ana deactivated on the iPad: neither change reaches the other device.
       - **S9** · device · RF-127 RF-128 E-076 E-082 E-083: line 4, «Alevín A» imported again on the iPhone: the question shows «Alevín A (2)»; «Cancelar» goes to the list with nothing created; again and «Crear»: «Alevín A (2)» exists and «Alevín A» is unchanged.

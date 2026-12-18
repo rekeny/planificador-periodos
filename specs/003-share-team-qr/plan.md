@@ -308,7 +308,7 @@ export function importedTeamName(
 - The worst case assumes names without `"`, `\` or control characters, which take 2 or 6 bytes in JSON. A 40-character name of quotes is 80 bytes, like an accented one, so the D86 worst case stands; names with characters of 3 or 4 bytes do not fit (see below).
 - **Level M, and why:** the absolute worst of D86 fits at M (2,030 ≤ 2,331) and not at Q (1,663), so M is the highest level that meets D86. M repairs about 15 % of the code (glare or a reflection on a glossy screen); L repairs 7 % and would only make the largest code about four versions smaller. M is also the default of most generators. T009 measures the real version of the three fixtures with the installed library and records it in the commit body and `review.md`.
 - **The size check uses 2,331 bytes**, the version 40 M capacity, and a test checks that the domain and the library agree: T009 tests that the library draws 2,331 bytes and refuses 2,332.
-- **What may not fit:** names with characters of 3 or 4 bytes (€, emoji, other alphabets) make a code larger than the D86 worst case; such a team gets the RF-116 message, as the spec says for any team that does not fit.
+- **What may not fit:** names of 3-byte characters (€, other alphabets) make a code larger than the D86 worst case, because 40 of them are 120 bytes; such a team gets the RF-116 message, as the spec says for any team that does not fit. Emoji are 4 bytes but count as 2 UTF-16 units, so a name has at most 20 of them and takes 80 bytes, the same as 40 accented letters: a team of emoji names fits.
 
 ### State
 
@@ -542,5 +542,6 @@ Before each release, also: `zxing-wasm` and `barcode-detector` are not in the Re
 
 ## Deviations
 
-| Date | What changes from the plan | Reason | Approved by |
-| ---- | -------------------------- | ------ | ----------- |
+| Date       | What changes from the plan                                                                                                                                                                                                                                             | Reason                                                                                                                   | Approved by                                         |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| 2026-12-18 | (1) «What may not fit»: names of 20 emoji take 80 bytes, as many as the D86 worst case, so that team fits; only 3-byte characters such as «€» make it too large (T010 S11 corrected). (2) E-084 of the spec and T022 and T027: a partly covered code gives no message. | Both come from the Codex review of PR 58 (comments on `tasks.md` and `spec.md`), checked against the plan's own numbers. | Not yet: Fernando is told in the chat of 2026-12-18 |
