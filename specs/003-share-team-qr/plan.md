@@ -91,6 +91,17 @@ Fernando answered on 2026-12-18, in the chat: «Acepto las tres». They are the 
 - **R2 · How long the messages stay (D127, D128).** The message of a failed import stays on the list of teams until the coach leaves the list (opens a team, «Nuevo equipo», «Importar equipo» or «Todos los partidos»). The message over the reader (`import.notATeam`, `import.newerVersion`) stays until a code that can be imported is read or the coach leaves the reader; `import.cameraUnavailable`, with no camera to read, stays until the coach leaves the reader (RF-119). No timer anywhere. Closes P-18 (T013, T017, T019, T021).
 - **R3 · The early check sees the whole iOS side.** The name question and the messages (T022 and T023 in the second numbering) move before the early check, which becomes T022; the links and interruptions become T023. The IDs follow the order of work again, and every cross-reference in this plan, `tasks.md` and ADR-010 uses the new numbers. Closes P-17.
 
+### Six details of the format (phase 5)
+
+The Test designer left six points the spec does not settle, all in the reading and validation of a code (T005, with T004 and T008 for the last one). The orchestrator proposed the strict option for each, in line with D96 (valid means what the app's own forms would save unchanged), and Fernando accepted them on 2026-12-18 in the chat: «acepto los seis detalles». Numbered Q1–Q6 so they are not confused with answers 1–14 or R1–R3.
+
+- **Q1 · The check value is lower case only.** `ABCDEF12` is refused as not a team, because the app always writes it in lower case.
+- **Q2 · Only « (2)» and above count as an added number.** A received name ending in « (0)» or « (1)» is an ordinary name, so it is not stripped to find the base name.
+- **Q3 · `PLANPER:2` with no colon after the version.** It counts as a newer version.
+- **Q4 · White space at the ends.** A tab, a line feed or a non-breaking space at the start or the end of a name or category is refused like a plain space, as `trim()` would remove it.
+- **Q5 · A `null` category is refused.** The app always writes an empty string for no category.
+- **Q6 · `react-native-svg`.** The interface uses only `Svg`, `Path` and `Rect`.
+
 ### Phase 4 findings
 
 | Finding | What the plan does now                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
