@@ -1,6 +1,6 @@
 # Spec 003 · Share a team with a QR code
 
-- **Status:** Approved <!-- Draft | Clarified | Approved | In progress | Closed -->
+- **Status:** In progress <!-- Draft | Clarified | Approved | In progress | Closed -->
 - **Level:** Large
 - **Date:** 2026-12-18
 - **Approved by:** Fernando, 2026-12-18 (chat, «Apruebo todo»), together with the plan and ADR-010
