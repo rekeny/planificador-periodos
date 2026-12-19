@@ -28,6 +28,8 @@ import {
 } from "@/state/squad-player-actions";
 import type { SquadContext } from "@/state/squad-player-actions";
 import { deleteTeam, teamContents } from "@/state/squad-team-deletion";
+import { readTeamShare } from "@/state/team-share";
+import type { TeamShareView } from "@/state/team-share";
 
 export interface TeamInput {
   readonly name: string;
@@ -57,6 +59,8 @@ export interface SquadState {
   /** What deleting the team would remove, or null when it is not found. Never called to render. */
   teamContents(teamId: number): { players: number; matches: number } | null;
   deleteTeam(teamId: number): SaveResult;
+  /** The code of the team as it is now (RF-113). Read only; never called to render. */
+  shareTeam(teamId: number): TeamShareView;
 }
 
 const SAVED: SaveResult = { kind: "saved" };
@@ -182,6 +186,7 @@ export function createSquadStore(db: AppDatabase): SquadStore {
       setPlayerActive: (id, isActive) => setPlayerActive(context, id, isActive),
       teamContents: (id) => teamContents(context, id),
       deleteTeam: (id) => deleteTeam(context, id),
+      shareTeam: (id) => readTeamShare(db, id),
     };
   });
 }
