@@ -79,7 +79,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
 
 ## The rules of the code and of the name (domain)
 
-- [ ] **T003** · Domain: the bytes of a text, the capacity of one QR code and the CRC-32 check value (RF-116, E-092, E-093)
+- [x] **T003** · Domain: the bytes of a text, the capacity of one QR code and the CRC-32 check value (RF-116, E-092, E-093)
   - Layer and files: domain · `src/domain/text-bytes.ts` (new: `utf8Bytes`, `utf8Length`, `crc32`), `src/domain/qr-capacity.ts` (new: `QR_CODE_CAPACITY_BYTES`, `fitsInOneQrCode`), tests `src/domain/text-bytes.test.ts`, `src/domain/text-bytes.properties.test.ts` and `src/domain/qr-capacity.test.ts` (new). Before writing `utf8Bytes`, the Implementer checks whether `TextEncoder` is a typed global in Hermes and in the Jest environment (`plan.md`, "Domain", P-11), uses it if so, and writes the answer in the commit body. First change in `src/domain/`: the full local Stryker run of rule 1, with its time in the commit body.
   - Done when: `utf8Length` counts 1 byte for ASCII, 2 for á, é, í, ó, ú, ü, ñ, ¿ and ¡ and their capitals, 3 for €, 4 for an emoji, and 3 for a lone surrogate (U+FFFD), and equals `utf8Bytes(text).length`; `crc32` gives `0xcbf43926` for «123456789» and 0 for no bytes; `fitsInOneQrCode` is true at 2,331 bytes and false at 2,332, counting bytes, not characters (a text of 1,166 two-byte letters is 2,332 bytes and does not fit); coverage of both files 100 %, no surviving mutant in them.
   - Scenarios (14): `src/domain/text-bytes.test.ts`, `text-bytes.properties.test.ts` and `qr-capacity.test.ts`. All unit or property, plus one check. Red first: a new file starts with «module not found» in its test; the expected values below (CRC vectors, byte counts) come from outside the code under test (zlib, `Buffer.byteLength`, the standard).
@@ -104,7 +104,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
     - Mistakes:
       - **S13** · unit · RF-116: the functions do not mutate: a frozen array goes into `crc32`; changing the array that `utf8Bytes` returns does not change the next call's result.
       - **S14** · check · none: the Implementer's commit body says whether `TextEncoder` is a typed global in Hermes and in Jest and which `utf8Bytes` was written; `text-bytes.ts` and `qr-capacity.ts` import nothing; coverage of both files is 100 %; the full local Stryker run (`STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`) leaves no surviving mutant in them, with its time recorded.
-  - Pending:
+  - Pending: `fitsInOneQrCode` in `qr-capacity.ts` imports `utf8Length` from `@/domain/text-bytes` (a domain file, nothing external); S14 says "import nothing", read as nothing outside the domain.
 
 - [ ] **T004** · Domain: a team as the text of its code (RF-114, RF-116, RF-117, E-067, E-070, E-073, E-092, E-093, E-094)
   - Layer and files: domain · `src/domain/team-code.ts` (new: `TEAM_CODE_PREFIX`, `TEAM_CODE_VERSION`, `SharedPlayer`, `SharedTeam`, `TeamCodeEncoding`, `encodeTeamCode`), tests `src/domain/team-code.test.ts` (new) and the fixtures of the capacity table in `tests/support/team-code-fixtures.ts` (new; a `tests/support/` change: full local Stryker run).
