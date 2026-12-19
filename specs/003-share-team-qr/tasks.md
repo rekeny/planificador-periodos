@@ -36,7 +36,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
 
 ## Documents
 
-- [ ] **T001** · ADR-010 applied: principles 3, 5 and 7 and the change log, the architecture (stack, layers, permissions, conventions, glossary), `docs/security.md`, `docs/release.md` and `AGENTS.md` rule 9
+- [x] **T001** · ADR-010 applied: principles 3, 5 and 7 and the change log, the architecture (stack, layers, permissions, conventions, glossary), `docs/security.md`, `docs/release.md` and `AGENTS.md` rule 9
   - Layer and files: docs · `docs/constitution.md` (principles 3, 5 and 7 word for word as ADR-010, decisions 1, 2 and 6; the change-log row of decision 9 with the date of acceptance), `docs/architecture.md` (the two stack rows and the "Tests" row; "config plugins" in "How it runs"; the sentence under "Layers"; the new section "Permissions"; the "Interface texts" convention; the glossary rows of decision 7), `docs/security.md` ("Children's data", the "Data leaving the device" control, the new control for a read code, the audit items of `plan.md`, "Security", the existing blocked-permissions item with `RECORD_AUDIO`, and the release checks), `docs/release.md` ("Checking the APK on the Mac": `CAMERA` expected, and no code-scanner meta-data), `AGENTS.md` (rule 9, decision 6). ADR-010 itself is not changed: the approval commit already set it to "Accepted". The ESLint package rule of ADR-010 arrives with the packages, in T008 and T014.
   - Done when: every text is word for word as the accepted ADR-010; the constitution change log has the row; the glossary has the rows of decision 7 before any code uses them (rule 7); `docs/security.md` keeps "the stores are told that the app collects no data" and has the new items; `docs/release.md` has the new line; `AGENTS.md` rule 9 names the exception; no other rule, principle or section changes; `verify.sh` is green (no code changed).
   - Scenarios (9): documentation task, no test code. What `verify.sh` and a search check instead (kinds that do not apply are marked):
@@ -56,7 +56,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
     - Interruptions: not applicable.
     - Mistakes:
       - **S9** · check · none: no other rule, principle or section changes: the first paragraph of `AGENTS.md` («never blocks the coach, except for the limit of 5 X per period»), principle 1 and the «Visual design» section read as before; `node scripts/check-traceability.mjs` passes and `verify.sh` is green (no code changed).
-  - Pending:
+  - Pending: the «How it is checked» cell of the new «A QR code read by the camera» control in `docs/security.md` («Tests and audit») and its place right after «Data leaving the device» are the Implementer's wording, since ADR-010 decision 8 gives neither; Fernando can change them when he reads the diff. The blocked-permissions item of «Before each release» in `docs/security.md` is not changed by this task: `RECORD_AUDIO` is in the audit item that names the blocked list.
 
 - [ ] **T002** · ADR-004's counter and the spec "In progress"
   - Layer and files: docs · `docs/decisions/ADR-004-global-ids-and-deliveries.md` (decision 1, the counter only: "after spec 003 the highest are RF-130, E-099 and D128, so the next spec starts at RF-131 and E-100", or the real last IDs of `spec.md` at that moment if they changed again, dated and with Fernando's approval; the task-ID bullet does not change), `specs/003-share-team-qr/spec.md` (status from "Approved" to "In progress").
