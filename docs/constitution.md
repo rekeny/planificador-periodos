@@ -6,11 +6,11 @@ Non-negotiable principles. Every spec, plan or code change respects them. They o
 
 1. **Inform, never block.** Any combination can be marked even if it breaks the regulations. The only limit is that a period never has more than 5 X. The decision always belongs to the coach.
 2. **Nothing changes by itself.** The app does not modify marks on its own. Marks are only deleted when the coach confirms it.
-3. **Offline and no data leaving.** Everything is stored on the device. No accounts, sync, analytics, third-party SDKs or network calls.
+3. **Offline, and data leave only in a team's QR code.** Everything is stored on the device. No accounts, sync, analytics or network calls. The only way data leave the device is the QR code of one team that the coach chooses to show, so that another device reads it with its camera (ADR-010). No third-party SDKs, except the libraries that draw and read that QR code; they make no network calls from the published app and send nothing out of the device (ADR-010).
 4. **Every tap is saved at once.** If the app closes mid-match, everything is as it was on return.
-5. **Children's data.** The app stores children's names. They never leave the device or appear in logs, and they are kept out of the system backups of Android and iOS.
+5. **Children's data.** The app stores children's names. They leave the device only inside the QR code of a team that the coach chooses to show (principle 3, ADR-010). They never appear in logs, and they are kept out of the system backups of Android and iOS.
 6. **Simple.** Little data and few taps. Nothing "just in case": generalise when a second real case appears.
-7. **In Spanish.** The interface is only in Spanish and its texts live in `src/i18n/es.json`.
+7. **In Spanish.** The interface is only in Spanish and its texts live in `src/i18n/es.json`. The one exception is the text of the iOS camera permission question, which iOS reads from the app's native configuration (`app.json`, ADR-010).
 
 ## Engineering
 
@@ -29,8 +29,9 @@ Non-negotiable principles. Every spec, plan or code change respects them. They o
 
 ## Change log
 
-| Date       | ADR              | Change                                                                             |
-| ---------- | ---------------- | ---------------------------------------------------------------------------------- |
-| 2026-11-10 | ADR-001, ADR-002 | Initial version                                                                    |
-| 2026-11-11 | ADR-003          | Translated into English; principles unchanged                                      |
-| 2026-12-03 | ADR-007          | Principle 5 names the iOS backups as well as Android's; the principle is unchanged |
+| Date       | ADR              | Change                                                                                                                                                                                                                                   |
+| ---------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-10 | ADR-001, ADR-002 | Initial version                                                                                                                                                                                                                          |
+| 2026-11-11 | ADR-003          | Translated into English; principles unchanged                                                                                                                                                                                            |
+| 2026-12-03 | ADR-007          | Principle 5 names the iOS backups as well as Android's; the principle is unchanged                                                                                                                                                       |
+| 2026-12-18 | ADR-010          | Principles 3 and 5: data, children's names included, leave the device only inside a team's QR code that the coach shows; QR libraries without network calls are allowed. Principle 7: the iOS camera permission text lives in `app.json` |

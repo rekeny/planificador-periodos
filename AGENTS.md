@@ -108,7 +108,7 @@ This way tests always come before code and the branch never piles up red tests.
 6. Do not invent requirements, data or behaviour. Whatever is not written down is asked and marked `[DOUBT]`.
 7. Tests are written before the code and cover everything the user can do. Nobody deletes or weakens them. Their name carries the requirement and example ID.
 8. The rules of the regulations live only in `src/domain/`. The interface does not compute rules.
-9. The texts the user sees go in `src/i18n/es.json`, never in the code.
+9. The texts the user sees go in `src/i18n/es.json`, never in the code. The one exception is the iOS camera permission text, in `app.json` (ADR-010).
 10. No new dependency without recording it in `plan.md` with its reason.
 11. Do not change the constitution or the architecture without an approved ADR.
 12. Respect the layers, the conventions and the glossary in `docs/architecture.md`.
