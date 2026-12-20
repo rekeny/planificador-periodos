@@ -58,3 +58,16 @@ None. No Jest test failed, and none timed out. The 23 Stryker "timeout" mutants 
 - **Type assertion in the test:** `as Href` is in test code only and changes nothing at run time. The address is the same constant as the initial URL and the assertions are unchanged. No route or link handling in `src/` changed.
 - **Configuration and dependencies:** no change in `package.json`, `package-lock.json`, `app.json`, `app.config.js`, `eas.json`, `plugins/`, `scripts/`, `.github/`, `osv-scanner.toml` or `src/`, so there is no new dependency, permission, network call, data access or workflow change.
 - **Scans run for this audit:** `npm audit --omit=dev` through `scripts/check-npm-audit.mjs` (no unapproved high or critical advisory), `osv-scanner` on `package-lock.json` (no issues, 14 advisories filtered by the approved exceptions) and `gitleaks git` on the commits of the branch (3 commits, no leaks). Semgrep was not run again: `src` and `scripts` did not change, and it passed in "Verification".
+
+## Code review (Codex)
+
+- **Date:** 2026-12-20
+- **Command:** `scripts/review.sh specs/small-changes/SMALL-28-verify-after-native-builds origin/main`, output in `codex-review.md` of this folder
+- **Commit reviewed:** `045e05b` (branch `fix/verify-after-native-builds` against `origin/main`)
+- **Verdict:** no findings. No BLOCKING, IMPORTANT or MINOR findings.
+
+| Severity | Finding | Status |
+| -------- | ------- | ------ |
+| —        | None    | —      |
+
+Codex checked requirements and scope, constitution and architecture, tests (none deleted, skipped or weakened), security, the explanations in `summary.md` and simplicity. Its validation limitation: Jest could not run inside its read-only sandbox, so it did not rerun verification and relied on the recorded result (5368 passing tests, mutation score 94.98).
