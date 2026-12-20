@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-20
 - **Branch:** `fix/typed-routes-in-verify`
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-12-20 (chat: «Sí, apruebo»)
 
 ## What
 
