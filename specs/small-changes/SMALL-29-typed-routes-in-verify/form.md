@@ -20,14 +20,14 @@ The typed routes page of the Expo docs (<https://docs.expo.dev/router/reference/
 
   ```bash
   rm -f .expo/types/router.d.ts
-  CI=1 npx expo customize tsconfig.json
+  CI=1 EXPO_NO_TELEMETRY=1 npx expo customize tsconfig.json
   if [ ! -f .expo/types/router.d.ts ]; then
     echo "Route types were not generated: .expo/types/router.d.ts is missing." >&2
     exit 1
   fi
   ```
 
-  The command exits with 0 even when it cannot generate the types (it only prints the error), so the step removes the old file first and checks that a new one is there. `CI=1` keeps it from asking questions.
+  The command exits with 0 even when it cannot generate the types (it only prints the error), so the step removes the old file first and checks that a new one is there. `CI=1` keeps it from asking questions and `EXPO_NO_TELEMETRY=1` stops it from sending usage data to Expo (SEC-1 of the audit; the Semgrep step already turns its metrics off).
 
 - `tests/scripts/verify-route-types.test.ts`: new test, see "Tests".
 

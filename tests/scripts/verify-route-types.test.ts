@@ -36,7 +36,7 @@ const ROUTE_TYPES = ".expo/types/router.d.ts";
 // The fake records every call. `expo customize` writes the route types only when FAKE_WRITES is
 // set, and exits with FAKE_EXPO_EXIT, so each test chooses what Expo does.
 const FAKE_NPX = `#!/usr/bin/env bash
-echo "CI=\${CI:-unset} $*" >> "$FAKE_LOG"
+echo "CI=\${CI:-unset} NO_TELEMETRY=\${EXPO_NO_TELEMETRY:-unset} $*" >> "$FAKE_LOG"
 if [ "$1" = "expo" ]; then
   if [ "\${FAKE_WRITES:-0}" = "1" ]; then
     mkdir -p .expo/types
@@ -101,8 +101,8 @@ describe("verify.sh and the route types", () => {
 
       expect(result.status).toBe(0);
       expect(result.calls).toEqual([
-        "CI=1 expo customize tsconfig.json",
-        "CI=unset tsc --noEmit",
+        "CI=1 NO_TELEMETRY=1 expo customize tsconfig.json",
+        "CI=unset NO_TELEMETRY=unset tsc --noEmit",
       ]);
       expect(result.output).toContain(END_MARK);
     });
@@ -114,7 +114,9 @@ describe("verify.sh and the route types", () => {
 
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain(ROUTE_TYPES);
-      expect(result.calls).toEqual(["CI=1 expo customize tsconfig.json"]);
+      expect(result.calls).toEqual([
+        "CI=1 NO_TELEMETRY=1 expo customize tsconfig.json",
+      ]);
       expect(result.output).not.toContain(END_MARK);
     });
 
@@ -123,7 +125,9 @@ describe("verify.sh and the route types", () => {
 
       expect(result.status).not.toBe(0);
       expect(result.typesFile).toBeNull();
-      expect(result.calls).not.toContain("CI=unset tsc --noEmit");
+      expect(result.calls).not.toContain(
+        "CI=unset NO_TELEMETRY=unset tsc --noEmit",
+      );
     });
 
     it("replaces a route types file left by an earlier run", () => {
@@ -139,7 +143,9 @@ describe("verify.sh and the route types", () => {
       const result = runSteps({ writes: true, expoExit: 1 });
 
       expect(result.status).not.toBe(0);
-      expect(result.calls).toEqual(["CI=1 expo customize tsconfig.json"]);
+      expect(result.calls).toEqual([
+        "CI=1 NO_TELEMETRY=1 expo customize tsconfig.json",
+      ]);
       expect(result.output).not.toContain(END_MARK);
     });
   });
