@@ -49,13 +49,13 @@ Run on a copy of the worktree: exit 0, `git status` and `git diff` empty afterwa
 
 ## Findings
 
-### SEC-1 · Minor · The step sends anonymous usage data to Expo
+### SEC-1 · Minor · Fixed · The step sends anonymous usage data to Expo
 
 `expo customize` records a telemetry event by default, from the developer's Mac and from every GitHub Actions run (see "Network and telemetry"). It contains no project or player data, but `docs/security.md` asks for "no network calls", the project's own scripts turn telemetry off where the tool allows it (`semgrep --metrics=off`), and constitution principle 3 is about data leaving the device. In CI it is sent from the GitHub runner, not from a coach's device, so no player data is involved either way.
 
 Recommendation (not applied, because the role does not fix code): set `EXPO_NO_TELEMETRY=1` on that command in `verify.sh`, for example `CI=1 EXPO_NO_TELEMETRY=1 npx expo customize tsconfig.json`. The test of the step would need its expected call text updated (it checks the value of `CI`; it would have to ignore or check the new variable). Tell the developer that Expo Doctor (`npx expo-doctor@1.21.6`) is a separate tool and was not audited here.
 
-### SEC-2 · Minor · Side effects on tracked files and packages are not guarded
+### SEC-2 · Minor · Accepted with a note · Side effects on tracked files and packages are not guarded
 
 On the current tree the command changes no tracked file. It is a tool built to repair a project, though, so on a damaged one it can edit `tsconfig.json` or `.gitignore`, or run a package manager (`npm install --save-dev typescript @types/react`) and change `package.json` and `package-lock.json`, without failing the step. In CI such a change would be thrown away with the runner, and `npm ci` has already installed both packages, so the risk is low. On the developer's Mac the change would be silent in the output of `verify.sh` and show only in `git status`.
 
@@ -66,6 +66,11 @@ Recommendation (optional, no code change needed to accept): note in `form.md` ("
 - Dependencies: none added or changed (`package.json` and `package-lock.json` not in the diff). `npm audit` and `osv-scanner` are the same as on `main`, since the lockfile is unchanged.
 - Data, navigation, `app.json`, `app.config.js`, workflows: not touched.
 - Secrets: the diff holds no key or token.
+
+## Status after the fixes
+
+- **SEC-1:** fixed in commit `SEC-1`: the step runs `CI=1 EXPO_NO_TELEMETRY=1 npx expo customize tsconfig.json`, and the test checks both variables.
+- **SEC-2:** accepted; the comment of the step says to read `git status` if the output reports a change.
 
 ## Conclusion
 
