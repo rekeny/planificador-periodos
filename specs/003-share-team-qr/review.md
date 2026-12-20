@@ -321,3 +321,21 @@ These are the versions of `plan.md`, "New dependencies". The lock also gets `rea
 A first run failed at the types step: the dev server of the device builds had written `.expo/types/router.d.ts` (generated, ignored by git), and with it `tests/app/not-found.test.tsx` does not type-check. The folder was removed and the run repeated.
 
 **Verification after the exception, with `main` merged (2026-12-20).** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, with `ios/` and `android/` in the repo: **green, exit 0, 770 s**. 467 suites and 6,063 tests passed; coverage 98.97 % statements, 96.12 % branches, 99.2 % lines; mutation score 95.99 with the same 27 survivors; Route types, Expo Doctor (20 of 20), `npm audit`, OSV-Scanner, `gitleaks` and `semgrep` pass. `scripts/check-npm-audit.mjs` accepts the three new entries of `osv-scanner.toml` (expiry 2027-03-18, 88 days away).
+
+## T009 · The QR drawing (2026-12-21)
+
+**How the library makes bytes** (`qrcode-generator` 2.0.4, read before writing, rule 8). `addData` calls the global `qrcode.stringToBytes`. Its default keeps only `charCodeAt(i) & 0xff` of each UTF-16 unit, so «ñ» (U+00F1) survives but «€» (U+20AC) and every emoji do not. `qrcode.stringToBytesFuncs["UTF-8"]` exists and handles surrogate pairs. `qrModules` sets it for the call and restores the previous function in a `finally`; `make()` throws a string (`code length overflow`) when the text does not fit version 40, and `qrModules` returns `null` for it.
+
+**Measured fixtures (S17)**, with the code of this task, level M, UTF-8:
+
+| Fixture                          | Bytes | Version | Modules a side |
+| -------------------------------- | ----- | ------- | -------------- |
+| Usual team (14 players)          | 461   | 17      | 85             |
+| Ordinary D86 team                | 1,251 | 29      | 133            |
+| D86 absolute worst (20 players)  | 2,030 | 38      | 169            |
+| Text of exactly the capacity     | 2,331 | 40      | 177            |
+| 1,664 ASCII bytes (over level Q) | 1,664 | 34      | 153            |
+
+All match the table of `plan.md` (P-20: the ordinary D86 team is version 29), so `plan.md` does not change. 2,332 bytes give `null`, as `QR_CODE_CAPACITY_BYTES` says.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, `ios/` and `android/` in the repo, 2026-12-21: **green, exit 0**, about 15 minutes. 474 suites and 6,209 tests passed; coverage 98.98 % statements, 96.06 % branches, 99.21 % lines; mutation score 95.99, 27 survivors (the same as before, none in the new files). A first run stopped at the format step only because this section was not formatted yet.
