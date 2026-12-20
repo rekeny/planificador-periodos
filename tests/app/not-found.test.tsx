@@ -1,7 +1,7 @@
 // F-SMALL-2: the screen of an address that matches no route (`+not-found`). Real src/app routes
 // run through renderRouter, with the doubles of teams-list.test.tsx. The texts are the ones the
 // developer approved on 2026-11-26.
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import {
   act,
   fireEvent,
@@ -47,10 +47,11 @@ jest.mock("@/state/app-stores", () => ({
 const TITLE = "Pantalla no encontrada";
 const MESSAGE = "Esta dirección no existe en la app.";
 const BACK = "Volver a los equipos";
+const UNKNOWN_ADDRESS = "/esta-direccion-no-existe";
 
 // The app opens on the unknown address, as a stale link would open it.
 async function openUnknownAddress(): Promise<void> {
-  await renderRouter("./src/app", { initialUrl: "/esta-direccion-no-existe" });
+  await renderRouter("./src/app", { initialUrl: UNKNOWN_ADDRESS });
 }
 
 beforeEach(() => {
@@ -89,7 +90,8 @@ describe("not-found route", () => {
     await renderRouter("./src/app", { initialUrl: "/" });
     expect(await screen.findByText(es.teams.empty)).toBeTruthy();
     await act(async () => {
-      router.push("/esta-direccion-no-existe");
+      // Not a route on purpose: once the route types are generated, only an assertion passes tsc.
+      router.push(UNKNOWN_ADDRESS as Href);
     });
     expect(await screen.findByText(MESSAGE)).toBeTruthy();
     await fireEvent.press(await screen.findByRole("button", { name: BACK }));
