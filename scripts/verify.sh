@@ -33,6 +33,20 @@ require_tool gitleaks "brew install gitleaks"
 require_tool osv-scanner "brew install osv-scanner"
 require_tool semgrep "brew install semgrep"
 
+step "Route types"
+# Expo Router writes the types of the routes only while the dev server runs, and tsconfig.json
+# includes them, so without them a link to a route that does not exist passes "Types". `customize`
+# writes them without a server (docs: typed routes, "generate these types ... on the CI"). It exits
+# with 0 even when it cannot generate them, so the old file is removed first and the new one checked.
+# Telemetry is off, as in the Semgrep step. On a damaged project it may also rewrite tsconfig.json or
+# .gitignore or install packages: if its output says so, read `git status`.
+rm -f .expo/types/router.d.ts
+CI=1 EXPO_NO_TELEMETRY=1 npx expo customize tsconfig.json
+if [ ! -f .expo/types/router.d.ts ]; then
+  echo "Route types were not generated: .expo/types/router.d.ts is missing." >&2
+  exit 1
+fi
+
 step "Types"
 npx tsc --noEmit
 
