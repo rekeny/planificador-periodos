@@ -41,3 +41,20 @@ None. No Jest test failed, and none timed out. The 23 Stryker "timeout" mutants 
 
 - The types check without `.expo/types/router.d.ts`, as in CI, is not part of this run. The Implementer ran it on the same code: `npx tsc --noEmit` exit 0 with and without the file (1 error, TS2345 at line 92 of `not-found.test.tsx`, before the change with the file present).
 - Maestro flows: not part of phase 7 (the change does not touch `e2e/`).
+
+## Security
+
+- **Date:** 2026-12-20
+- **Audited:** `git diff origin/main...HEAD` up to commit `41f74a1` (`stryker.config.json`, `tests/app/not-found.test.tsx`, `tests/scripts/stryker-config.test.ts` and the records of this folder)
+- **Result:** no findings (blocking, important or minor).
+
+### What was checked
+
+- **Leaving `ios/` and `android/` out of the Stryker sandbox hides nothing a check covered.**
+  - The sandbox is used only by mutation testing. It mutates `src/domain/` and runs only `src/domain/**/*.test.ts` (`jest.stryker.config.js`). Those tests import `src/domain/`, files of `tests/support/` and `fast-check`, none of them from the native folders.
+  - The TypeScript checker of Stryker loses nothing: the native folders hold no `.ts` or `.tsx` file.
+  - The other steps of `verify.sh` do not use the sandbox. Semgrep scans `src` and `scripts`; gitleaks scans the git history, where no file under `ios/` or `android/` has ever been added. The plugin tests build their own project for prebuild, and the audit of the generated manifest and `AppDelegate.swift` reads the checkout.
+  - In the installed Stryker (`project-reader.js`), `/ios` and `/android` match only at the root, so a folder with either name deeper in the tree is still copied. No such folder exists today outside `node_modules`, which Stryker always leaves out.
+- **Type assertion in the test:** `as Href` is in test code only and changes nothing at run time. The address is the same constant as the initial URL and the assertions are unchanged. No route or link handling in `src/` changed.
+- **Configuration and dependencies:** no change in `package.json`, `package-lock.json`, `app.json`, `app.config.js`, `eas.json`, `plugins/`, `scripts/`, `.github/`, `osv-scanner.toml` or `src/`, so there is no new dependency, permission, network call, data access or workflow change.
+- **Scans run for this audit:** `npm audit --omit=dev` through `scripts/check-npm-audit.mjs` (no unapproved high or critical advisory), `osv-scanner` on `package-lock.json` (no issues, 14 advisories filtered by the approved exceptions) and `gitleaks git` on the commits of the branch (3 commits, no leaks). Semgrep was not run again: `src` and `scripts` did not change, and it passed in "Verification".
