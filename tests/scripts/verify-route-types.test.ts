@@ -62,9 +62,11 @@ function runSteps(behaviour: Behaviour) {
     ...(behaviour.staleFile ? { [ROUTE_TYPES]: "// stale\n" } : {}),
   });
   chmodSync(join(root, "bin/npx"), 0o755);
-  // GitHub Actions sets CI itself; the test needs to see the value the step passes.
+  // GitHub Actions sets CI itself, and a developer may set EXPO_NO_TELEMETRY: the test needs to see
+  // the values the step passes.
   const baseEnv: NodeJS.ProcessEnv = { ...process.env };
   delete baseEnv.CI;
+  delete baseEnv.EXPO_NO_TELEMETRY;
   const result = summarise(
     spawnSync("bash", ["scripts/verify.sh"], {
       cwd: root,
