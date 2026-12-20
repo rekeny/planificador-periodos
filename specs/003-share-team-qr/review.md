@@ -268,3 +268,56 @@ Both are comments of the automated Codex reviewer on the documents; each was che
 - **F-003-03 · «Alevín A» goes before «Cadete B», not between «Cadete B» and «Zaragoza» (RF-126, T012 S1).** Valid. `compareTeams` uses the Spanish order and `src/domain/team-order.test.ts` already requires «Alevín A» before «Cadete B». The scenario now expects it first. Found by the Codex review of PR 58 at commit ef7d476.
 - **F-003-04 · A lone surrogate cannot be both accepted and stored as given (RF-121, RF-124; T005 S13, T007 S7, T011 S6).** Valid. SQLite turns a lone UTF-16 surrogate into U+FFFD when it stores a text, so a name with one cannot come back as given, and accepting it would change the data (D96 says nothing is fixed). It is refused as invalid data, like a space at an end; the two scenarios that stored one no longer do. Found by the Codex review of PR 58 at commit 8040f00.
 - **F-003-05 · The Maestro step for the no-camera case must not be dropped (RF-119, E-096; T025 S2).** Valid. Dropping the step when a simulator shows neither text would remove the check that finds the failure, against rule 7 of `AGENTS.md`. The step stays; a platform that shows neither text is a finding, and a simulator limitation needs Fernando's acceptance first. Same review.
+
+## T008 · The QR packages installed (2026-12-19)
+
+Installed with `npx expo install qrcode-generator react-native-svg` and `npx expo install jsqr -- --save-dev`.
+
+| Package            | Version in the lock | In `package.json`           |
+| ------------------ | ------------------- | --------------------------- |
+| `qrcode-generator` | 2.0.4               | `^2.0.4`, `dependencies`    |
+| `react-native-svg` | 15.16.0             | `15.16.0`, `dependencies`   |
+| `jsqr`             | 1.4.0               | `^1.4.0`, `devDependencies` |
+
+These are the versions of `plan.md`, "New dependencies". The lock also gets `react-native-svg`'s dependencies: `css-select` 5.2.2, `css-tree` 1.1.3, `css-what` 6.2.2 and 9 smaller packages.
+
+**Install scripts.** `npm view <package> scripts`, neither has `preinstall`, `install` or `postinstall`:
+
+- `qrcode-generator`: `{ test: 'wtr' }`.
+- `jsqr`: `lint`, `test`, `build`, `watch`, `prebuild` (`rimraf dist`, run only when the package is built) and `generate-test-data`.
+
+**`npm audit`.** No high or critical advisory. All packages: 36 moderate before, 39 after. `--omit=dev`: 20 before, 23 after; `jsqr` is not in it. The three new entries are `css-what`, `css-select` and `react-native-svg`, all from the advisories below. `scripts/check-npm-audit.mjs` passes.
+
+**OSV-Scanner 2.7.1** (`osv-scanner scan source --lockfile=package-lock.json`): **fails, exit 1**.
+
+| OSV id              | CVSS | Package  | Version | Fixed in |
+| ------------------- | ---- | -------- | ------- | -------- |
+| GHSA-2xp8-p559-r942 | 5.3  | css-what | 6.2.2   | 8.1.0    |
+| GHSA-4x64-245j-54h4 | 5.3  | css-what | 6.2.2   | 8.1.0    |
+| GHSA-9j36-46c5-8qff | 5.3  | css-what | 6.2.2   | 8.1.0    |
+
+**F-003-06 · `react-native-svg` brings a `css-what` with three advisories.** **Accepted with an exception until 2027-03-18** (option a, approved by Fernando on 2026-12-20, no longer blocking): `osv-scanner.toml` has one entry per advisory. It must be re-checked before the release.
+
+- They were published on 2026-12-10, before the plan was approved; the plan did not check them.
+- They come only through `react-native-svg` 15.16.0 → `css-select` 5.2.2 → `css-what` 6.2.2. There is no fixed version in range: the fix is `css-what` 8.1.0, `css-select` 5 asks for `^6.1.0`, and `react-native-svg` 15.16.2 (the newest) still asks for `css-select` `^5.1.0`.
+- The three need an untrusted CSS selector. `css-select` is used only by `react-native-svg`'s CSS components (`src/css/`), which the app never imports: ADR-010 and the new tests allow only `Svg`, `Path` and `Rect`. Its code is not in the app: the orchestrator followed the imports of the root module of `react-native-svg` (113 files), which reach only `react` and `react-native`; `SvgCss` and the other CSS components exported there are stubs from `src/deprecated.tsx` that only throw a message, and `src/css/` is reached only through the `react-native-svg/css` subpath, which the new rule forbids.
+- Options considered: (a, taken) an exception in `osv-scanner.toml` for the three ids, with reason, expiry of 90 days at most and Fernando's approval (`docs/security.md`, "Exceptions"); (b, not taken) an npm `overrides` to `css-what` 8.1.0, a major version that `css-select` does not declare and that is ESM only, not tried and not in the plan.
+
+**Expo Doctor.** `npx expo-doctor@1.21.6`: 20 of 20 checks pass, so nothing is excluded in `package.json`.
+
+**Device builds (T008 S10), 2026-12-19.** Debug builds with the dev server, on the tree of this task.
+
+- `npm run ios` on the iPhone 17 simulator: the build succeeds with `RNSVG` and the app opens on the list of teams.
+- `npm run android` on the `Medium_Phone_API_37.0` emulator: the build succeeds and the app opens on the list of teams. Android asked for the "nearby devices" permission of the development build; it was declined and the app reached the dev server through `adb reverse`.
+- The first iOS attempt failed in `pod install`: the local `ios/` (2026-12-13) had a `Podfile.lock` older than the installed Expo packages. `ios/` and `android/` were regenerated with `npx expo prebuild --clean`.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, `ios/` and `android/` moved out, 2026-12-19, 703 s, **exit 1, only for F-003-06**:
+
+- types, lint, format, focused tests, traceability, database and Expo Doctor: green;
+- tests: 465 suites, 6,056 tests passed; coverage 98.97 % statements, 96.12 % branches, 99.2 % lines;
+- mutation score 95.99, 27 survivors (those classified in spec 001);
+- dependencies: `npm audit` passes, OSV-Scanner fails on the three `css-what` advisories, so the script stops there. The two steps after it were run by hand: `gitleaks git` finds no leaks and `semgrep` passes.
+
+A first run failed at the types step: the dev server of the device builds had written `.expo/types/router.d.ts` (generated, ignored by git), and with it `tests/app/not-found.test.tsx` does not type-check. The folder was removed and the run repeated.
+
+**Verification after the exception, with `main` merged (2026-12-20).** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, with `ios/` and `android/` in the repo: **green, exit 0, 770 s**. 467 suites and 6,063 tests passed; coverage 98.97 % statements, 96.12 % branches, 99.2 % lines; mutation score 95.99 with the same 27 survivors; Route types, Expo Doctor (20 of 20), `npm audit`, OSV-Scanner, `gitleaks` and `semgrep` pass. `scripts/check-npm-audit.mjs` accepts the three new entries of `osv-scanner.toml` (expiry 2027-03-18, 88 days away).
