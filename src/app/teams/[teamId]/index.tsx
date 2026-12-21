@@ -1,6 +1,11 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, SectionList, StyleSheet, Text, View } from "react-native";
@@ -43,27 +48,50 @@ function EditButton({ teamId }: { teamId: number }): ReactElement | null {
 function TeamActions({ teamId }: { teamId: number }): ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
+  // A double tap must open one share screen: the guard is lifted when this screen is focused again.
+  const sharing = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      sharing.current = false;
+    }, []),
+  );
+  const share = (): void => {
+    if (sharing.current) return;
+    sharing.current = true;
+    router.push(`/teams/${teamId}/share`);
+  };
   return (
-    <View style={styles.actions}>
+    <>
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(`/teams/${teamId}/matches/new`)}
+          style={[styles.action, styles.primary]}
+        >
+          <Text numberOfLines={1} style={styles.primaryText}>
+            {t("matches.new")}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(`/teams/${teamId}/players/new`)}
+          style={[styles.action, styles.secondary]}
+        >
+          <Text numberOfLines={1} style={styles.secondaryText}>
+            {t("players.new")}
+          </Text>
+        </Pressable>
+      </View>
       <Pressable
         accessibilityRole="button"
-        onPress={() => router.push(`/teams/${teamId}/matches/new`)}
-        style={[styles.action, styles.primary]}
-      >
-        <Text numberOfLines={1} style={styles.primaryText}>
-          {t("matches.new")}
-        </Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push(`/teams/${teamId}/players/new`)}
-        style={[styles.action, styles.secondary]}
+        onPress={share}
+        style={[styles.action, styles.secondary, styles.share]}
       >
         <Text numberOfLines={1} style={styles.secondaryText}>
-          {t("players.new")}
+          {t("team.share")}
         </Text>
       </Pressable>
-    </View>
+    </>
   );
 }
 
@@ -145,6 +173,7 @@ const styles = StyleSheet.create({
     borderColor: "#1d4ed8",
   },
   primary: { backgroundColor: "#1d4ed8" },
+  share: { flex: 0, marginHorizontal: 16 },
   secondary: { backgroundColor: "transparent" },
   primaryText: { color: "#ffffff", fontSize: 16, fontWeight: "600" },
   secondaryText: { color: "#1d4ed8", fontSize: 16, fontWeight: "600" },

@@ -339,3 +339,15 @@ A first run failed at the types step: the dev server of the device builds had wr
 All match the table of `plan.md` (P-20: the ordinary D86 team is version 29), so `plan.md` does not change. 2,332 bytes give `null`, as `QR_CODE_CAPACITY_BYTES` says.
 
 **Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, `ios/` and `android/` in the repo, 2026-12-21: **green, exit 0**, about 15 minutes. 474 suites and 6,209 tests passed; coverage 98.98 % statements, 96.06 % branches, 99.21 % lines; mutation score 95.99, 27 survivors (the same as before, none in the new files). A first run stopped at the format step only because this section was not formatted yet.
+
+## T010 · The share screen (2026-12-21)
+
+**What was built.** The route `teams/[teamId]/share`, the button «Compartir equipo» on the team screen, the title of the route in the layout and the five texts in `es.json`. The route asks the store for `shareTeam(teamId)` once per visit, in a focus effect, and imports no repository and no function of `src/domain/`. The code is drawn by `TeamQrCode` inside `share-code-area`, with `size` equal to the shorter side of what that area reports. A team too large, or a code the drawing cannot fit, shows only `share.tooLarge`.
+
+**Checks.**
+
+- `npx jest tests/app/team-share`: 7 suites, 78 tests, all green on the first run after the code; no test was edited.
+- Not verifiable in Jest: the real geometry (size on screen, column and row). It waits for the devices (T022, T027).
+- `scripts/verify.sh`: see "Verification" below.
+
+**Verification.** `scripts/verify.sh`, 2026-12-21: **green, exit 0**. 481 suites and 6,287 tests passed; mutation score 95.99, 27 survivors (the same as before). Two lessons of the first runs: the chrome lists of two test helpers (`tests/support/team-screen.ts` and `tests/support/team-matches.ts`) needed «Compartir equipo» added, as for any new button of the team screen (29 old tests read it as a player); and `ShareTeamScreen` was split in two components to stay under 60 lines per function.

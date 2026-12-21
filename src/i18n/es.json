@@ -16,7 +16,14 @@
     },
     "players": "Jugadores",
     "matches": "Partidos",
-    "delete": "Borrar equipo"
+    "delete": "Borrar equipo",
+    "share": "Compartir equipo"
+  },
+  "share": {
+    "hint": "Abre “Importar equipo” en el otro dispositivo y apunta la cámara a este código.",
+    "codeLabel": "Código QR del equipo {{name}}",
+    "tooLarge": "Este equipo tiene demasiados datos para un solo código.",
+    "close": "Cerrar"
   },
   "players": {
     "new": "Nuevo jugador"
