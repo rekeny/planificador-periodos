@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-21
 - **Branch:** `fix/jest-ignore-worktrees`
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-12-21 (chat: «I approve it»)
 
 ## What
 
