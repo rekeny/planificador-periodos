@@ -351,3 +351,14 @@ All match the table of `plan.md` (P-20: the ordinary D86 team is version 29), so
 - `scripts/verify.sh`: see "Verification" below.
 
 **Verification.** `scripts/verify.sh`, 2026-12-21: **green, exit 0**. 481 suites and 6,287 tests passed; mutation score 95.99, 27 survivors (the same as before). Two lessons of the first runs: the chrome lists of two test helpers (`tests/support/team-screen.ts` and `tests/support/team-matches.ts`) needed «Compartir equipo» added, as for any new button of the team screen (29 old tests read it as a player); and `ShareTeamScreen` was split in two components to stay under 60 lines per function.
+
+## T011 · Saving an imported team (2026-12-21)
+
+**What was built.** `src/data/team-import-repository.ts`: `ImportedTeamValues` and `createTeamWithPlayers`, one transaction with one insert of the team and, when there are players, one insert of all of them. Nothing is caught, so a failure rolls everything back and reaches the caller.
+
+**Checks.**
+
+- `npx jest src/data/team-import-repository`: 2 suites, 29 tests, all green on the first run after the code; no test was edited.
+- `tsc`, ESLint and Prettier on the new files: clean.
+
+**Verification.** `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-21: **green, exit 0**, about 15 minutes. 484 suites and 6,318 tests passed; coverage 98.97 % statements, 96.14 % branches, 99.18 % lines; mutation score 95.99, 27 survivors (the same count as before). It ran in a copy outside the repository (a temporary git worktree at `9079fb0` with `npm ci`, plus the five files of this task staged), because a parallel session had a worktree under `.claude/worktrees/` and Jest in the main checkout would also run its stale test copies. A first run was cut off by a restart of the machine and gave no result.
