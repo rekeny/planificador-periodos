@@ -57,6 +57,17 @@ The steps of "Why" in `form.md`, repeated after commit `fda033d` with a copy of 
 - **Limitation noted by Codex:** Jest could not start inside the read-only sandbox (cache write denied), so Codex did not rerun the full verification and relied on the recorded run above (5,420 passing tests, mutation score 94.98).
 - **Verdict:** no blocking finding, so the review does not prevent closing. The verification run above is the one that counts for the Jest result.
 
+### Round 2 (amendment SEC-SMALL31-1)
+
+- **Command:** `scripts/review.sh specs/small-changes/SMALL-31-jest-ignore-worktrees` on commit `df817db` (clean tree), output in `codex-review.md` (overwrites round 1, which stays in git history)
+- **Date:** 2026-12-21 12:06
+- **Findings:**
+  - **IMPORTANT** (`codex-review.md`, finding 1), "Verification records exclude the amendment": `review.md` line 6 records verification of `fda033d`, and the security audit covers `2ccf322`; both precede `df817db`, which adds the tracked-file guard and its tests. The approved amendment requires a new `npm run verify` and another security audit, recorded here. Status: open.
+  - **IMPORTANT** (`codex-review.md`, finding 2), "The summary contradicts the implementation": `summary.md` line 51 says SEC-SMALL31-1 is "not fixed here" and proposes the guard already implemented in `scripts/verify.sh` lines 69-78; its file inventory omits that guard and its regression tests. Status: open.
+  - No BLOCKING or MINOR findings. Codex reported no findings in requirements and scope, constitution, layers and conventions, test integrity, security implementation, or simplicity and efficiency.
+- **Limitation noted by Codex:** Jest could not start inside the read-only sandbox (cache write denied), so the full verification was not rerun in this round.
+- **Verdict:** no blocking finding, so the review does not prevent closing. The two IMPORTANT findings must be fixed, or the developer accepts them as pending, before closing.
+
 ## Security
 
 - **Date:** 2026-12-21
