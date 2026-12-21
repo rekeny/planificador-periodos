@@ -362,3 +362,14 @@ All match the table of `plan.md` (P-20: the ordinary D86 team is version 29), so
 - `tsc`, ESLint and Prettier on the new files: clean.
 
 **Verification.** `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-21: **green, exit 0**, about 15 minutes. 484 suites and 6,318 tests passed; coverage 98.97 % statements, 96.14 % branches, 99.18 % lines; mutation score 95.99, 27 survivors (the same count as before). It ran in a copy outside the repository (a temporary git worktree at `9079fb0` with `npm ci`, plus the five files of this task staged), because a parallel session had a worktree under `.claude/worktrees/` and Jest in the main checkout would also run its stale test copies. A first run was cut off by a restart of the machine and gave no result.
+
+## T012 · Importing a team into the list (2026-12-21)
+
+**What was built.** `src/state/squad-team-import.ts`: `ImportResult`, `ImportFailure`, `importTeam` (reads the sorted list, saves through `createTeamWithPlayers`, sets `teams`), `markImportFailure` and `clearImportFailure`. `squad-store.ts` only wires `importTeam`, `importFailure`, `markImportFailure` and `clearImportFailure`. `toTeam` and `sortedTeams` moved to `src/state/squad-team-list.ts`, which both use.
+
+**Checks.**
+
+- `npx jest src/state`: 96 suites, 1,049 tests, all green; no test was edited.
+- `tsc` and ESLint on `src/state`: clean.
+
+**Verification.** `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-21, in the main checkout with `ios/` and `android/` moved aside and put back: **green, exit 0**. 489 suites and 6,405 tests passed; coverage 99.01 % statements, 96.23 % branches, 99.23 % lines; mutation score 95.99, 27 survivors (the same count as before; 1,074 of 1,078 results reused); Expo Doctor 20 of 20; no leaks; static analysis passed.

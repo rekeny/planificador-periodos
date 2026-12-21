@@ -3,16 +3,11 @@ import type { StoreApi } from "zustand/vanilla";
 import type { AppDatabase } from "@/data/database-types";
 import { createPlayer, listPlayers } from "@/data/player-repository";
 import type { TeamRecord } from "@/data/records";
-import {
-  createTeam,
-  getTeam,
-  listTeams,
-  updateTeam,
-} from "@/data/team-repository";
+import { createTeam, getTeam, updateTeam } from "@/data/team-repository";
 import type { TeamValues } from "@/data/team-repository";
-import { isFormat } from "@/domain/format";
 import type { Format } from "@/domain/format";
 import type { Player, Team } from "@/domain/squad";
+import type { SharedTeam } from "@/domain/team-code";
 import {
   validatePlayerInput,
   validateTeamInput,
@@ -28,6 +23,13 @@ import {
 } from "@/state/squad-player-actions";
 import type { SquadContext } from "@/state/squad-player-actions";
 import { deleteTeam, teamContents } from "@/state/squad-team-deletion";
+import {
+  clearImportFailure,
+  importTeam,
+  markImportFailure,
+} from "@/state/squad-team-import";
+import type { ImportFailure, ImportResult } from "@/state/squad-team-import";
+import { sortedTeams, toTeam } from "@/state/squad-team-list";
 import { readTeamShare } from "@/state/team-share";
 import type { TeamShareView } from "@/state/team-share";
 
@@ -61,23 +63,17 @@ export interface SquadState {
   deleteTeam(teamId: number): SaveResult;
   /** The code of the team as it is now (RF-113). Read only; never called to render. */
   shareTeam(teamId: number): TeamShareView;
+  /** Saves a received team under `name` (RF-126). */
+  importTeam(team: SharedTeam, name: string): ImportResult;
+  /** The failed import that the list of teams reports, or null. Never saved. */
+  readonly importFailure: ImportFailure | null;
+  markImportFailure(failure: ImportFailure): void;
+  clearImportFailure(): void;
 }
 
 const SAVED: SaveResult = { kind: "saved" };
 const SAVE_FAILED: SaveResult = { kind: "saveFailed" };
 const UNCHANGED: SaveResult = { kind: "unchanged" };
-
-// A format outside 4, 6 and 8 cannot be stored (check constraint); throwing keeps it a read error.
-function toTeam(record: TeamRecord): Team {
-  if (!isFormat(record.defaultFormat)) {
-    throw new Error("Unknown default format in the database");
-  }
-  return { ...record, defaultFormat: record.defaultFormat };
-}
-
-function sortedTeams(db: AppDatabase): readonly Team[] {
-  return listTeams(db).map(toTeam).sort(compareTeams);
-}
 
 const NO_PLAYERS = playersView([]);
 
@@ -187,6 +183,10 @@ export function createSquadStore(db: AppDatabase): SquadStore {
       teamContents: (id) => teamContents(context, id),
       deleteTeam: (id) => deleteTeam(context, id),
       shareTeam: (id) => readTeamShare(db, id),
+      importTeam: (team, name) => importTeam(context, team, name),
+      importFailure: null,
+      markImportFailure: (failure) => markImportFailure(context, failure),
+      clearImportFailure: () => clearImportFailure(context),
     };
   });
 }
