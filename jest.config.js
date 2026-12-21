@@ -35,7 +35,11 @@ module.exports = {
     "/node_modules/",
     "<rootDir>/.stryker-tmp/",
     "<rootDir>/e2e/",
+    "<rootDir>/.claude/worktrees/",
   ],
+  // The worktrees are copies with the same package.json name, which Jest must not index. <rootDir>
+  // keeps the pattern from matching everything when the project is itself a worktree.
+  modulePathIgnorePatterns: ["<rootDir>/.claude/worktrees/"],
   collectCoverageFrom: [
     "src/**/*.{ts,tsx}",
     "!src/**/*.test.{ts,tsx}",
