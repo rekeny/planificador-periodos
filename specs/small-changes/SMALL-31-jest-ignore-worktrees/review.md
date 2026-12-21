@@ -51,4 +51,8 @@ The steps of "Why" in `form.md`, repeated after commit `fda033d` with a copy of 
 
 ## Code review (Codex)
 
-- Pending: `scripts/review.sh specs/small-changes/SMALL-31-jest-ignore-worktrees` is phase 8, not run in this verification.
+- **Command:** `scripts/review.sh specs/small-changes/SMALL-31-jest-ignore-worktrees` on commit `643ffba` (clean tree), output in `codex-review.md`
+- **Date:** 2026-12-21 11:37
+- **Findings:** none. Codex reported no BLOCKING, IMPORTANT or MINOR findings in requirements and scope, constitution, layers and conventions, test integrity, security, explanations and reports, or simplicity and efficiency.
+- **Limitation noted by Codex:** Jest could not start inside the read-only sandbox (cache write denied), so Codex did not rerun the full verification and relied on the recorded run above (5,420 passing tests, mutation score 94.98).
+- **Verdict:** no blocking finding, so the review does not prevent closing. The verification run above is the one that counts for the Jest result.
