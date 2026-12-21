@@ -56,3 +56,37 @@ The steps of "Why" in `form.md`, repeated after commit `fda033d` with a copy of 
 - **Findings:** none. Codex reported no BLOCKING, IMPORTANT or MINOR findings in requirements and scope, constitution, layers and conventions, test integrity, security, explanations and reports, or simplicity and efficiency.
 - **Limitation noted by Codex:** Jest could not start inside the read-only sandbox (cache write denied), so Codex did not rerun the full verification and relied on the recorded run above (5,420 passing tests, mutation score 94.98).
 - **Verdict:** no blocking finding, so the review does not prevent closing. The verification run above is the one that counts for the Jest result.
+
+## Security
+
+- **Date:** 2026-12-21
+- **Audited:** `git diff c2a03ee...HEAD` at `2ccf322`, against `form.md`, the role and "Audit of each change" in `docs/security.md`
+- **Verdict:** no blocking and no important finding; one minor finding. Security does not prevent closing.
+
+### Findings
+
+| ID            | Severity | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SEC-SMALL31-1 | Minor    | A file **committed** under `.claude/worktrees/` would now escape Jest, ESLint and Prettier, also in CI, where no worktree should exist. `tsc` and Semgrep did not read such a file before either (`tsc` only follows it if something imports it, and Semgrep only reads `src` and `scripts`); gitleaks still scans it. Probe in a scratch copy: a `.ts` file there with a `fetch` call, imported from `src/state/`, passed `eslint . --max-warnings 0`, `prettier --check` and `tsc --noEmit`. With the `c2a03ee` ESLint configuration the same file failed, but only on general rules (`no-var`, unused variable): the project's no-network and layer rules did not report it or its importer then either, so that part is not new. It takes a deliberate act: `git add -A` records a real nested worktree as a gitlink without its files, and `.git/info/exclude` on this machine ignores the folder (the tracked `.gitignore` does not). Nothing is tracked there today, in `HEAD` or in any ref. Suggested follow-up: make `scripts/verify.sh` fail when `git ls-files .claude/worktrees` prints anything. |
+
+### Can code escape a check?
+
+| Check                                      | Result                                                                                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Jest                                       | The checkout keeps every test: `--listTests` gives the same 446 files as the tracked test files. Both lists are anchored to `<rootDir>`                   |
+| ESLint                                     | Of 714 tracked JS and TS files, only `src/data/migrations/bundle.ts` is ignored, as before                                                                |
+| Prettier                                   | The new line only covers `.claude/worktrees/`; the tracked `.claude/agents/` and `.claude/settings.json` are still checked (new test)                     |
+| Stryker                                    | `mutate` is unchanged (`src/domain/`); the new pattern only keeps the worktrees at the root out of the sandbox, so their local files are no longer copied |
+| Secret scan (`gitleaks git`)               | Not changed. It reads the Git history whatever the path: in a scratch repository it found a random fake key committed under `.claude/worktrees/`          |
+| Static analysis (`semgrep`, `src scripts`) | Not changed. In this worktree it still scans 402 files, the 402 tracked under `src/` and `scripts/`                                                       |
+| Traceability, focused or skipped tests     | Not changed; they only read `src/`, `tests/`, `e2e/` and `specs/`                                                                                         |
+
+Uncommitted files in another worktree are not checked from the main checkout by any of these tools. That is the intent of the change: each branch is checked in its own worktree and by CI on its PR.
+
+### Audit of each change
+
+- No new or updated dependency, and no change to `package.json` or `package-lock.json`.
+- No change to `app.json`, `app.config.js`, `eas.json`, `plugins/`, `.github/` or `scripts/`, so permissions, backup settings and workflow permissions are as before.
+- No change to `src/`: no network call, log, database query, route or deletion is added.
+- The new test runs the local Prettier with fixed arguments and no shell, loads the project's own configuration files and writes nothing.
+- On `2ccf322`: gitleaks "no leaks found" (492 commits), OSV-Scanner "No issues found" (with the approved exceptions, none added), `npm audit` through `scripts/check-npm-audit.mjs` with no unapproved high or critical advisory, and Semgrep exit 0.

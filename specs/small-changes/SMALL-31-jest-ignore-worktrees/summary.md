@@ -26,6 +26,7 @@ Jest, ESLint, Prettier and Stryker no longer pick up the copies of the project i
 
 - `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`: green, 5420 tests, mutation score 94.98 (details in `review.md`).
 - With a copy of the project in `.claude/worktrees/probe/`: no tool picks up its files (table in `review.md`).
+- Codex review: no findings. Security audit: nothing blocking or important, one minor finding (SEC-SMALL31-1, under "Pending").
 - One earlier plain `npm run verify` stopped at the tests step, with about 450 MB of disk free and no output from Jest. A full disk is the likely cause; the later runs passed.
 
 ## To learn
@@ -47,4 +48,5 @@ Run from inside a worktree it prints every test of that worktree, which is corre
 ## Pending
 
 - A branch gets the fix when it merges `main` in.
+- **SEC-SMALL31-1 (minor, not fixed here):** a file committed under `.claude/worktrees/` would escape Jest, ESLint and Prettier, also in CI. It takes a deliberate `git add` of a file there, nothing is tracked there today, and gitleaks still scans it. A possible guard is for `verify.sh` to fail when `git ls-files .claude/worktrees` prints anything.
 - Metro (the app bundler) still sees `.claude/worktrees/`. It only bundles what the app imports and no failure was observed.
