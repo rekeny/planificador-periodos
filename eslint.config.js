@@ -81,6 +81,7 @@ module.exports = defineConfig([
       ".stryker-tmp/",
       ".expo/",
       "src/data/migrations/",
+      ".claude/worktrees/",
     ],
   },
   {

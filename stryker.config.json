@@ -5,7 +5,7 @@
   "jest": { "projectType": "custom", "configFile": "jest.stryker.config.js" },
   "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.json",
-  "ignorePatterns": ["/ios", "/android"],
+  "ignorePatterns": ["/ios", "/android", "/.claude/worktrees"],
   "mutate": ["src/domain/**/*.ts", "!src/domain/**/*.test.ts"],
   "timeoutMS": 10000,
   "coverageAnalysis": "perTest",

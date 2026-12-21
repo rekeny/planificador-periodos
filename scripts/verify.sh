@@ -66,6 +66,17 @@ if ! scripts/check-focused-tests.sh; then
   exit 1
 fi
 
+step "Tracked files under .claude/worktrees"
+# Jest, ESLint and Prettier leave that folder out, so a file committed there would escape them
+# (SEC-SMALL31-1). Assigned first so that `set -e` stops the script if git fails.
+tracked_worktree_files="$(git ls-files .claude/worktrees)"
+if [ -n "$tracked_worktree_files" ]; then
+  echo "Git tracks files under .claude/worktrees/, which the checks leave out:" >&2
+  echo "$tracked_worktree_files" >&2
+  echo "Untrack them with: git rm -r --cached .claude/worktrees" >&2
+  exit 1
+fi
+
 step "Tests and coverage"
 npx jest --ci --coverage
 
