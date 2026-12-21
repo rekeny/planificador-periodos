@@ -15,7 +15,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # A run with every mutant takes about 45 minutes at its slowest (SMALL-30).
+    timeout-minutes: 60
     env:
       GITLEAKS_VERSION: "8.30.1"
       # SHA-256 of the Linux binaries, checked against the published checksums files.
