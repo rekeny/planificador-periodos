@@ -16,11 +16,13 @@
 // The code is read back from what the screen drew: the `d` of the one Path (react-native-svg is
 // replaced by tests/support/svg-double.tsx in every screen test), painted with `paintedModules`
 // and read with jsQR and the real `decodeTeamCode`.
+import { router } from "expo-router";
 import {
   act,
   fireEvent,
   renderRouter,
   screen,
+  testRouter,
   waitFor,
 } from "expo-router/testing-library";
 import { StyleSheet } from "react-native";
@@ -133,9 +135,22 @@ export async function openShare(
   await measureArea(area);
 }
 
-/** The share route as the only screen, as a deep link would open it. */
+/**
+ * The share route as the only screen. It is reached by navigation inside the app, because a link
+ * never opens it (RF-117): the app starts on the list and the route takes its place.
+ */
 export async function openShareAlone(id: number | string): Promise<void> {
-  await renderRouter("./src/app", { initialUrl: `/teams/${id}/share` });
+  await renderRouter("./src/app");
+  await act(async () => undefined);
+  await act(async () =>
+    router.replace({
+      pathname: "/teams/[teamId]/share",
+      params: { teamId: String(id) },
+    }),
+  );
+  // NotFound is also what other screens show: it must be this route that is in front.
+  expect(screen).toHavePathname(`/teams/${id}/share`);
+  expect(testRouter.canGoBack()).toBe(false);
 }
 
 export const images = (): Element[] => screen.queryAllByRole("image");

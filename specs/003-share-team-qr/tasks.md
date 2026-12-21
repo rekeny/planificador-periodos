@@ -691,7 +691,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
       - **S11** · screen · RF-130 R1: with a failure message showing on the list, a new router shows the list with no message (it is never saved).
     - Mistakes:
       - **S12** · check · none: `+native-intent.ts` has no `console` and imports nothing from `src/state` or `src/data`; the existing test of the file and `links-while-running` still pass; `verify.sh` is green.
-  - Pending:
+  - Pending: done early for finding F-003-07 (`review.md`): the filter of `+native-intent.ts`, S1–S6 and the share half of S8, in `tests/app/native-intent.links.test.ts` and `tests/app/links-at-start.share.test.tsx` (not `src/app/+native-intent.test.ts`, because a test file inside `src/app/` would be loaded as a route). Left: S7, the import half of S8, and S9–S12.
 
 **US2 checkpoint:** everything of the US2 checkpoint above, and also: closing the app creates nothing and links never open the share or import screens; a real iPhone and iPad read accents and the largest code, through the summary, the name question and the messages.
 
