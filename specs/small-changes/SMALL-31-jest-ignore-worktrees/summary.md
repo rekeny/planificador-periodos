@@ -2,11 +2,11 @@
 
 - **Date:** 2026-12-21
 - **Branch:** `fix/jest-ignore-worktrees`
-- **Approved by:** Fernando, 2026-12-21
+- **Approved by:** Fernando, 2026-12-21; the guard of the amendment, the same day
 
 ## What was done
 
-Jest, ESLint, Prettier and Stryker no longer pick up the copies of the project in `.claude/worktrees/`. Before, `npm test` and `npm run verify` in the main checkout also ran the tests of other sessions' branches, and could fail for code that was not there. The app does not change.
+Jest, ESLint, Prettier and Stryker no longer pick up the copies of the project in `.claude/worktrees/`. Before, `npm test` and `npm run verify` in the main checkout also ran the tests of other sessions' branches, and could fail for code that was not there. `npm run verify` also fails now if git tracks a file under that folder. The app does not change.
 
 ## How
 
@@ -14,6 +14,8 @@ Jest, ESLint, Prettier and Stryker no longer pick up the copies of the project i
 - `stryker.config.json`: `"/.claude/worktrees"` in `ignorePatterns`.
 - `eslint.config.js` and `.prettierignore`: `.claude/worktrees/` ignored.
 - `tests/scripts/worktrees-ignored.test.ts` (new): 44 cases, for what is left out and for what must still be checked. 22 of them failed before the change.
+- `scripts/verify.sh` (amendment): a step after "Focused or skipped tests" stops when `git ls-files .claude/worktrees` prints anything.
+- `tests/scripts/verify-tracked-worktrees.test.ts` (new): 9 cases that run that step in temporary repositories. 5 of them failed before the step existed.
 
 ## Why
 
@@ -21,12 +23,15 @@ Jest, ESLint, Prettier and Stryker no longer pick up the copies of the project i
 - **`<rootDir>`:** a worktree's own path contains `.claude/worktrees/`. Anchored to the project root, the pattern leaves out only the copies nested inside it.
 - **Two Jest lists:** `testPathIgnorePatterns` stops the copies' tests from running. `modulePathIgnorePatterns` stops Jest from indexing them, which ends the name collision between their `package.json` files.
 - **`tsc`, traceability and focused tests:** not changed, they never read that folder.
+- **The guard:** leaving the folder out would also leave out a file committed there, in CI too (SEC-SMALL31-1). The step closes that. It assigns the list to a variable first, so the script also stops if `git` fails.
 
 ## Verification
 
-- `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`: green, 5420 tests, mutation score 94.98 (details in `review.md`).
+- Before the amendment, on `fda033d`: `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` green, 5420 tests, mutation score 94.98.
+- With the guard, on `df817db`: `npm run verify` green, 5429 tests (details in `review.md`).
 - With a copy of the project in `.claude/worktrees/probe/`: no tool picks up its files (table in `review.md`).
-- Codex review: no findings. Security audit: nothing blocking or important, one minor finding (SEC-SMALL31-1, under "Pending").
+- Codex review: no findings in the first round. The second, on the guard, found no problem in the code and two documents not yet updated (F-1, F-2), both fixed.
+- Security audit: nothing blocking or important. Its one minor finding, SEC-SMALL31-1, is closed by the guard, and the second audit found nothing new.
 - One earlier plain `npm run verify` stopped at the tests step, with about 450 MB of disk free and no output from Jest. A full disk is the likely cause; the later runs passed.
 
 ## To learn
@@ -48,5 +53,4 @@ Run from inside a worktree it prints every test of that worktree, which is corre
 ## Pending
 
 - A branch gets the fix when it merges `main` in.
-- **SEC-SMALL31-1 (minor, not fixed here):** a file committed under `.claude/worktrees/` would escape Jest, ESLint and Prettier, also in CI. It takes a deliberate `git add` of a file there, nothing is tracked there today, and gitleaks still scans it. A possible guard is for `verify.sh` to fail when `git ls-files .claude/worktrees` prints anything.
 - Metro (the app bundler) still sees `.claude/worktrees/`. It only bundles what the app imports and no failure was observed.
