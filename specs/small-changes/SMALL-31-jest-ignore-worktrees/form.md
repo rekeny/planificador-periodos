@@ -63,3 +63,16 @@ It changes no specified behaviour and does not touch `src/`. No dependency chang
 
 - The worktrees that already exist, and their branches, do not get the fix until they merge `main` in. It only matters when the checks run from inside them on copies nested in them.
 - Metro (the app bundler) also sees `.claude/worktrees/`. It only bundles what the app imports, and no failure was observed, so it is not changed here.
+
+## Amendment · the guard of SEC-SMALL31-1
+
+- **Date:** 2026-12-21
+- **Approved by:** Fernando, 2026-12-21 (chat: «Add the guard»)
+
+**What:** `scripts/verify.sh` fails when git tracks any file under `.claude/worktrees/`.
+
+**Why:** the security audit found that a file committed there would escape Jest, ESLint and Prettier, also in CI (SEC-SMALL31-1 in `review.md`).
+
+**How:** a new step after "Focused or skipped tests" runs `git ls-files .claude/worktrees`, and stops with the list of files when it prints anything. It touches `scripts/verify.sh` and adds `tests/scripts/verify-tracked-worktrees.test.ts`, which cuts the step out of the script and runs it in a temporary repository, as the other tests of `verify.sh` do. It fails before the change.
+
+**Checks:** `npm run verify`, the Codex review and the security audit again. The full mutation run of "Tests" is not repeated: the amendment touches no file that Stryker uses.
