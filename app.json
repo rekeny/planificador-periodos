@@ -29,7 +29,8 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -44,6 +45,14 @@
       ],
       "expo-status-bar",
       "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La cámara solo se usa para leer el código de un equipo compartido desde otro dispositivo.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "./plugins/with-backup-exclusion.js"
     ],
     "experiments": {

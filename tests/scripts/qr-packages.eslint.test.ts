@@ -1,6 +1,6 @@
 /// <reference types="node" />
-// T008 (RF-117; ADR-010): ESLint keeps qrcode-generator and react-native-svg out of src/app/ and
-// src/state/. Virtual files are linted, so nothing is written to the repository. ESLint runs in a
+// T008 and T014 (RF-117; ADR-010): ESLint keeps qrcode-generator, react-native-svg and expo-camera
+// out of src/app/ and src/state/. Virtual files are linted, so nothing is written to the repository. ESLint runs in a
 // Node process of its own: inside Jest's VM the i18next plugin, which applies to the .tsx files of
 // src/app/ and src/ui/, loads with no rules.
 import { execFileSync } from "node:child_process";
@@ -21,6 +21,7 @@ const lines = (...code: string[]) => `${code.join("\n")}\n`;
 const QR = `import qrcode from "qrcode-generator";`;
 const SVG = `import { Svg } from "react-native-svg";`;
 const SQLITE = `import { openDatabaseSync } from "expo-sqlite";`;
+const CAMERA = `import { CameraView } from "expo-camera";`;
 
 const CASES = {
   stateQr: ["src/state/x.ts", lines(QR, "export const a = [qrcode];")],
@@ -28,6 +29,12 @@ const CASES = {
   appQr: ["src/app/x.tsx", lines(QR, "export const a = [qrcode];")],
   appSvg: ["src/app/x.tsx", lines(SVG, "export const a = [Svg];")],
   uiBoth: ["src/ui/x.tsx", lines(QR, SVG, "export const a = [qrcode, Svg];")],
+  stateCamera: [
+    "src/state/x.ts",
+    lines(CAMERA, "export const a = [CameraView];"),
+  ],
+  appCamera: ["src/app/x.tsx", lines(CAMERA, "export const a = [CameraView];")],
+  uiCamera: ["src/ui/x.tsx", lines(CAMERA, "export const a = [CameraView];")],
   appSqlite: [
     "src/app/y.tsx",
     lines(SQLITE, "export const a = [openDatabaseSync];"),
@@ -75,6 +82,8 @@ describe("the package rule of ADR-010 in ESLint", () => {
     ["appSvg", "src/app/", "react-native-svg"],
     ["stateSvg", "src/state/", "react-native-svg"],
     ["appQr", "src/app/", "qrcode-generator"],
+    ["stateCamera", "src/state/", "expo-camera"],
+    ["appCamera", "src/app/", "expo-camera"],
   ] as const)(
     "RF-117: (%s) %s importing %s is an error that cites ADR-010",
     (name, _layer, packageName) => {
@@ -91,6 +100,10 @@ describe("the package rule of ADR-010 in ESLint", () => {
 
   it("RF-113 RF-117: src/ui/ imports both packages with no error", () => {
     expect(reported("uiBoth")).toEqual([]);
+  });
+
+  it("RF-117: src/ui/ imports expo-camera with no error", () => {
+    expect(reported("uiCamera")).toEqual([]);
   });
 
   it.each(["appSqlite", "uiSqlite"] as const)(

@@ -57,7 +57,7 @@ describe("production build drops the dev-client residue, app.config.js", () => {
       );
     });
 
-    it("RF-011 RF-012: with APP_VARIANT=production the other ios and android keys, the Spanish region and the INTERNET block are kept", () => {
+    it("RF-011 RF-012 RF-117: with APP_VARIANT=production the other ios and android keys, the Spanish region and the INTERNET block are kept", () => {
       const config = evaluateAppConfig("production");
       const { infoPlist, ...ios } = config.ios ?? {};
       const { blockedPermissions, ...android } = config.android ?? {};
@@ -74,7 +74,7 @@ describe("production build drops the dev-client residue, app.config.js", () => {
         blockedPermissions: undefined,
       });
       expect(blockedPermissions).toContain(INTERNET);
-      expect(blockedOf(config)).toHaveLength(5);
+      expect(blockedOf(config)).toHaveLength(6);
     });
   });
 

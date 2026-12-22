@@ -56,10 +56,12 @@ const boundaryRules = [
     from: { element: { type: "state" } },
     disallow: { to: onlyPackages(["react-native"]) },
   },
-  // ADR-010: the libraries that draw a team's QR code are only for src/ui/.
+  // ADR-010: the libraries that draw and read a team's QR code are only for src/ui/.
   {
     from: { element: { type: ["app", "state"] } },
-    disallow: { to: onlyPackages(["qrcode-generator", "react-native-svg"]) },
+    disallow: {
+      to: onlyPackages(["qrcode-generator", "react-native-svg", "expo-camera"]),
+    },
     message: "Only src/ui/ may import {{ dependency.source }} (ADR-010)",
   },
   // Tests may import anything they test.

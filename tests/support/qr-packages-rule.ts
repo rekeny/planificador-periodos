@@ -1,5 +1,6 @@
 /// <reference types="node" />
-// Which files may import the QR packages of ADR-010, and what they may import (T008).
+// Which files may import the packages of ADR-010 (the QR ones and the camera), and what they may
+// import (T008, T014). The camera's forbidden calls are in camera-calls-rule.ts.
 // The sources are parsed, never run: a comment or a string that names a package is not an import.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,7 +32,10 @@ const SCANNED_FOLDERS = ["src", "tests", "scripts", "plugins"];
 const SCANNED_FILE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const SKIPPED_FOLDERS = new Set(["node_modules", "ios", "android"]);
 const SVG = "react-native-svg";
-const SVG_NAMES = new Set(["Svg", "Path", "Rect"]);
+const CAMERA = "expo-camera";
+/** What src/ui/ may import from these two, apart from their types. */
+const SVG_NAMES = ["Svg", "Path", "Rect"];
+const CAMERA_NAMES = ["CameraView", "useCameraPermissions"];
 
 export function repositorySources(root: string): SourceFile[] {
   const read = (folder: string): SourceFile[] =>
@@ -146,16 +150,20 @@ function importsOf({ path, source }: SourceFile): Import[] {
 const isPackage = (module: string, name: string): boolean =>
   module === name || module.startsWith(`${name}/`);
 
-/** react-native-svg inside src/ui/: only Svg, Path and Rect, by name, from its root. */
-function svgProblem({ module, typeOnly, names }: Import): string | undefined {
-  const only = "only Svg, Path and Rect may be imported from the root of";
-  if (module !== SVG) return `${only} ${SVG}, not from a subpath`;
+/** A limited package inside src/ui/: only `allowed`, by name, from its root, and types. */
+function limitedProblem(
+  { module, typeOnly, names }: Import,
+  root: string,
+  allowed: readonly string[],
+): string | undefined {
+  const only = `only ${allowed.join(", ")} may be imported from the root of`;
+  if (module !== root) return `${only} ${root}, not from a subpath`;
   if (typeOnly) return undefined;
-  if (names === null || names.length === 0) return `${only} ${SVG}, by name`;
-  const others = names.filter((name) => !SVG_NAMES.has(name));
+  if (names === null || names.length === 0) return `${only} ${root}, by name`;
+  const others = names.filter((name) => !allowed.includes(name));
   return others.length === 0
     ? undefined
-    : `${only} ${SVG}, not ${others.join(", ")}`;
+    : `${only} ${root}, not ${others.join(", ")}`;
 }
 
 function problemOf(path: string, imported: Import): string | undefined {
@@ -169,7 +177,14 @@ function problemOf(path: string, imported: Import): string | undefined {
     return inUi ? undefined : "only src/ui/ may import qrcode-generator";
   }
   if (isPackage(module, SVG)) {
-    return inUi ? svgProblem(imported) : `only src/ui/ may import ${SVG}`;
+    return inUi
+      ? limitedProblem(imported, SVG, SVG_NAMES)
+      : `only src/ui/ may import ${SVG}`;
+  }
+  if (isPackage(module, CAMERA)) {
+    return inUi
+      ? limitedProblem(imported, CAMERA, CAMERA_NAMES)
+      : `only src/ui/ may import ${CAMERA}`;
   }
   return undefined;
 }

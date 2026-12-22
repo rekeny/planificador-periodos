@@ -403,3 +403,23 @@ All match the table of `plan.md` (P-20: the ordinary D86 team is version 29), so
 This task changes no dependency: `package.json` and `package-lock.json` are those of `06e3f1d`. Both OSV records were modified on 2026-12-21.
 
 **Verification after SMALL-32.** `main`, with SMALL-32 (PR 64: dated exceptions for both advisories), was merged into the branch; the one conflict, in `osv-scanner.toml`, was solved by keeping the entries of both sides and joining the two header lines. `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-22, on the merged tree with this task: **green, exit 0**. 497 suites and 6,662 tests, coverage 99.04 % statements, 96.29 % branches, 99.25 % lines, Expo Doctor 20 of 20, mutation score 95.99 with 27 survivors, dependencies, secrets and static analysis clean. OSV-Scanner reports one unused exception, GHSA-c6wh-w8c3-cv3g (`glob`), for the dependency audit before publishing.
+
+## T014 · The camera and its permissions (2026-12-22)
+
+**What was built.** `expo-camera` **58.0.15** (MIT), installed with `npx expo install expo-camera`; its entry in `app.json` with the iOS permission text, `microphonePermission: false` and `recordAudioAndroid: false`; `android.permission.RECORD_AUDIO` in `android.blockedPermissions`; `expo-camera` in the ESLint package rule of ADR-010. The install added four packages to `package-lock.json`: `expo-camera`, `barcode-detector`, `zxing-wasm` and `@types/emscripten` (a type package that comes with them; `plan.md` does not name it).
+
+**Checks.**
+
+- The tests of the task: 8 suites, 276 tests, all green; no test was edited. Before the code, 52 failed and 224 passed (the Test designer's count).
+- `tsc`, ESLint and Prettier: clean.
+- `npm audit --omit=dev` through `scripts/check-npm-audit.mjs`: no unapproved high or critical advisories. No new exception.
+- OSV-Scanner: 1,294 packages, no issues found, 16 advisories filtered by the existing exceptions; GHSA-c6wh-w8c3-cv3g unused, as before.
+- Expo Doctor: 20 of 20.
+
+**Builds (S13).** `ios/` and `android/` were regenerated with `npx expo prebuild` before building, because `expo run` does not apply a changed `app.json` to folders that already exist. Both builds are Debug development builds.
+
+- `npm run ios -- --device 02C4A817-EA7B-43CA-8B50-78DE78A8DDDF` (iPhone 17 simulator, iOS 26.5): build succeeded, 0 errors, and the app opened on the list of teams. The built `Info.plist` has `NSCameraUsageDescription` with the text of the spec and no `NSMicrophoneUsageDescription`.
+- `npm run android` (emulator `Medium_Phone_API_37.0`): `BUILD SUCCESSFUL`, and the app opened on the list of teams. The installed app asks for `CAMERA` and not `RECORD_AUDIO`.
+- Metro, the emulator and the adb server started for these builds were stopped afterwards.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` (because `tests/support/` changed), 2026-12-22, with `ios/` and `android/` moved aside and put back: **green, exit 0**. 500 suites and 6,793 tests passed; coverage 99.04 % statements, 96.29 % branches, 99.25 % lines; Expo Doctor 20 of 20; mutation score 95.99, 27 survivors (the same count as before); dependencies, secrets and static analysis clean.
