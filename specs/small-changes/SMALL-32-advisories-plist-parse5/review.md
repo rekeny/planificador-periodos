@@ -41,6 +41,16 @@ None. No Jest test failed, and the verification exit status is 0.
 - Maestro flows: not part of phase 7 (the change does not touch `e2e/`).
 - Mutation testing: skipped by the script, no domain change.
 
+### Round 2
+
+- **Date:** 2026-12-22 (run started 07:58 CET, finished about 08:03 CET)
+- **Commit:** `98485d0` (branch `fix/advisories-plist-parse5`), worktree clean before the run. This run follows finding F-1 of the Codex review and the documents added after it.
+- **Command:** `npm run verify` (runs `scripts/verify.sh`), output saved outside the repository
+- **Exit status:** 0, `All checks passed`, `20/20` Expo Doctor checks
+- **Totals:** 448 of 448 suites, 5431 of 5431 tests. Coverage: statements 98.91 % (2096/2119), branches 95.9 % (1008/1051), functions 98.84 % (686/694), lines 99.16 % (1890/1906). Traceability OK (4 specs), database schema "Everything's fine", audit "No issues found" (13 approved filtered), gitleaks "no leaks found", static analysis passed. Format: "All matched files use Prettier code style!". Mutation testing skipped: no domain change.
+- **Prettier on the whole repository:** `npx prettier --check .` run after the last edit to any file: "All matched files use Prettier code style!", exit 0.
+- **Errors:** none.
+
 ## Reproduction of the "before" state
 
 - **Date:** 2026-12-22
