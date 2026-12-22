@@ -29,7 +29,14 @@ npm run verify
 
 Both must end green (Expo Doctor 20/20). On a simulator, `npm run ios`: open a team and a match, the date and time pickers in «Editar», and back with the grid locked.
 
+## Reviews
+
+- Security: no blocking or important finding, three minor ones (SEC-S33-1 to SEC-S33-3). SEC-S33-3, the runtime checks, is answered in `review.md`.
+- Codex: no blocking finding. It asked for the verification output (F-S33-1) and a correct lockfile count (F-S33-2); both are fixed.
+
 ## Pending
 
+- Before the first release build with these versions, check that none was deprecated or replaced (SEC-S33-1).
+- `expo-sqlite` now ships a prerelease binary that no audit tool watches: do not set `withSQLiteVecExtension` without reviewing it, and check that the release artifact has no `vec.framework` (SEC-S33-2).
 - Android was not run for this change (no emulator on this Mac); the device test of spec 003 covers it.
 - Spec 003's branch (`claude/wizardly-dirac-hosjm6`, PR 58) has to merge `main` once this is merged. `package.json` and `package-lock.json` may conflict, because that branch adds `expo-camera`, `react-native-svg`, `qrcode-generator` and `jsqr`.
