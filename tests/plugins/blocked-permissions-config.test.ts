@@ -57,7 +57,7 @@ describe("blocked Android permissions, app.json", () => {
       expect(blockedOf(readAppJsonExpo())).not.toContain("INTERNET");
     });
 
-    it("RF-011 RF-088 RF-117: app.json blocks exactly the five permissions, with full names, and still keeps allowBackup false and the backup plugin once", () => {
+    it("RF-011 RF-088 RF-117: app.json blocks exactly the six permissions, with full names, and still keeps allowBackup false and the backup plugin once", () => {
       expect(blockedProblems(readAppJsonExpo(), false)).toEqual([]);
       expect([...blockedOf(readAppJsonExpo())].sort()).toEqual(
         [...ALWAYS_BLOCKED].sort(),
@@ -104,7 +104,7 @@ describe("blocked Android permissions, app.config.js", () => {
       expect(typeof jest.requireActual(APP_CONFIG_FILE)).toBe("function");
     });
 
-    it("RF-011 RF-117: without APP_VARIANT the config blocks the five permissions and not INTERNET", () => {
+    it("RF-011 RF-117: without APP_VARIANT the config blocks the six permissions and not INTERNET", () => {
       const config = evaluateAppConfig(undefined);
 
       expect([...blockedOf(config)].sort()).toEqual([...ALWAYS_BLOCKED].sort());
@@ -113,7 +113,7 @@ describe("blocked Android permissions, app.config.js", () => {
   });
 
   describe("boundaries", () => {
-    it("RF-011 RF-117: with APP_VARIANT=production the config blocks the five permissions and INTERNET once", () => {
+    it("RF-011 RF-117: with APP_VARIANT=production the config blocks the six permissions and INTERNET once", () => {
       const config = evaluateAppConfig("production");
 
       expect([...blockedOf(config)].sort()).toEqual(
@@ -125,7 +125,7 @@ describe("blocked Android permissions, app.config.js", () => {
 
   describe("outside the rules", () => {
     it.each(NOT_PRODUCTION)(
-      "RF-011: APP_VARIANT=%j keeps INTERNET unblocked and the other five blocked",
+      "RF-011: APP_VARIANT=%j keeps INTERNET unblocked and the other six blocked",
       (variant) => {
         const config = evaluateAppConfig(variant);
 

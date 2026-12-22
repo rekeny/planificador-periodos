@@ -74,7 +74,7 @@ describe("production build drops the dev-client residue, app.config.js", () => {
         blockedPermissions: undefined,
       });
       expect(blockedPermissions).toContain(INTERNET);
-      expect(blockedOf(config)).toHaveLength(6);
+      expect(blockedOf(config)).toHaveLength(7);
     });
   });
 

@@ -436,3 +436,87 @@ This task changes no dependency: `package.json` and `package-lock.json` are thos
 - Metro, the emulator, the adb server and the Gradle daemon started for this build were stopped afterwards.
 
 **Verification.** `STRYKER_INCREMENTAL=1 npm run verify` (`tests/support/` did not change), 2026-12-22, with `ios/` and `android/` moved aside and put back: **green, exit 0**. 502 suites and 6,824 tests passed; traceability OK; Expo Doctor 20 of 20; mutation score 95.99, 27 survivors (the same count as before); dependencies, secrets and static analysis clean. The Jest step took about 22 minutes because the Mac went into maintenance sleep during the run.
+
+## T016 · The built Android manifest (2026-12-22)
+
+**State: finished.** Two inventories (S7): the first below, then `ACCESS_NETWORK_STATE` blocked with Fernando's approval and a second build and inventory, at the end of this section.
+
+**Builds (S1, S6).** The first two, in the same way, on this Mac:
+
+```sh
+APP_VARIANT=production npx expo prebuild --platform android --clean
+cd android && NODE_ENV=production APP_VARIANT=production ./gradlew --no-daemon :app:assembleRelease
+```
+
+- This branch at `435e0c0`: `BUILD SUCCESSFUL in 10m 8s`.
+- `main` at `79c04bd`, in a separate worktree with its own `npm ci` (removed afterwards): `BUILD SUCCESSFUL in 24m 10s`.
+- Both APKs are signed with the debug key of the generated project (`CN=Android Debug`, certificate SHA-256 `fac61745…1033b9c`), not with the release keystore.
+- The merger report shows `INTERNET` removed by the app's manifest (rejected from `expo.modules.filesystem` and `transport-backend-cct`), so this is the production variant.
+
+**APK size (S8).** Universal APKs with four ABIs.
+
+| Build       | Bytes       | MiB   |
+| ----------- | ----------- | ----- |
+| `main`      | 102,328,651 | 97.6  |
+| This branch | 131,037,125 | 125.0 |
+| Difference  | +28,708,474 | +27.4 |
+
+This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-scanning` 17.3.0 alone brings `libbarhopper_v3.so` for the four ABIs (4.9, 3.2, 6.1 and 5.9 MB, 20.2 MB in all) and 0.9 MB of models; a phone uses only one of the four.
+
+**Permissions, first inventory (S2, S3).** Merged manifest `android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml`; `apkanalyzer manifest permissions`, `apkanalyzer manifest print` and `aapt2 dump permissions` show the same three.
+
+| `uses-permission`                                                            | Comes from (merger report)                                                    | In `main` | Verdict                      |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------- | ---------------------------- |
+| `android.permission.CAMERA`                                                  | app manifest (the `expo-camera` plugin) and `expo.modules.camera`             | no        | Expected (RF-117)            |
+| `android.permission.ACCESS_NETWORK_STATE`                                    | `androidx.media3:media3-common`, `transport-backend-cct`, `transport-runtime` | no        | Fernando to decide           |
+| `com.fernando.planificadorperiodos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | `androidx.core:core`; declared by the app itself, `signature` level           | yes       | Fernando to decide (justify) |
+
+`INTERNET`, `RECORD_AUDIO` and `com.google.mlkit.vision.DEPENDENCIES` are not in the merged manifest or in the APK. The app manifest also removes `INTERNET`, `RECORD_AUDIO`, `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE`; the report rejects `expo.modules.camera`'s `barcode_ui` meta-data.
+
+`media3-common` arrives through `expo-camera` → `camera-video` → `media3-muxer`; the two `transport` libraries through ML Kit (Google's data transport, which queues ML Kit's usage metrics).
+
+**Features (S5).** The merged manifest declares no `uses-feature`. `aapt2 dump badging` reports these implied ones:
+
+- `android.hardware.camera`, implied by `CAMERA` (new). It requires a camera only for store filtering: an APK installed by hand ignores it, so a device without a camera still reaches the no-camera message (D107).
+- `android.hardware.screen.portrait`, implied by an activity with a portrait orientation (new; Google's code and document scanner activities declare it). Same note.
+- `android.hardware.faketouch`, the default of every app (also in `main`).
+
+**`meta-data` (S2).**
+
+| `meta-data`                                                                                                                            | Comes from                                                    | In `main` |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------- |
+| `expo.modules.updates.ENABLED` (`false`), `ENABLE_BSDIFF_PATCH_SUPPORT`, `EXPO_UPDATES_CHECK_ON_LAUNCH`, `EXPO_UPDATES_LAUNCH_WAIT_MS` | app manifest (Expo prebuild; `expo-updates` is not installed) | yes       |
+| `org.unimodules.core.AppLoader#react-native-headless`                                                                                  | `expo-modules-core`                                           | yes       |
+| `com.facebook.soloader.enabled`                                                                                                        | `expo-modules-core`, `soloader`                               | yes       |
+| `android.support.FILE_PROVIDER_PATHS`                                                                                                  | `expo.modules.filesystem`                                     | yes       |
+| `androidx.emoji2.text.EmojiCompatInitializer`                                                                                          | `androidx.emoji2:emoji2`                                      | yes       |
+| `androidx.lifecycle.ProcessLifecycleInitializer`                                                                                       | `androidx.lifecycle:lifecycle-process`                        | yes       |
+| `androidx.profileinstaller.ProfileInstallerInitializer`                                                                                | `androidx.profileinstaller:profileinstaller`                  | yes       |
+| `androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER`                                                              | `androidx.camera:camera-camera2`                              | no        |
+| `com.google.android.gms.version`                                                                                                       | `play-services-basement`                                      | no        |
+| `com.google.firebase.components:…BarcodeRegistrar`                                                                                     | `play-services-mlkit-barcode-scanning`                        | no        |
+| `com.google.firebase.components:…VisionCommonRegistrar`                                                                                | `com.google.mlkit:vision-common`                              | no        |
+| `com.google.firebase.components:…CommonComponentRegistrar`                                                                             | `com.google.mlkit:common`                                     | no        |
+| `backend:com.google.android.datatransport.cct.CctBackendFactory`                                                                       | `transport-backend-cct`                                       | no        |
+
+**For Security (T028), not asked by the scenarios.** The libraries also add components: the two delegate activities of Google's code and document scanners (not exported; the app never calls them), `MlKitInitProvider`, `MlKitComponentDiscoveryService`, `GoogleApiActivity` and the data transport services and receiver (none exported).
+
+**Evidence on blocking `ACCESS_NETWORK_STATE`** (read from the bytecode of the resolved libraries; not tried on a device):
+
+- `CctTransportBackend.decorate` calls `ConnectivityManager.getActiveNetworkInfo`, which needs the permission. `DefaultScheduler` calls `decorate` inside a `catch (Exception)`, before it stores the event, so the metric would be dropped with a logged warning.
+- `SchedulerConfig` uses `setRequiredNetworkType` (which Android 14 and later refuses without the permission, from memory) and `Uploader` calls `getActiveNetworkInfo` unguarded. Both run only for stored events, and there would be none.
+- `media3-common` uses it only in `NetworkTypeObserver`; no match in `media3-muxer` or `camera-video`. None either in the ML Kit and Play services libraries scanned.
+- No source of `expo-dev-launcher`, `expo-dev-menu`, `expo-camera` or `expo-modules-core` calls it; `expo-dev-launcher` declares it in its debug manifest.
+
+**Decision (S4).** Fernando, 2026-12-22: «Apruebo bloquear `ACCESS_NETWORK_STATE`y dejar el permiso interno como justificado». `android.permission.ACCESS_NETWORK_STATE` joins `android.blockedPermissions` in `app.json`, for every build (`plan.md`, "Deviations"). `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` is justified: `androidx.core` declares it for the app itself, with `signature` level, to protect the app's own not-exported receivers; it gives no access to data or to the device.
+
+**Second inventory (S7).** The same two commands on this branch with `ACCESS_NETWORK_STATE` blocked: `BUILD SUCCESSFUL in 9m 23s`, debug-signed, 131,037,101 bytes (the size difference with `main` is unchanged, +27.4 MiB).
+
+- Permissions (merged manifest, `apkanalyzer` and `aapt2`): `android.permission.CAMERA` and `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. No other.
+- `INTERNET`, `RECORD_AUDIO`, `ACCESS_NETWORK_STATE` and `com.google.mlkit.vision.DEPENDENCIES`: in neither the merged manifest nor the APK.
+- The merger report shows `ACCESS_NETWORK_STATE` added by the app manifest as a removal and rejected from `media3-common`, `transport-backend-cct` and `transport-runtime`.
+- The merged manifest differs from the first one only in that line; `uses-feature` and `meta-data` are the same.
+
+**Not verified.** That reading a code works on Android with the permission blocked, without a crash: no build of this task was run. T027, or an emulator run before it, must confirm it, with the log watched for a `SecurityException`.
+
+**Verification (S9).** With no `android/` or `ios/` in the working copy, `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-22: **green, exit 0**. 502 suites and 6,827 tests passed; traceability OK; Expo Doctor 20 of 20; mutation score 95.99, 27 survivors (the same count as before); dependencies, secrets and static analysis clean. Before `app.json` changed, the new expected list made 24 tests of `tests/plugins/` fail.

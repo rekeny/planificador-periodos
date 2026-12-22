@@ -143,7 +143,7 @@ describe("blocked Android permissions, generated manifest", () => {
             { name: permission, ...REMOVED },
           ]);
         }
-        expect(usesPermissions(manifest)).toHaveLength(6);
+        expect(usesPermissions(manifest)).toHaveLength(7);
       },
     );
   });
@@ -157,7 +157,7 @@ describe("blocked Android permissions, generated manifest", () => {
       await prebuildWithVariant(project, "production");
 
       expect(snapshot(project)).toEqual(first);
-      expect(usesPermissions(read(project, MANIFEST))).toHaveLength(6);
+      expect(usesPermissions(read(project, MANIFEST))).toHaveLength(7);
     });
 
     it("RF-011: production, then none, then production on fresh projects give each its own result", async () => {

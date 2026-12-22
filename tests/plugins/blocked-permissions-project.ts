@@ -25,6 +25,8 @@ export const ALWAYS_BLOCKED = [
   `${PREFIX}WRITE_EXTERNAL_STORAGE`,
   // Spec 003, T014 (ADR-010): expo-camera can add it, and the app records no audio.
   `${PREFIX}RECORD_AUDIO`,
+  // Spec 003, T016: libraries of expo-camera ask for it, and the app does not need it.
+  `${PREFIX}ACCESS_NETWORK_STATE`,
 ] as const;
 export const TOOLS_NAMESPACE = 'xmlns:tools="http://schemas.android.com/tools"';
 
