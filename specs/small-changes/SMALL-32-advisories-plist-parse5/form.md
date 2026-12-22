@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-21
 - **Branch:** `fix/advisories-plist-parse5`
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-12-22 (chat: «Approve exceptions (a)»)
 
 ## What
 
@@ -81,5 +81,5 @@ It changes no specified behaviour, does not touch `src/domain/` or the app's cod
 
 ## Pending
 
-- Approval: option (a) as written, or option (b).
+- Nothing: option (a) was approved on 2026-12-22.
 - Not part of this change: OSV-Scanner now says that the exception for GHSA-c6wh-w8c3-cv3g (`glob`) is unused, because the advisory's range is now only `glob` 14.0.0 to 14.0.5. It can be removed later.
