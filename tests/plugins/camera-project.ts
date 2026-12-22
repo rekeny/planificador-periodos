@@ -72,7 +72,7 @@ export function cameraConfigProblems(config: Expo): string[] {
 }
 
 /** The plugin function. Fails with a clear assertion while the package is not installed. */
-function loadCameraPlugin(): Plugin {
+export function loadCameraPlugin(): Plugin {
   expect(existsSync(PLUGIN_FILE)).toBe(true);
   const loaded = jest.requireActual<Plugin | { default: Plugin }>(PLUGIN_FILE);
   return typeof loaded === "function" ? loaded : loaded.default;

@@ -423,3 +423,16 @@ This task changes no dependency: `package.json` and `package-lock.json` are thos
 - Metro, the emulator and the adb server started for these builds were stopped afterwards.
 
 **Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` (because `tests/support/` changed), 2026-12-22, with `ios/` and `android/` moved aside and put back: **green, exit 0**. 500 suites and 6,793 tests passed; coverage 99.04 % statements, 96.29 % branches, 99.25 % lines; Expo Doctor 20 of 20; mutation score 95.99, 27 survivors (the same count as before); dependencies, secrets and static analysis clean.
+
+## T015 · The request to download the code scanner removed (2026-12-22)
+
+**What was built.** `plugins/with-no-code-scanner-download.js`, listed once in `app.json`, after `expo-camera`. With `withAndroidManifest` it declares the `tools` namespace on `<manifest>` and leaves inside `<application>` exactly one `<meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" tools:node="remove"/>`, replacing any entry with that name. No new dependency.
+
+**Checks.**
+
+- `tests/plugins`: 16 suites, 328 tests, all green; no test was edited. Before the code, 20 failed and 308 passed.
+- S10: `npx expo prebuild --platform android` and then `npm run android` (emulator `Medium_Phone_API_37.0`, Debug development build): `BUILD SUCCESSFUL`, and the app opened on the list of teams. `android/app/src/main/AndroidManifest.xml` has the removal entry and the `tools` namespace once.
+- The merged manifest of the APK was not read: that is T016.
+- Metro, the emulator, the adb server and the Gradle daemon started for this build were stopped afterwards.
+
+**Verification.** `STRYKER_INCREMENTAL=1 npm run verify` (`tests/support/` did not change), 2026-12-22, with `ios/` and `android/` moved aside and put back: **green, exit 0**. 502 suites and 6,824 tests passed; traceability OK; Expo Doctor 20 of 20; mutation score 95.99, 27 survivors (the same count as before); dependencies, secrets and static analysis clean. The Jest step took about 22 minutes because the Mac went into maintenance sleep during the run.
