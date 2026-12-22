@@ -2,7 +2,25 @@
 
 ## Verification
 
-`scripts/verify.sh` (`npm run verify`) was run on commit `85515b1` (`SMALL-33: Expo SDK 58 updates (seventh round)`, branch `fix/expo-sdk-58-patches-4`) and is **green**: 448 suites and 5431 tests passed, traceability OK, Expo Doctor 20/20 checks passed, and the dependency, secret and static analysis steps passed. No new advisory exception. Mutation testing did not run, because `src/domain/` did not change.
+- **Date:** 2026-12-22 (run started 23:02 CET)
+- **Commit:** `554afde` (branch `fix/expo-sdk-58-patches-4`), worktree clean before the run
+- **Command:** `npm run verify` (runs `scripts/verify.sh`), output saved outside the repository
+- **Exit status:** 0, `All checks passed`
+
+| Step                                                              | Result                                                                                  |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Route types, types, lint, format                                  | passed                                                                                  |
+| Focused or skipped tests; tracked files under `.claude/worktrees` | passed                                                                                  |
+| Tests and coverage                                                | `Test Suites: 448 passed, 448 total`; `Tests: 5431 passed, 5431 total`                  |
+| Traceability                                                      | `Traceability OK (4 specs checked).`                                                    |
+| Database schema and migrations                                    | passed                                                                                  |
+| Expo Doctor                                                       | `20/20 checks passed. No issues detected!`                                              |
+| Mutation testing                                                  | skipped by the script: no change under `src/domain/`                                    |
+| Dependencies                                                      | `npm audit: no unapproved high or critical advisories.`; osv-scanner: `No issues found` |
+| Secrets                                                           | gitleaks: `521 commits scanned.`, `no leaks found`                                      |
+| Static analysis                                                   | passed                                                                                  |
+
+No new advisory exception. The same command was also green on `85515b1`, the commit with the package changes; the commits after it only touch the records in this folder.
 
 ## What moved
 
@@ -87,7 +105,7 @@ Development build of commit `85515b1` on the iPhone 17 simulator, built with `LA
 Source: `codex-review.md` in this folder (commit `342b32a`, 2026-12-22 22:59). Findings copied as Codex states them.
 
 - **Blocking:** none.
-- **IMPORTANT (F-S33-1):** the required verification output is not attached. Review.md:5 summarises a successful run without the captured output, which AGENTS.md requires before the task is done. Codex's fix: attach the verification log with the command, commit and exit status. Status: open.
+- **IMPORTANT (F-S33-1):** the required verification output is not attached. Review.md:5 summarises a successful run without the captured output, which AGENTS.md requires before the task is done. Codex's fix: attach the verification log with the command, commit and exit status. Status: fixed, "Verification" now gives the command, commit, exit status and the output of each step.
 - **MINOR (F-S33-2):** the dependency inventory overcounts changed versions. Review.md:29 says 19 existing entries changed version plus one addition; against the baseline `79c04bd` there are 18 version changes, one addition and zero removals (19 is the total of audited package/version pairs). Codex's fix: correct the count. Status: fixed, the count in "Lockfile against the npm registry" now reads 18 changed and 1 added.
 
 Codex also reports no findings on requirements and scope, constitution and architecture, test preservation, security or simplicity, and notes that Jest could not start in its read-only sandbox.
