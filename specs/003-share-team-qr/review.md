@@ -383,3 +383,23 @@ All match the table of `plan.md` (P-20: the ordinary D86 team is version 29), so
   - **Test helper changed:** `openShareAlone` in `tests/support/team-share-screen.ts` opened the share route with `initialUrl`, which goes through the filter as the link that starts the app, so 9 tests of `tests/app/team-share.odd-data.test.tsx` failed. The test designer changed only that helper: the app starts on the list and navigates to the route, which it checks is the only screen.
   - **Verification:** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` (because `tests/support/` changed), with `ios/` and `android/` moved aside and put back, 2026-12-21: **green, exit 0**, 697 s. 491 suites and 6,600 tests passed; coverage 99.02 % statements, 96.25 % branches, 99.24 % lines; mutation score 95.99, 27 survivors (the same count as before; no result reused); Expo Doctor 20 of 20; no leaks; static analysis passed.
   - **For the Security audit (T016, T028), not verified:** Expo Router's `_sitemap` screen is on, because `app.json` does not set `sitemap: false`.
+
+## T013 · The import session (2026-12-21)
+
+**What was built.** `src/state/team-import-store.ts`: `ImportMessage`, `ImportStep`, `TeamImportState`, `TeamImportStore` and `createTeamImport`, a Zustand store that decodes each text read while `reading`, reads the names of the teams to choose between the summary and the name question, and saves or drops the received team once. `src/state/app-stores.ts` gains `newTeamImport()`.
+
+**Checks.**
+
+- `npx jest src/state/team-import-store`: 5 suites, 60 tests, all green on the first run after the code; no test was edited.
+- `tsc`, ESLint and Prettier on `src/state` and `tests/support`: clean.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` (because `tests/support/` changed), 2026-12-21, with `ios/` and `android/` moved aside and put back: **red, exit 1**, 716 s, at "Dependencies". Passed before it: route types, types, lint, format, focused tests, 496 suites and 6,660 tests, coverage 99.04 % statements, 96.29 % branches, 99.25 % lines, traceability, database, Expo Doctor 20 of 20, mutation score 95.99 with 27 survivors (the same count as before). `scripts/check-npm-audit.mjs` then failed: `unapproved high or critical advisories: GHSA-rwwr-mcmf-whxp: plist`. The steps after it, run by hand: OSV-Scanner **exit 1**, gitleaks no leaks, Semgrep exit 0.
+
+| OSV id              | CVSS | Package | Version | Fixed in | Comes from                                                                                 |
+| ------------------- | ---- | ------- | ------- | -------- | ------------------------------------------------------------------------------------------ |
+| GHSA-rwwr-mcmf-whxp | 8.7  | plist   | 3.1.1   | 5.0.1    | `expo-splash-screen` → `@expo/config-plugins` → `xcode` → `simple-plist` (asks for ^3.0.5) |
+| GHSA-wp8c-jm64-5g84 | 8.7  | parse5  | 7.3.0   | 8.1.1    | `jest-expo` → `jest-environment-jsdom` → `jsdom` (development only)                        |
+
+This task changes no dependency: `package.json` and `package-lock.json` are those of `06e3f1d`. Both OSV records were modified on 2026-12-21.
+
+**Verification after SMALL-32.** `main`, with SMALL-32 (PR 64: dated exceptions for both advisories), was merged into the branch; the one conflict, in `osv-scanner.toml`, was solved by keeping the entries of both sides and joining the two header lines. `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-22, on the merged tree with this task: **green, exit 0**. 497 suites and 6,662 tests, coverage 99.04 % statements, 96.29 % branches, 99.25 % lines, Expo Doctor 20 of 20, mutation score 95.99 with 27 survivors, dependencies, secrets and static analysis clean. OSV-Scanner reports one unused exception, GHSA-c6wh-w8c3-cv3g (`glob`), for the dependency audit before publishing.
