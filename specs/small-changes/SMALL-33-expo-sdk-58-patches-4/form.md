@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-22
 - **Branch:** `fix/expo-sdk-58-patches-4`
-- **Approved by:** — <!-- name and date -->
+- **Approved by:** Fernando, 2026-12-22 (chat: "Sí, apruebo")
 
 ## What
 
@@ -57,4 +57,4 @@ No new test: the existing suite is the check. `npx expo install --check` and Exp
 
 ## Pending
 
-- None, apart from the approval of this form.
+- None.
