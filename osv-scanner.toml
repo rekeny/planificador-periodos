@@ -1,6 +1,6 @@
 # OSV-Scanner exceptions (docs/security.md, "Exceptions").
-# Each one has a reason, an expiry of 90 days at most and Fernando's approval (2026-11-10, 2026-11-13, 2026-12-01 twice, 2026-12-05, 2026-12-20 and 2026-12-22).
-# All are medium severity, except plist and parse5 (high). Most come from development and build tools (Expo CLI and config plugins, Jest, ESLint, Stryker, drizzle-kit); the css-what ones come from a runtime dependency, react-native-svg, whose affected code the app does not use.
+# Each one has a reason, an expiry of 90 days at most and Fernando's approval (2026-11-10, 2026-11-13, 2026-12-01 twice, 2026-12-05, 2026-12-20 and 2026-12-22 twice).
+# All are medium severity, except plist, parse5 and one domutils advisory (high). Most come from development and build tools (Expo CLI and config plugins, Jest, ESLint, Stryker, drizzle-kit); the css-what and domutils ones come from a runtime dependency, react-native-svg, whose affected code the app does not use.
 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
@@ -76,3 +76,28 @@ reason = "plist 3.1.1, indirect from expo-splash-screen via @expo/config-plugins
 id = "GHSA-wp8c-jm64-5g84"
 effectiveUntil = 2027-03-21T00:00:00Z
 reason = "parse5 7.3.0, development only, indirect from jest-expo via jest-environment-jsdom and jsdom 26.1.0, which asks for ^7; the fix needs parse5 8, a major version we do not control. jsdom only serves the web preset, which the project does not use: the tests never load it. Approved by Fernando on 2026-12-22."
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+effectiveUntil = 2027-03-18T00:00:00Z
+reason = "domutils 3.2.2, indirect from react-native-svg 15.16.0 via css-select 5.2.2, which asks for ^3.0.1; the fix is domutils 4.1.0, and even react-native-svg 15.16.2 still asks for css-select ^5.1.0. The vulnerable code is not in the app: in react-native-svg only src/css/css.tsx imports css-select, and it is reached only through the react-native-svg/css subpath, which the ADR-010 rule and the source test forbid. High: the advisory needs a huge or deeply nested document, and the app parses none. Approved by Fernando on 2026-12-22."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+effectiveUntil = 2027-03-18T00:00:00Z
+reason = "domutils 3.2.2, indirect from react-native-svg 15.16.0 via css-select 5.2.2, which asks for ^3.0.1; the fix is domutils 4.1.0, and even react-native-svg 15.16.2 still asks for css-select ^5.1.0. The vulnerable code is not in the app: in react-native-svg only src/css/css.tsx imports css-select, and it is reached only through the react-native-svg/css subpath, which the ADR-010 rule and the source test forbid. Medium: the advisory needs a huge or deeply nested document, and the app parses none. Approved by Fernando on 2026-12-22."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+effectiveUntil = 2027-03-18T00:00:00Z
+reason = "domutils 3.2.2, indirect from react-native-svg 15.16.0 via css-select 5.2.2, which asks for ^3.0.1; the fix is domutils 4.1.0, and even react-native-svg 15.16.2 still asks for css-select ^5.1.0. The vulnerable code is not in the app: in react-native-svg only src/css/css.tsx imports css-select, and it is reached only through the react-native-svg/css subpath, which the ADR-010 rule and the source test forbid. Medium: the advisory needs a huge or deeply nested document, and the app parses none. Approved by Fernando on 2026-12-22."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+effectiveUntil = 2027-03-18T00:00:00Z
+reason = "domutils 3.2.2, indirect from react-native-svg 15.16.0 via css-select 5.2.2, which asks for ^3.0.1; the fix is domutils 4.1.0, and even react-native-svg 15.16.2 still asks for css-select ^5.1.0. The vulnerable code is not in the app: in react-native-svg only src/css/css.tsx imports css-select, and it is reached only through the react-native-svg/css subpath, which the ADR-010 rule and the source test forbid. Medium: the advisory needs a huge or deeply nested document, and the app parses none. Approved by Fernando on 2026-12-22."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+effectiveUntil = 2027-03-18T00:00:00Z
+reason = "domutils 3.2.2, indirect from react-native-svg 15.16.0 via css-select 5.2.2, which asks for ^3.0.1; the fix is domutils 4.1.0, and even react-native-svg 15.16.2 still asks for css-select ^5.1.0. The vulnerable code is not in the app: in react-native-svg only src/css/css.tsx imports css-select, and it is reached only through the react-native-svg/css subpath, which the ADR-010 rule and the source test forbid. Medium: the advisory needs a huge or deeply nested document, and the app parses none. Approved by Fernando on 2026-12-22."
