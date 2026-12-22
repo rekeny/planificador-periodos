@@ -81,3 +81,13 @@ Development build of commit `85515b1` on the iPhone 17 simulator, built with `LA
 - Grid unlocked: the same link does not change the screen either (SEC-S33-3, answered).
 - The installed app has no `vec.framework` in `Frameworks/`.
 - Not checked: Android (this Mac has no emulator); it runs on the device test of spec 003.
+
+## Codex review
+
+Source: `codex-review.md` in this folder (commit `342b32a`, 2026-12-22 22:59). Findings copied as Codex states them.
+
+- **Blocking:** none.
+- **IMPORTANT (F-S33-1):** the required verification output is not attached. Review.md:5 summarises a successful run without the captured output, which AGENTS.md requires before the task is done. Codex's fix: attach the verification log with the command, commit and exit status. Status: open.
+- **MINOR (F-S33-2):** the dependency inventory overcounts changed versions. Review.md:29 says 19 existing entries changed version plus one addition; against the baseline `79c04bd` there are 18 version changes, one addition and zero removals (19 is the total of audited package/version pairs). Codex's fix: correct the count. Status: open.
+
+Codex also reports no findings on requirements and scope, constitution and architecture, test preservation, security or simplicity, and notes that Jest could not start in its read-only sandbox.
