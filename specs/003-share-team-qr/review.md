@@ -520,3 +520,20 @@ This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-s
 **Not verified.** That reading a code works on Android with the permission blocked, without a crash: no build of this task was run. T027, or an emulator run before it, must confirm it, with the log watched for a `SecurityException`.
 
 **Verification (S9).** With no `android/` or `ios/` in the working copy, `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-22: **green, exit 0**. 502 suites and 6,827 tests passed; traceability OK; Expo Doctor 20 of 20; mutation score 95.99, 27 survivors (the same count as before); dependencies, secrets and static analysis clean. Before `app.json` changed, the new expected list made 24 tests of `tests/plugins/` fail.
+
+## T017 · The camera reader (2026-12-22)
+
+**State: done.** The first verification was red on new advisories; the second, after the approved exceptions, is green (both below).
+
+**What was built.** `src/ui/team-code-reader.tsx` (`TeamCodeReader`) and the four `import.*` texts in `es.json`. No new dependency and no native build.
+
+**What the SDK 58 docs say (rule 8).** `expo-camera`: `useCameraPermissions` returns the status, the request method and the get method; `onMountError` is called when the preview cannot start; only one camera preview can be active at a time, and `Camera` components should be unmounted when their screen loses focus. `CameraView` does not support children (a warning in the installed source, not in the docs page). `Linking.openSettings()` opens the app's page in the settings and returns a promise. `AppState` (React Native docs): `active`, `background` and, on iOS only, `inactive`; `addEventListener("change", …)` returns a subscription with `remove()`.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-22, with no `ios/` or `android/` in the working copy: **red, exit 1**.
+
+- Green before the failure: route types, types, lint, format, focused tests; 507 suites and 6,896 tests; coverage 99.05% statements, 96.34% branches, 98.96% functions, 99.26% lines; traceability OK; Expo Doctor 20 of 20; mutation score 95.99, 27 survivors (the same count as before).
+- Red: OSV-Scanner, five advisories of `domutils` 3.2.2 (fixed in 4.1.0), published on 2026-12-22 about 18:50 UTC: GHSA-42h4-gpjh-8xhf (7.5), GHSA-5pwf-qwq7-cwxj, GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp and GHSA-qx47-vpjg-465w (5.3 each).
+- `domutils` comes from `react-native-svg` 15.16.0 → `css-select` 5.2.2 (`^3.0.1`), added in T008 and not touched here. The latest `react-native-svg`, 15.16.2, still asks for `css-select` `^5.1.0`. No exception was added: it needs Fernando's approval.
+- The steps after it, run by hand: Gitleaks no leaks (history, `src` and `tests/support`); Semgrep exit 0.
+
+**Verification after the exceptions.** Fernando approved dated exceptions for the five advisories in `osv-scanner.toml`, until 2027-03-18, as for `css-what` (2026-12-22); `main` has no `domutils`, so they are on this branch only. `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-22, with no `ios/` or `android/`: **green, exit 0**. 507 suites and 6,896 tests, coverage 99.05 % statements, 96.34 % branches, 99.26 % lines, traceability OK, Expo Doctor 20 of 20, mutation score 95.99 with 27 survivors, dependencies, secrets and static analysis clean.

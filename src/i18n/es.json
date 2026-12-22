@@ -25,6 +25,12 @@
     "tooLarge": "Este equipo tiene demasiados datos para un solo código.",
     "close": "Cerrar"
   },
+  "import": {
+    "hint": "Apunta la cámara al código del otro dispositivo.",
+    "cameraDenied": "Sin permiso para usar la cámara no se puede importar un equipo.",
+    "openSettings": "Abrir ajustes",
+    "cameraUnavailable": "No se puede usar la cámara en este dispositivo."
+  },
   "players": {
     "new": "Nuevo jugador"
   },
