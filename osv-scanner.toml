@@ -1,6 +1,6 @@
 # OSV-Scanner exceptions (docs/security.md, "Exceptions").
 # Each one has a reason, an expiry of 90 days at most and Fernando's approval (2026-11-10, 2026-11-13, 2026-12-01 twice, 2026-12-05, 2026-12-20 and 2026-12-22 three times).
-# All are medium severity, except plist, parse5 and one domutils advisory (high). Most come from development and build tools (Expo CLI and config plugins, Jest, ESLint, Stryker, drizzle-kit); the css-what and domutils ones come from a runtime dependency, react-native-svg, whose affected code the app does not use.
+# All are medium severity, except plist, parse5 and two domutils advisories (high). Most come from development and build tools (Expo CLI and config plugins, Jest, ESLint, Stryker, drizzle-kit); the css-what and domutils ones come from a runtime dependency, react-native-svg, whose affected code the app does not use.
 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
