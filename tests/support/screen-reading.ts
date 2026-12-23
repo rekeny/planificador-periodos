@@ -45,15 +45,16 @@ const ALL_MATCHES = "Todos los partidos";
 
 /**
  * The text of every Text on the screen, in order, exactly as drawn (empty ones included), except
- * the labels of the «Nuevo equipo» (T034) and «Todos los partidos» (T071) buttons: they are on
- * the list of teams and not what these tests read.
+ * the labels of the «Nuevo equipo» (T034), «Todos los partidos» (T071) and «Importar equipo» (T019
+ * of spec 003) buttons: they are on the list of teams and not what these tests read.
  */
 export function screenTexts(): string[] {
   const texts: string[] = [];
+  const buttons: string[] = [es.teams.new, es.teams.import, ALL_MATCHES];
   nodesOf().forEach((root) =>
     walk(root, (element) => {
       const text = element.type === "Text" ? plainText(element) : null;
-      if (text !== null && text !== es.teams.new && text !== ALL_MATCHES) {
+      if (text !== null && !buttons.includes(text)) {
         texts.push(text);
       }
     }),

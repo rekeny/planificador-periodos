@@ -556,3 +556,17 @@ This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-s
 - Red as well: OSV-Scanner, one advisory not covered by the exceptions of T017: GHSA-67qx-9g9r-35qr (7.5, published on 2026-12-22), `domutils` 3.2.2, memory exhaustion in `getFeed()`, fixed in 4.1.0. Neither `css-select` nor `react-native-svg` calls `getFeed` or `parseFeed` (a search of their sources). No exception was added: it needs Fernando's approval.
 
 **Second verification (2026-12-23).** The advisory got a dated exception (`c277da1`, on this branch), and the patch releases came in with `main` (SMALL-33, PR 65), merged into the branch; the conflicts in `package.json` and `package-lock.json` were solved with the versions of `main` plus the dependencies of this spec, and `npm ci` accepts the result. `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` on the merged tree with this task: **green, exit 0**. 514 suites and 6,954 tests, coverage 99.06 % statements, 96.37 % branches, 99.27 % lines, traceability OK, Expo Doctor 20 of 20, mutation score 95.99 with 27 survivors, dependencies, secrets and static analysis clean.
+
+## T019 · «Importar equipo» on the list of teams (2026-12-23)
+
+**State: done.**
+
+**What was built.** On the list of teams, «Importar equipo» next to «Nuevo equipo», with teams and with none, guarded against a double tap (S17, decided by Fernando). After a failed import the list shows `SaveErrorBanner` with the save text or the «data could not be opened» text (its new optional prop `message`) until the list loses focus. No new file in `src/ui/`, no new dependency, no new text and no native build.
+
+**What the sources say (rule 8).** The SDK 58 docs of Expo Router (`versions/v58.0.0/sdk/router`): `useFocusEffect` runs its effect each time the route is focused and its cleanup when the route loses focus, «not on unmount», with the callback wrapped in `React.useCallback`; `router.push` navigates with a push. The installed `expo-router` 58.1.2 also runs the cleanup when the component that called the hook unmounts, so the hook is called by the screen and not by the buttons, which are drawn again when the list goes from empty to not empty.
+
+**Tests.** 56 of the 59 tests of the task were red before the code; the 59 pass with it, unchanged.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-23, with no `ios/` or `android/` in the working copy: **green, exit 0**. 522 suites and 7,013 tests; coverage 99.06 % statements, 96.39 % branches, 98.98 % functions, 99.27 % lines; traceability OK; database check OK; Expo Doctor 20 of 20; mutation score 95.99 with 27 survivors (the same count as before); npm audit, OSV-Scanner, Gitleaks and Semgrep clean. OSV-Scanner also reports one unused exception, GHSA-c6wh-w8c3-cv3g; nothing was changed.
+
+**To check on a device (T022, T027).** The row of two buttons with a large system font, and the message at the end of a long list of teams.
