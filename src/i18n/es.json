@@ -30,7 +30,9 @@
     "hint": "Apunta la cámara al código del otro dispositivo.",
     "cameraDenied": "Sin permiso para usar la cámara no se puede importar un equipo.",
     "openSettings": "Abrir ajustes",
-    "cameraUnavailable": "No se puede usar la cámara en este dispositivo."
+    "cameraUnavailable": "No se puede usar la cámara en este dispositivo.",
+    "notATeam": "Este código no es un equipo del Planificador de periodos.",
+    "newerVersion": "Este código es de una versión más nueva de la app. Actualiza la app en este dispositivo."
   },
   "players": {
     "new": "Nuevo jugador"

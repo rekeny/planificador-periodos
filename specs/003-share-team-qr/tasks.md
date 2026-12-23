@@ -613,7 +613,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
 
 ## US4 · Get told when a code cannot be imported (P2)
 
-- [ ] **T021** · App: the messages of a code that cannot be imported, with the reader still open (RF-121, RF-122, E-084, E-085, E-086)
+- [x] **T021** · App: the messages of a code that cannot be imported, with the reader still open (RF-121, RF-122, E-084, E-085, E-086)
   - Layer and files: app and UI · `src/ui/import-message.tsx` (new), `src/app/teams/import.tsx`, `src/i18n/es.json` (`import.notATeam`, `import.newerVersion`), tests `tests/app/team-import.messages.test.tsx` (new).
   - Done when: a web address and a damaged code show «Este código no es un equipo del Planificador de periodos.» over the reader, which keeps reading: a valid code shown next gives the summary (E-084, D94); a code with «07», a 41-character name or a format of 5 shows the same message and creates nothing (E-085); a version 2 code shows «Este código es de una versión más nueva de la app. Actualiza la app en este dispositivo.», creates nothing, and the reader stays open: a valid code shown next gives the summary (E-086, answer 2); each message is still there after fake timers advance 10 minutes (rule 13), is replaced by the other one when a code of the other kind is read, disappears when a code that can be imported is read (the summary shows, with no message), and is not there after the coach leaves the reader and opens it again (R2, D128); the text read is never shown or logged (only the fixed messages appear); the messages are rendered at the four sizes of rule 4.
   - Scenarios (12): `tests/app/team-import.messages.test.tsx`, all `screen` (renderRouter, real stores, the camera double, fake timers where said).
@@ -636,7 +636,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
     - Mistakes:
       - **S11** · screen · RF-129 E-068 (rule 4): at the four sizes of rule 4 the message and the hint are both visible, the message is not cut (no `numberOfLines`) and it is drawn over the preview.
       - **S12** · source · RF-121 RF-122: `import-message.tsx` takes the kind of message (`notATeam` or `newerVersion`) and not a text, uses only `import.notATeam` and `import.newerVersion`, and has no timer and no `console`; `es.json` gains exactly those two keys.
-  - Pending:
+  - Pending: nothing blocks T022. Open question for Fernando: should a screen reader announce `import.notATeam` and `import.newerVersion` when they appear? D104 covers only the label of the code and the hint of the reader, so no announcement was added. Choice of the Test designer: the tests are five files, `tests/app/team-import.messages{,.staying,.odd-data,.layout}.test.tsx` and `.source.test.ts`, plus the helper `tests/support/team-import-messages.ts`, because of the 250-line limit. From the implementation: the component is `ImportMessageBanner`, because `ImportMessage` is the name of the type; `tests/support/` changes, so rule 1 asks for a full mutation run. To check on a device (T022, T027): the message against the hint on a small phone in landscape, and that a partly covered code gives no message (E-084). No build was run for this task.
 
 **US4 checkpoint:** a code that is not a team of this app, damaged, with data that are not valid, or from a newer version imports nothing and says so until a code that can be imported is read or the coach leaves; a denied or missing camera says so (T017); a failed save or a failed read says so and creates nothing (T019).
 

@@ -582,3 +582,17 @@ This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-s
 **Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-23, with no `ios/` or `android/` in the working copy: **green, exit 0**. 527 suites and 7,054 tests; coverage 99.06 % statements, 96.41 % branches, 98.98 % functions, 99.27 % lines; traceability OK; database check OK; Expo Doctor 20 of 20; mutation score 95.99 with 27 survivors (the same count as before); npm audit, OSV-Scanner, Gitleaks and Semgrep clean. OSV-Scanner still reports one unused exception, GHSA-c6wh-w8c3-cv3g; nothing was changed.
 
 **To check on a device (T022, T027).** The question over the camera preview, with a name of 40 characters.
+
+## T021 · The messages over the reader (2026-12-23)
+
+**State: done.**
+
+**What was built.** A code that cannot be imported now says why at the bottom of the reader, which keeps reading: «Este código no es un equipo del Planificador de periodos.» or «Este código es de una versión más nueva de la app. Actualiza la app en este dispositivo.» (RF-121, RF-122). `src/ui/import-message.tsx` takes the kind of message, never a text. It has no timer: it goes when a code that can be imported is read or the coach leaves the reader (D128). The store already published the message (T013), so no state or domain code changes. No new dependency, no Expo or React Native API newly touched and no native build.
+
+**Tests.** The 49 tests of the task were red before the code; they pass with it, unchanged.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-23, with no `ios/` or `android/` in the working copy: **green, exit 0**. 532 suites and 7,103 tests; coverage 99.07 % statements, 96.42 % branches, 98.98 % functions, 99.27 % lines; traceability OK; database check OK; Expo Doctor 20 of 20; mutation score 95.99 with 27 survivors (the same count as before); npm audit, OSV-Scanner, Gitleaks and Semgrep clean. OSV-Scanner still reports one unused exception, GHSA-c6wh-w8c3-cv3g; nothing was changed.
+
+**Open question.** Whether a screen reader should announce these two messages: the spec does not say (D104 covers the label of the code and the hint).
+
+**To check on a device (T022, T027).** The message against the hint on a small phone in landscape; a partly covered code gives no message (E-084).

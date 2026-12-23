@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { useStore } from "zustand";
 
 import { newTeamImport } from "@/state/app-stores";
+import { ImportMessageBanner } from "@/ui/import-message";
 import { ImportQuestions } from "@/ui/import-questions";
 import { TeamCodeReader } from "@/ui/team-code-reader";
 
@@ -24,6 +25,10 @@ export default function ImportTeamScreen(): ReactElement {
   return (
     <>
       <TeamCodeReader reading={step.kind === "reading"} onCodeRead={codeRead} />
+      {/* After the reader, so it is drawn over the preview. */}
+      {step.kind === "reading" && step.message !== null ? (
+        <ImportMessageBanner message={step.message} />
+      ) : null}
       <ImportQuestions
         question={
           step.kind === "summary" || step.kind === "nameInUse" ? step : null
