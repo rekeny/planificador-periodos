@@ -596,3 +596,17 @@ This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-s
 **Open question.** Whether a screen reader should announce these two messages: the spec does not say (D104 covers the label of the code and the hint).
 
 **To check on a device (T022, T027).** The message against the hint on a small phone in landscape; a partly covered code gives no message (E-084).
+
+## T029 · The announcement of the messages over the reader (2026-12-23)
+
+**State: done.**
+
+**What was built.** VoiceOver and TalkBack announce the two messages over the reader when they appear, word for word as shown (RF-121, RF-122, E-100, D129). `ImportMessageBanner` calls `AccessibilityInfo.announceForAccessibility` in an effect that depends on the text, so a message that stays is not said again and the one that replaces it is. No new text, timer, live region, package or permission, and no native build.
+
+**What the source says (rule 8).** The React Native 0.88 docs give `announceForAccessibility(announcement: string)`, "Post a string to be announced by the screen reader", with no deprecation or caveat. In the installed `AccessibilityInfoModule.kt`, Android sends it as a `TYPE_ANNOUNCEMENT` event, which Android 16 (API 36) deprecates.
+
+**Tests.** The 28 tests of the task were red before the code; they pass with it, unchanged.
+
+**Verification.** `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-23, with no `ios/` or `android/` in the working copy: **green, exit 0**. 534 suites and 7,131 tests; coverage 99.07 % statements, 96.42 % branches, 98.98 % functions, 99.27 % lines; traceability OK; database check OK; Expo Doctor 20 of 20; mutation score 95.99 with 27 survivors (the same count as before; 1,056 of 1,078 mutant results reused); npm audit, OSV-Scanner, Gitleaks and Semgrep clean. OSV-Scanner still reports one unused exception, GHSA-c6wh-w8c3-cv3g; nothing was changed.
+
+**To check on a device (T022, T027).** VoiceOver on the iPhone and TalkBack on an Android phone say the message (E-100). Jest only proves that the app asks for the announcement.
