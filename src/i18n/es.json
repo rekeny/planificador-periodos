@@ -6,7 +6,8 @@
     "title": "Equipos",
     "empty": "Todavía no hay equipos. Crea el primero.",
     "new": "Nuevo equipo",
-    "edit": "Editar equipo"
+    "edit": "Editar equipo",
+    "import": "Importar equipo"
   },
   "team": {
     "field": {
@@ -188,6 +189,12 @@
       "title": "¿Desactivar a {{name}}?",
       "message": "No aparecerá en los partidos nuevos. Seguirá en los partidos guardados y podrás reactivarlo.",
       "confirm": "Desactivar"
+    },
+    "importTeam": {
+      "title": "¿Importar el equipo {{name}}?",
+      "message_one": "Se creará un equipo nuevo con su jugador.",
+      "message_other": "Se creará un equipo nuevo con sus {{count}} jugadores.",
+      "confirm": "Importar"
     },
     "removeOvertime": {
       "title": "¿Quitar la prórroga {{number}}?",

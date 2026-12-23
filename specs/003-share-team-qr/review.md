@@ -537,3 +537,22 @@ This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-s
 - The steps after it, run by hand: Gitleaks no leaks (history, `src` and `tests/support`); Semgrep exit 0.
 
 **Verification after the exceptions.** Fernando approved dated exceptions for the five advisories in `osv-scanner.toml`, until 2027-03-18, as for `css-what` (2026-12-22); `main` has no `domutils`, so they are on this branch only. `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-22, with no `ios/` or `android/`: **green, exit 0**. 507 suites and 6,896 tests, coverage 99.05 % statements, 96.34 % branches, 99.26 % lines, traceability OK, Expo Doctor 20 of 20, mutation score 95.99 with 27 survivors, dependencies, secrets and static analysis clean.
+
+## T018 · The import screen (2026-12-22)
+
+**State: done.** The first verification was red for two causes outside the task; the second is green (both below).
+
+**What was built.** The route `src/app/teams/import.tsx` with its title in `_layout.tsx`, the summary question `src/ui/import-questions.tsx` and the texts `teams.import` and the four `confirm.importTeam.*`. The screen creates one import session per visit, lets the reader read only in the step `reading`, replaces itself with the new team after «Importar» and goes back to the list after «Cancelar» or a failure. No new dependency and no native build. As planned (P-17), it draws nothing yet for a name in use or a code that cannot be imported.
+
+**What the SDK 58 docs say (rule 8).** Expo Router: `router.replace` navigates to a route without adding it to the history, and `router.back` goes back in the history.
+
+**Tests.** The 58 tests of `tests/app/team-import*` were red before the code and pass with it, unchanged.
+
+**Verification.** `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`, 2026-12-22, with no `ios/` or `android/` in the working copy: **red, exit 1**.
+
+- Green before the failure: route types, types, lint, format, focused tests; 514 suites and 6,954 tests; coverage 99.06 % statements, 96.37 % branches, 98.97 % functions, 99.27 % lines; traceability OK; database check OK.
+- Red: Expo Doctor, 19 of 20. SDK 58 now expects newer patch releases of seven packages: `expo` 58.1.5, `expo-router` 58.1.2, `expo-linking` 58.0.18, `expo-splash-screen` 58.0.16, `expo-sqlite` 58.0.20, `@expo/ui` 58.2.1 and `jest-expo` 58.0.18. No package was changed.
+- The steps after it, run by hand: mutation score 95.99 with 27 survivors (the same count as before); npm audit check, Gitleaks and Semgrep clean.
+- Red as well: OSV-Scanner, one advisory not covered by the exceptions of T017: GHSA-67qx-9g9r-35qr (7.5, published on 2026-12-22), `domutils` 3.2.2, memory exhaustion in `getFeed()`, fixed in 4.1.0. Neither `css-select` nor `react-native-svg` calls `getFeed` or `parseFeed` (a search of their sources). No exception was added: it needs Fernando's approval.
+
+**Second verification (2026-12-23).** The advisory got a dated exception (`c277da1`, on this branch), and the patch releases came in with `main` (SMALL-33, PR 65), merged into the branch; the conflicts in `package.json` and `package-lock.json` were solved with the versions of `main` plus the dependencies of this spec, and `npm ci` accepts the result. `STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify` on the merged tree with this task: **green, exit 0**. 514 suites and 6,954 tests, coverage 99.06 % statements, 96.37 % branches, 99.27 % lines, traceability OK, Expo Doctor 20 of 20, mutation score 95.99 with 27 survivors, dependencies, secrets and static analysis clean.

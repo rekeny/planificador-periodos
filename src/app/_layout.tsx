@@ -31,6 +31,7 @@ type RouteOptions = { title: string; presentation?: typeof MODAL };
 function optionsTable(t: Translate): Record<string, RouteOptions> {
   return {
     "teams/new": { title: t("teams.new"), presentation: MODAL },
+    "teams/import": { title: t("teams.import") },
     "teams/[teamId]/edit": { title: t("common.edit"), presentation: MODAL },
     "teams/[teamId]/share": { title: t("team.share") },
     "teams/[teamId]/players/new": {
