@@ -25,7 +25,9 @@ export default function ImportTeamScreen(): ReactElement {
     <>
       <TeamCodeReader reading={step.kind === "reading"} onCodeRead={codeRead} />
       <ImportQuestions
-        summary={step.kind === "summary" ? step : null}
+        question={
+          step.kind === "summary" || step.kind === "nameInUse" ? step : null
+        }
         onConfirm={confirm}
         onCancel={cancel}
       />

@@ -580,7 +580,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
 
 ## US3 · Import a team whose name I already use (P2)
 
-- [ ] **T020** · App: the name question «Ya hay un equipo …», «Crear» and «Cancelar» (RF-127, RF-128, E-076, E-077, E-079, E-080, E-081, E-082, E-083)
+- [x] **T020** · App: the name question «Ya hay un equipo …», «Crear» and «Cancelar» (RF-127, RF-128, E-076, E-077, E-079, E-080, E-081, E-082, E-083)
   - Layer and files: app and UI · `src/ui/import-questions.tsx` (the name question), `src/app/teams/import.tsx`, `src/i18n/es.json` (`confirm.nameInUse.title`, `confirm.nameInUse.message`, `confirm.nameInUse.confirm`), tests `tests/app/team-import.name-in-use.test.tsx` (new).
   - Done when: with «Alevín A» on the device, reading its code shows one question «Ya hay un equipo Alevín A», «Se creará uno nuevo llamado Alevín A (2).», «Crear» and «Cancelar», and no summary before or after it (E-076); «Crear» lands on «Alevín A (2)», and the list has both teams, the old one unchanged (E-076); E-077 gives «Alevín A (3)», E-079 «Alevín A (3)», E-080 the question with «alevín a» and none with «Alevin A», E-081 a 40-character name in the message; «Cancelar» creates nothing, the old team is unchanged and the coach is on the list of teams, with no field to type a name (E-082, RF-128); the question closes only with its buttons; reading the same code again after an import asks again and creates «Cadete B (2)» (E-083).
   - Scenarios (16): `tests/app/team-import.name-in-use.test.tsx`, all `screen` (renderRouter, real stores, the camera double).
@@ -607,7 +607,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
       - **S14** · screen · RF-126 E-090 D115: a save that fails from the question puts the coach on the list with the save message and no new team.
       - **S15** · screen · RF-129 E-068 (rule 4): the question rendered at the four sizes shows its title, message and both buttons.
       - **S16** · source · RF-127: the question uses only `confirm.nameInUse.title`, `confirm.nameInUse.message` and `confirm.nameInUse.confirm` and common cancel text, has no `TextInput`; `import-questions.tsx` stays under 250 lines.
-  - Pending:
+  - Pending: nothing blocks T021. Choices of the Test designer: (1) the tests are five files, `tests/app/team-import.name-in-use{,.names,.sequences,.layout}.test.tsx` and `.source.test.ts`, plus the helper `tests/support/team-import-name-in-use.ts`, because of the 250-line limit; (2) «shows the same code again» of S10 is tested as the camera double refusing it (not reading) plus a late frame through the earlier callback; (3) S16 also allows the summary's keys, which live in the same file; (4) one extra case: «Cancelar» twice in the same tick goes back once. From the implementation: the prop `summary` of `ImportQuestions` is now `question`, one dialog for both questions; `tests/support/` changes, so rule 1 asks for a full mutation run. To check on a device (T022, T027): the question over the preview with a 40-character name. No build was run for this task.
 
 **US3 checkpoint:** a code whose team name is already used asks one question that shows the new name with its number; «Crear» makes «Alevín A (2)», «Alevín A (3)»… and leaves the old team alone; «Cancelar» goes back to the list with nothing created.
 

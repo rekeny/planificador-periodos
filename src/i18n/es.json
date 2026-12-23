@@ -196,6 +196,11 @@
       "message_other": "Se creará un equipo nuevo con sus {{count}} jugadores.",
       "confirm": "Importar"
     },
+    "nameInUse": {
+      "title": "Ya hay un equipo {{name}}",
+      "message": "Se creará uno nuevo llamado {{newName}}.",
+      "confirm": "Crear"
+    },
     "removeOvertime": {
       "title": "¿Quitar la prórroga {{number}}?",
       "message": "Tiene marcas y se borrarán.",
