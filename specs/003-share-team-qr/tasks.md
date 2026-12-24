@@ -671,7 +671,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
 
 ## The early device check and the rest of US2
 
-- [ ] **T022** · Early device check on the iPhone and the iPad: a real camera reads accents and the largest code, through the summary, the name question and the messages (RF-114, RF-116, RF-118, RF-121, RF-127, E-067, E-076, E-084, E-092, E-100)
+- [x] **T022** · Early device check on the iPhone and the iPad: a real camera reads accents and the largest code, through the summary, the name question and the messages (RF-114, RF-116, RF-118, RF-121, RF-127, E-067, E-076, E-084, E-092, E-100)
   - Layer and files: `review.md` (early device check: devices, system versions, build type and commit, the result of each line), `specs/003-share-team-qr/device-checklist.md` (new: these lines and those of T027, step by step, as spec 002's `device-checklist.md`).
   - Done when: Fernando checks each line with builds of this branch on the iPhone and the iPad (development or Release, recorded), and the result of each line is in `review.md`:
     1. **Accents, iPad → iPhone and back:** a team typed on the iPad whose name, category and player names hold á, é, í, ó, ú, ü, ñ, their capitals, ¿ and ¡; the iPhone reads it: the summary appears and, after «Importar», every name is the same, letter for letter. «Este código no es un equipo…» means the camera misread the code and the check value refused it (the failure this line looks for); nothing at all means the code was not read yet. Then the iPhone shares it back and the iPad, which still has the team, shows the name question «Ya hay un equipo …» with the name and « (2)»; «Crear» makes that team, letter for letter (E-076).
@@ -696,7 +696,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
       - **S7** · check · none: «Este código no es un equipo…» on a code that is a team means the camera misread it and the check value refused it: it is recorded as the failure line 1 looks for, never as a pass; «nothing at all» means the code was not read yet.
       - **S8** · check · none: if line 1 or 2 fails, the finding goes to Fernando; a change of the code format (an ASCII-only form, level L) is recorded in «Deviations» of `plan.md` with his approval, and T004, T005, T009 and every test that builds a code from their fixtures change on this branch.
       - **S9** · check · none: `review.md` has the devices, system versions, build type (development or Release) and commit of the early check and the result of each line, and `device-checklist.md` exists with these lines and those of T027 step by step.
-  - Pending: F-003-08 (`review.md`), found on the iPhone, is fixed; the lines that show a code are checked again with a Release build that holds the fix.
+  - Pending: nothing blocks T023. Done on 2026-12-24 (`review.md`, «Early device check (T022)»): the four lines passed with commit `edc17d0`, after the fix of F-003-08. Line 2 used an image made on the Mac instead of a team built on the simulator, line 3 had 12 players and no distances were measured.
 
 - [ ] **T023** · App: links never open the share or import screens, and closing the app leaves nothing half done (RF-117, RF-130, E-091)
   - Layer and files: app · `src/app/+native-intent.ts` (`redirectSystemPath`), its existing test, and `tests/app/team-import.interruption.test.tsx` (new).

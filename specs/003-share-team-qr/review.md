@@ -623,3 +623,20 @@ This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-s
 - **Test:** `tests/app/team-share.bundled-qr.test.tsx` replaces the library with its `dist/qrcode.mjs` and reads the code of the share screen with jsQR. Before the fix, 5 of its 8 tests failed; after it, the 8 pass, unchanged.
 - **Verification:** `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-24, with no `ios/` or `android/` in the working copy: **green, exit 0**. 535 suites and 7,139 tests; traceability OK; database check OK; Expo Doctor 20 of 20; mutation score 95.99 with 27 survivors (the same count as before); npm audit, OSV-Scanner, Gitleaks and Semgrep clean. OSV-Scanner reports two unused exceptions, GHSA-c6wh-w8c3-cv3g and GHSA-rwwr-mcmf-whxp; nothing was changed.
 - **Pending:** to check again on the iPhone with a Release build that holds the fix (T022).
+
+## Early device check (T022) (2026-12-24)
+
+Done by Fernando. **Devices:** iPhone 16 (iOS 27.2.1) and iPad 5th generation, `iPad6,11` (iPadOS 16.7.16). **Build:** Release, installed from the Mac. The first run used commit `0c23da8` and found F-003-08 (below «T022 · Finding F-003-08»): no team could be shown as a code. The lines that show or read a code were run with commit `edc17d0`, which holds the fix.
+
+| Line                          | What was checked                                                                                                      | Result                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 0 · permission (RF-119)       | The system question of the first «Importar equipo» shows the camera text.                                             | **Passed.**                                                                                    |
+| 1 · accents (E-067, E-076)    | The accents team from one device to the other and back, with the name question.                                       | **Passed** both ways: every name arrived as typed.                                             |
+| 2 · the largest team (E-092)  | The iPhone reads the largest team from the Mac's screen; then the iPad reads it from the iPhone's screen.             | **Passed** both ways. The first reading was very quick. Distances and times were not measured. |
+| 3 · a usual team              | A team with ordinary names from one device to the other.                                                              | **Passed**, with 12 players (the line says 14).                                                |
+| 4 · not a team (E-084, E-100) | The web address: the message shows and stays, VoiceOver says it, and a team's code then replaces it with the summary. | **Passed.** The first try had VoiceOver off; it was repeated with it on.                       |
+
+- **Also seen:** Fernando's own team, which has matches, was shared and read without anything odd.
+- **Line 2, another way than in `tasks.md`:** the largest team was not built by hand on the iPhone simulator. Its code was an image made on the Mac (20 players, every text 40 accented letters, level M), shown full screen. The code that the iPad read from the iPhone was drawn by the app itself, from the team imported from that image.
+- **No change of the code format** is needed.
+- **Left for T027:** the Android phone, and the lines of `device-checklist.md` under «Final device test».
