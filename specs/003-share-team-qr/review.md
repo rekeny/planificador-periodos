@@ -640,3 +640,19 @@ Done by Fernando. **Devices:** iPhone 16 (iOS 27.2.1) and iPad 5th generation, `
 - **Line 2, another way than in `tasks.md`:** the largest team was not built by hand on the iPhone simulator. Its code was an image made on the Mac (20 players, every text 40 accented letters, level M), shown full screen. The code that the iPad read from the iPhone was drawn by the app itself, from the team imported from that image.
 - **No change of the code format** is needed.
 - **Left for T027:** the Android phone, and the lines of `device-checklist.md` under «Final device test».
+
+## T023 · Links and closing the app (2026-12-25)
+
+The behaviour was already in place (the link filter since F-003-07; nothing of an import is saved before the coach confirms, and a failure message is never saved), so **no code changed**: the task adds the tests that were missing. All passed as written; each one was shown to fail by breaking, in a throwaway copy, what it protects.
+
+| Scenarios                                                                 | Tests                                                                                    | What turns them red                                             |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| S7 · a link while the app runs stacks no share or import screen           | `links-while-running.test.tsx` (8 more), `links-while-running.team-screens.test.tsx` (8) | following the link; sending it to the list                      |
+| S8 · a link that starts the app never mounts the camera                   | `links-at-start.import.test.tsx` (25)                                                    | the filter forgetting `/teams/import`                           |
+| S9 · closed with the code shown                                           | `team-import.interruption.test.tsx` (1)                                                  | the share screen writing a row; reopening on the same screen    |
+| S10 · closed with the reader, a message, the summary or the name question | the same file (5)                                                                        | saving before the coach confirms, or on going to the background |
+| S11 · closed with a failure message on the list                           | the same file (2)                                                                        | keeping the message for the next start                          |
+
+**S12:** `+native-intent.ts` has no `console` and imports only `expo-linking`.
+
+**Limit:** Jest simulates «closed and opened again» (to the background, the router taken down, a new store on the same database, a new router). A real kill is checked in T025 and T027.

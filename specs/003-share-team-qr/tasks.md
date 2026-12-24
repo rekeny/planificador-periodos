@@ -698,7 +698,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
       - **S9** · check · none: `review.md` has the devices, system versions, build type (development or Release) and commit of the early check and the result of each line, and `device-checklist.md` exists with these lines and those of T027 step by step.
   - Pending: nothing blocks T023. Done on 2026-12-24 (`review.md`, «Early device check (T022)»): the four lines passed with commit `edc17d0`, after the fix of F-003-08. Line 2 used an image made on the Mac instead of a team built on the simulator, line 3 had 12 players and no distances were measured.
 
-- [ ] **T023** · App: links never open the share or import screens, and closing the app leaves nothing half done (RF-117, RF-130, E-091)
+- [x] **T023** · App: links never open the share or import screens, and closing the app leaves nothing half done (RF-117, RF-130, E-091)
   - Layer and files: app · `src/app/+native-intent.ts` (`redirectSystemPath`), its existing test, and `tests/app/team-import.interruption.test.tsx` (new).
   - Done when: `redirectSystemPath({ path, initial: true })` returns `/` for `/teams/import` and for `/teams/<any>/share` (with or without a query, a trailing slash, upper case or the scheme), and the path itself for any other route; with `initial: false` it still returns `null` for every path (SEC-S11-1); a new router (the app opened again) after the share screen, the reader or a question was open shows the list of teams, with no failure message, the database holds no new team, and the sharing team is unchanged (E-091); `verify.sh` is green.
   - Scenarios (12): `src/app/+native-intent.test.ts` (extended, `unit`) and `tests/app/team-import.interruption.test.tsx` (`screen`).
@@ -721,7 +721,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
       - **S11** · screen · RF-130 R1: with a failure message showing on the list, a new router shows the list with no message (it is never saved).
     - Mistakes:
       - **S12** · check · none: `+native-intent.ts` has no `console` and imports nothing from `src/state` or `src/data`; the existing test of the file and `links-while-running` still pass; `verify.sh` is green.
-  - Pending: done early for finding F-003-07 (`review.md`): the filter of `+native-intent.ts`, S1–S6 and the share half of S8, in `tests/app/native-intent.links.test.ts` and `tests/app/links-at-start.share.test.tsx` (not `src/app/+native-intent.test.ts`, because a test file inside `src/app/` would be loaded as a route). Left: S7, the import half of S8, and S9–S12.
+  - Pending: nothing blocks T024. S1–S6 and the share half of S8 were done early for finding F-003-07 (`review.md`). Done on 2026-12-25 (`review.md`, «T023»): S7, the import half of S8 and S9–S12, with no change of code. Besides the files above, `tests/app/links-while-running.team-screens.test.tsx` (the file would pass the 250-line limit) and `tests/app/links-at-start.import.test.tsx` are new. A real kill of the app is checked in T025 and T027.
 
 **US2 checkpoint:** everything of the US2 checkpoint above, and also: closing the app creates nothing and links never open the share or import screens; a real iPhone and iPad read accents and the largest code, through the summary, the name question and the messages.
 

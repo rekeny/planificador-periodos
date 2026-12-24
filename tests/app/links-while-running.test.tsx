@@ -141,7 +141,20 @@ const SAME_MATCH: Target = {
   addressOf: (s) => `matches/${s.matchId}`,
 };
 
+// Spec 003, T023 S7: the two screens a link never opens, received over the open match.
+const IMPORT_SCREEN: Target = {
+  targetName: "the import screen of spec 003",
+  addressOf: () => "teams/import",
+};
+const SHARE_SCREEN: Target = {
+  targetName: "the share screen of the team (spec 003)",
+  addressOf: (s) => `teams/${s.teamId}/share`,
+};
+
 const CASES = [
+  ...[GRID, CALL_UP, NEW_PLAYER, DETAILS].flatMap((on) =>
+    [IMPORT_SCREEN, SHARE_SCREEN].map((target) => ({ ...on, ...target })),
+  ),
   ...[GRID, CALL_UP, NEW_PLAYER, DETAILS].flatMap((on) =>
     [OTHER_MATCH, MISSING_MATCH].map((target) => ({ ...on, ...target })),
   ),
