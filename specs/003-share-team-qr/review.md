@@ -610,3 +610,16 @@ This is more than the "few megabytes" of `plan.md`, "Risks". ML Kit's `barcode-s
 **Verification.** `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-23, with no `ios/` or `android/` in the working copy: **green, exit 0**. 534 suites and 7,131 tests; coverage 99.07 % statements, 96.42 % branches, 98.98 % functions, 99.27 % lines; traceability OK; database check OK; Expo Doctor 20 of 20; mutation score 95.99 with 27 survivors (the same count as before; 1,056 of 1,078 mutant results reused); npm audit, OSV-Scanner, Gitleaks and Semgrep clean. OSV-Scanner still reports one unused exception, GHSA-c6wh-w8c3-cv3g; nothing was changed.
 
 **To check on a device (T022, T027).** VoiceOver on the iPhone and TalkBack on an Android phone say the message (E-100). Jest only proves that the app asks for the announcement.
+
+## T022 · Finding F-003-08 (2026-12-24)
+
+**F-003-08 · Blocking · «Compartir equipo» says every team is too large (RF-113, RF-116, E-092, E-093). Fixed.**
+
+- **Found by:** the device check on the iPhone (T022), Release build of commit `0c23da8`.
+- **Symptom:** `share.tooLarge` for every team, however small, and no code.
+- **Cause:** `src/ui/qr-matrix.ts` set `qrcode.stringToBytesFuncs["UTF-8"]`. `qrcode-generator` 2.0.4 has that object in `dist/qrcode.js`, which `require` gives, but not in `dist/qrcode.mjs`, which `import` gives and Metro bundles for iOS and Android. Reading it threw a `TypeError`, and the catch of `qrModules` turns every error into `null`, which the screen reads as «does not fit». The `.d.ts` of the package declares the object for both builds, so the type check could not see it.
+- **Why the tests did not see it:** Jest loads the other build of the library (`dist/qrcode.js`), so every test of the drawing, the jsQR round trips included, ran code that the app does not run.
+- **Fix:** `qr-matrix.ts` has its own UTF-8 function (a lone surrogate is U+FFFD) and sets it as `qrcode.stringToBytes` for the call, so the conversion is the same with both builds. It does not rely on a `TextEncoder` of the runtime. The catch of `qrModules` is unchanged.
+- **Test:** `tests/app/team-share.bundled-qr.test.tsx` replaces the library with its `dist/qrcode.mjs` and reads the code of the share screen with jsQR. Before the fix, 5 of its 8 tests failed; after it, the 8 pass, unchanged.
+- **Verification:** `STRYKER_INCREMENTAL=1 npm run verify`, 2026-12-24, with no `ios/` or `android/` in the working copy: **green, exit 0**. 535 suites and 7,139 tests; traceability OK; database check OK; Expo Doctor 20 of 20; mutation score 95.99 with 27 survivors (the same count as before); npm audit, OSV-Scanner, Gitleaks and Semgrep clean. OSV-Scanner reports two unused exceptions, GHSA-c6wh-w8c3-cv3g and GHSA-rwwr-mcmf-whxp; nothing was changed.
+- **Pending:** to check again on the iPhone with a Release build that holds the fix (T022).
