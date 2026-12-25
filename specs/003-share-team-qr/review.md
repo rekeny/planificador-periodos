@@ -708,3 +708,105 @@ Done by Fernando. **Device:** iPhone 16 (iOS 27.2.1). **Build:** Release, versio
 | 10 · left on the table (E-095) | A code shown for 5 minutes on the iPhone.                                                                            | **Passed.** |
 
 **Still to do:** the test APK and the Android lines (2, 8 and the TalkBack check of 5) with the friend's phone.
+
+## Codex review (phase 8), 2026-12-25, commit 90c0ed3
+
+Run with `scripts/review.sh specs/003-share-team-qr` against `main`; the output is in `codex-review.md` of this folder. Codex asked for changes: **one blocking finding**, no important or minor ones.
+
+- **F-003-10 · Blocking · A team name, category or player name with a NUL character is saved cut short or empty (RF-121, RF-124).** Open. `src/domain/team-code-validation.ts`, `isSavableText` (line 18), accepts `\u0000`. The iOS SQLite adapter binds text with `sqlite3_bind_text(..., -1, ...)`, which stops at the first NUL: `A\u0000B` is saved as `A`, and a name that starts with NUL is saved empty. Codex reproduced valid-checksum codes that decode as `team` with these values. **Fix proposed by Codex:** reject `\u0000` in `isSavableText`, and add regression cases for the three text fields (including a leading NUL), asserting that the whole code is refused and that the database does not change. The current tests miss this native-storage difference.
+
+**Expected, not defects (recorded as the orchestrator asked):**
+
+- `summary.md` does not exist yet: it belongs to the pending T028.
+- T027 is still open: the Android device test waits for the friend's phone. Codex says Android device acceptance remains pending.
+
+**Codex's own limits, for the record:** Codex could not run Jest, because its read-only sandbox blocked the cache write, so the tests did not load. The full `scripts/verify.sh`, mutation testing and native checks were not rerun in this review. Codex reports TypeScript, ESLint, traceability and the focused or skipped-test check as passing. The Maestro reduction of iOS line 6 and 10 (F-003-09 accepted, and the device-test deviations of 2026-12-25) is not counted as a finding. Codex also reports no findings for constitution, architecture, glossary, security (other than F-003-10), explanations or simplicity.
+
+**Verdict of this review:** **not approved.** F-003-10 is blocking and open; it must be fixed (phase 6, with a regression test first) and this review repeated before phase 8 is closed.
+
+## Security (phase 8), 2026-12-25, commit 90c0ed3
+
+- **Date and commit:** 2026-12-25, branch `003-share-team-qr` work (`claude/wizardly-dirac-hosjm6`) at `90c0ed3`, compared with `origin/main` (`2a70329`; the local `main` is behind it). Role: Security, clean context, nothing in the repository was changed. Run before the end of T027 (`plan.md`, «Deviations», 2026-12-25).
+- **Scope:** every item T001 added to `docs/security.md`, the rest of «Audit of each change», dependencies, secrets, the exceptions of `osv-scanner.toml` and the three items left for T028 (`@types/emscripten`, `activity-compose`, `_sitemap`).
+- **APK used:** a local arm64 Release APK (SHA-256 `ec2c130f…0c32f17`, debug-signed, version 1.0.0), read only. It is **not the production variant**: it was built without `APP_VARIANT=production`, so it has `INTERNET` and the `exp+planificador-periodos` scheme. It can show the libraries' permissions, meta-data and bundle, not the absence of `INTERNET`. **The check of the production APK stays pending.** No device, emulator or native build was used.
+- **Verdict: no blocking finding.** Two important findings (native libraries that are shipped, never run and not recorded), which need Fernando's decision, and three minor ones.
+
+| #          | Finding                                                                                                   | Severity  | Status |
+| ---------- | --------------------------------------------------------------------------------------------------------- | --------- | ------ |
+| SEC-003-01 | The iOS app embeds `ZXingObjC`, a third-party barcode library that ADR-010 and `plan.md` say is not there | Important | Open   |
+| SEC-003-02 | The Android APK carries Google's document scanner library (a beta), never used and not recorded           | Important | Open   |
+| SEC-003-03 | A crafted code with U+0000 is accepted and, on iOS, saved altered (a name can end up empty)               | Minor     | Open   |
+| SEC-003-04 | A link at app start opens Expo Router's `_sitemap` screen, and one tap there opens the import screen      | Minor     | Open   |
+| SEC-003-05 | Two exceptions of `osv-scanner.toml` are no longer used                                                   | Minor     | Open   |
+
+### SEC-003-01 · `ZXingObjC` is linked into the iOS app · Important
+
+- **What:** `expo-camera` 58.0.15 has a second pod, `ExpoCameraBarcodeScanning` (`ios/ExpoCameraBarcodeScanning.podspec`), which depends on `ZXingObjC/PDF417` and `ZXingObjC/OneD`. It is linked unless the Podfile property `expo.camera.barcode-scanner-enabled` is `false` (`spm.config.json`, `autolinkWhen`). The Release iPhone build of 2026-12-25 (T027, build log) embeds `Planificadordeperiodos.app/Frameworks/ZXingObjC.framework`.
+- **Contradicts:** ADR-010 («On iOS it reads QR codes with Apple's AVFoundation and links no third-party library (its podspec depends only on `ExpoModulesCore`)»), `plan.md`, «What the sources say», and constitution principle 3 (no third-party SDKs except the libraries that draw and read the QR code). The plan read only `ExpoCamera.podspec`.
+- **Reach:** it does not run in this app. Its provider handles PDF417, Code 39 and Codabar (`ExpoCameraZXingProvider.swift`), and `BarcodeScanner.swift` enables it only when a requested type is one of those; the reader asks for `qr` alone. No new permission. It is in no lockfile of the repository, so `npm audit` and OSV-Scanner do not see it; an OSV query of the commit `expo-camera` pins (`510db5f6…`) returned no advisory.
+- **Recommendation:** Fernando decides. (a) Leave it out with a small config plugin of our own that sets that Podfile property, and check on the iPhone that a code is still read. The `barcodeScannerEnabled: false` option of the `expo-camera` plugin must **not** be used: it would also remove ML Kit on Android; and that plugin deletes the property when the option is not `false`, so the order of the two needs a test. (b) Or keep it and correct ADR-010 and `plan.md`, with his acceptance written down. No new dependency in either case. It does not affect the Android APK.
+
+### SEC-003-02 · Google's document scanner is in the Android APK · Important
+
+- **What:** `expo-camera`'s `android/build.gradle` adds `com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1` unless the Gradle property `expo.camera.document-scanner-enabled` is `false`. The APK has it (`play-services-mlkit-document-scanner.properties`, classes in the dex, `GmsDocumentScanningDelegateActivity` in the manifest).
+- **Contradicts:** «Accepting a dependency without a reason» (Security role) and constitution principle 3: it neither draws nor reads the QR code. ADR-010 and `plan.md` weigh the code scanner and ML Kit, not this library. `review.md`, T016, lists its activity for this audit.
+- **Reach:** the activity is not exported, the app never calls `scanDocumentAsync` (source test) and it adds no permission. The low technical risk is why it is not blocking.
+- **Recommendation:** Fernando decides, **before the test APK is built** if he wants it out: a config plugin that writes `expo.camera.document-scanner-enabled=false` to `gradle.properties` (no new dependency), then a Gradle build and a new inventory of the manifest; or keep it and record it in ADR-010.
+
+### SEC-003-03 · U+0000 passes the validation of a received team · Minor
+
+- **What:** `decodeTeamCode` accepts a team or player name that holds U+0000, even one made only of it (`trim()` does not remove it). On iOS `expo-sqlite` binds the text with length `-1` (`ios/SQLiteBindValue.swift:26`) and reads it back as a C string (`ios/SQLiteColumnValue.swift:28`), so the text is cut at the first U+0000.
+- **Effect:** a code made by hand can, once the coach confirms, create a team or a player with an empty name, or a name already in use without the name question (`"Alevín A\u0000x"` is compared whole and stored as `Alevín A`). This is against RF-121 («a code that is not valid is refused whole, never fixed»). No data leave the device and the team can be deleted.
+- **Evidence:** the domain files run in a scratch copy accepted the U+0000 cases (and refused a lone surrogate, deep nesting, `__proto__` objects and a 5 MB text, without throwing). The cut is read from the source of `expo-sqlite`, not run on a device. Jest uses `better-sqlite3`, which keeps the whole text, so no present test can see it.
+- **Recommendation:** refuse U+0000 in `isSavableText` (`src/domain/team-code-validation.ts`), with a test. The other control characters and the bidirectional overrides are also accepted (newlines, U+202E); they can only disturb what is drawn. Refusing them is a choice for the spec, not asked by this finding.
+
+### SEC-003-04 · `_sitemap` is on in Release builds · Minor
+
+- **What:** `app.json` does not set `sitemap: false`, so Expo Router adds its `_sitemap` screen (present in the Release bundle). `redirectSystemPath` lets `planificadorperiodos://_sitemap` through when it starts the app.
+- **Effect:** the screen lists every route. Tapping `teams/import.tsx` opens the import screen, with the camera, which `redirectSystemPath` keeps away from links (RF-117, D92). The share entry goes to the literal `[teamId]`, which `parseTeamId` refuses, so no team is shown. Nothing is written without reading a code and confirming. The screen is older than this spec; what is new is what can be reached from it. Read from the source (`expo-router` 58.1.2) and the bundle, not tried on a device.
+- **Recommendation:** `["expo-router", { "sitemap": false }]` in `app.json` (an option of the installed plugin), with a test, before the release.
+
+### SEC-003-05 · Unused exceptions · Minor
+
+- GHSA-c6wh-w8c3-cv3g (`glob`) now affects only `glob` 14, and GHSA-rwwr-mcmf-whxp (`plist`) only `plist` 5.0.0 (both records on osv.dev, changed on 2026-12-21 and 2026-12-23). OSV-Scanner reports both as unused. Remove them in a change approved as `docs/security.md`, «Exceptions», asks.
+
+### The items of T001 (scenario S5 of T028)
+
+| Item                                | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Camera permission and no microphone | OK. `app.json` has the text of ADR-010, `microphonePermission: false` and `recordAudioAndroid: false`. `expo config --type introspect` (production) gives `NSCameraUsageDescription` with that text and no `NSMicrophoneUsageDescription`; the APK has `CAMERA`. The `Info.plist` of the built iOS app was not read here (checked in T014).                                                                                                                                                                                                                         |
+| `RECORD_AUDIO` blocked              | OK. In `android.blockedPermissions`; not in the APK.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Android manifest                    | Local APK: `CAMERA`, `INTERNET` (variant, see above) and the app's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (`signature`), nothing else; no `ACCESS_NETWORK_STATE`. `allowBackup="false"`, and `dataExtractionRules` and `fullBackupContent` exclude the nine domains (cloud backup, device transfer, full backup). The components added by libraries are not exported, except `ProfileInstallReceiver`, which requires `DUMP`. **Production APK: pending.**                                                                                                  |
+| ML Kit and the removed meta-data    | OK. No `com.google.mlkit.vision.DEPENDENCIES` in the APK; the plugin adds the `tools:node="remove"` entry. ML Kit brings `MlKitInitProvider` and Google's data transport. Google's page «ML Kit Android data disclosure» (read 2026-12-25) says the SDKs collect device and app information, identifiers and performance metrics for diagnostics and send them by HTTPS: this is what ADR-010 left for Security to confirm. The production build has no `INTERNET`, so the app cannot send it; every other build can, so only the production APK may reach a coach. |
+| The new config plugin               | OK. `plugins/with-no-code-scanner-download.js` only edits the manifest, is listed once, has no file, network or `eval` work and can run twice. `app.config.js` and `eas.json` are unchanged.                                                                                                                                                                                                                                                                                                                                                                        |
+| Imports from the three packages     | OK. Only `src/ui/`: `CameraView`, `useCameraPermissions` and a type; `Svg`, `Path`, `Rect`; `qrcode-generator`. No `takePictureAsync`, `recordAsync`, `scanFromURLAsync`, `launchScanner` or `scanDocumentAsync` in `src/`. ESLint rule and source tests in place.                                                                                                                                                                                                                                                                                                  |
+| The read code as untrusted input    | OK except SEC-003-03. It goes only from the reader to `decodeTeamCode`; size limit first, fixed prefix and version, CRC, `JSON.parse` inside `try`, arrays of fixed length, types checked. Never logged, stored as read, shown or put in a route; the messages are fixed texts. `escapeValue: false` is safe in React Native text.                                                                                                                                                                                                                                  |
+| Share and import routes and links   | OK except SEC-003-04. The share screen only reads, its id goes through `parseTeamId`, and its only entry in the app is «Compartir equipo». `redirectSystemPath` sends share and import links to the list at start and ignores links while the app runs.                                                                                                                                                                                                                                                                                                             |
+| The transaction                     | OK. `createTeamWithPlayers` saves team and players in one Drizzle transaction with parameters; the question can be answered once (store and dialog); writes come only from «Importar» or «Crear»; after a failure the screen is left and the reader does not read again.                                                                                                                                                                                                                                                                                            |
+
+Also checked: no `console`, `fetch`, `XMLHttpRequest`, `WebSocket`, `AsyncStorage` or `devtools`/`persist` in `src/` outside tests; `execSync` only for the two fixed `PRAGMA`s, with `useNewConnection: true`; the backup plugin is listed once and is unchanged (the generated `AppDelegate.swift` was not looked at again); `verify.yml` keeps `contents: read` and actions pinned by commit.
+
+**Release bundle (scenario S6, local APK).** `zxing-wasm`, `zxing_reader`, `barcode-detector`, `BarcodeDetector`, `WebAssembly`, `jsdelivr` and `.wasm`: no match in `assets/index.android.bundle`, and no `.wasm` file in the APK. The same search finds `PLANPER:`, `import.notATeam` and `CameraView`. To repeat on the production APK.
+
+### Dependencies and secrets
+
+- **New in `package-lock.json`:** `expo-camera` 58.0.15, `react-native-svg` 15.16.0, `qrcode-generator` 2.0.4 (all MIT) and `jsqr` 1.4.0 (Apache-2.0, development only), with their reasons in `plan.md`; transitive: `barcode-detector`, `zxing-wasm`, `@types/emscripten` (MIT), `css-select`, `css-what`, `domutils`, `domhandler`, `domelementtype`, `dom-serializer`, `nth-check` (BSD), `boolbase` (ISC), `css-tree` (MIT), `mdn-data` (CC0). All from the npm registry with integrity, none with an install script.
+- `npm audit`: no unapproved high or critical advisory, with and without development dependencies. OSV-Scanner: 1,294 packages, no issues with the exceptions; 21 advisories without them, the same ids as in the file. Every exception expires within 90 days.
+- **Exceptions of `react-native-svg`** (`css-what`, `domutils`): the bundle has `RNSVGPath` and none of the strings of `css-select`, `css-what`, `css-tree` or `domutils` searched for. The text of GHSA-67qx-9g9r-35qr, not read when its exception was written, is about `getFeed()`/`parseFeed()`, which nothing here calls: the reason holds.
+- **Android native libraries** (in no lockfile): 108 versions taken from the APK and the plan, queried in OSV: no advisory. Not all of the APK's libraries carry a version file, so this is partial.
+- **Secrets:** gitleaks over the whole history (539 commits), no leaks. No key, keystore or `.env` file is tracked. Semgrep on `src`, `scripts` and `plugins`: 0 findings.
+- **Tests run:** `npx jest tests/plugins tests/scripts/camera-package tests/scripts/qr-packages tests/app/native-intent tests/app/links src/data/team-import src/domain/team-code`: 35 suites, 1,166 tests, green.
+
+### Items left for T028
+
+- **`@types/emscripten`:** type declarations only, MIT, comes with `zxing-wasm` (web only), not in the app. Accepted; worth one line in `plan.md`.
+- **`androidx.activity:activity-compose` 1.10.1 (SEC-S27-2):** in the APK at that version; no permission or manifest component of its own, no OSV advisory. Closed for this release. SEC-003-01 and SEC-003-02 show the same blind spot: native libraries have to be read from a build.
+- **`_sitemap`:** SEC-003-04.
+
+### Still pending
+
+1. **Production APK (EAS), before it is shared (T027, S3):** permissions only `CAMERA` and the app's own one; no `INTERNET`, `RECORD_AUDIO`, `ACCESS_NETWORK_STATE`, `com.google.mlkit.vision.DEPENDENCIES` or `exp+` scheme; `zxing-wasm` and `barcode-detector` not in the bundle.
+2. **Reading a code on Android** with `ACCESS_NETWORK_STATE` and `INTERNET` blocked, with no crash (T016, «Not verified»): the Android lines of T027 are the first time.
+3. **Before the release**, as `docs/security.md` asks and not done here: MobSF, the `Info.plist` of the built iOS app, `xattr` on the database folder, the store declarations.
+
+**Note of the orchestrator:** SEC-003-03 and F-003-10 are the same defect. Codex rates it blocking, and that rating stands.
