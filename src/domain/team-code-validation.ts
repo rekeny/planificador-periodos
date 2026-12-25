@@ -13,9 +13,16 @@ export const TEXT_MAX_LENGTH = 40;
 const LONE_SURROGATE =
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
-/** A text the forms would save unchanged: at most 40 units and no lone surrogate (F-003-04). */
+// The SQLite of the device ends a text at this character, so it would be saved cut (F-003-10).
+const NUL = "\u0000";
+
+/** A text the app saves unchanged: at most 40 units, no lone surrogate (F-003-04) and no U+0000. */
 function isSavableText(text: string): boolean {
-  return text.length <= TEXT_MAX_LENGTH && !LONE_SURROGATE.test(text);
+  return (
+    text.length <= TEXT_MAX_LENGTH &&
+    !LONE_SURROGATE.test(text) &&
+    !text.includes(NUL)
+  );
 }
 
 /** A name or category the forms would save unchanged (`trim()` removes nothing), at most 40 units. */
