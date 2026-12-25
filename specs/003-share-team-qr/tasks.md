@@ -771,7 +771,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
       - **S7** · maestro · RF-118 RF-119: the flow passes on Release builds of both platforms and once on an Android tablet emulator, recorded in `review.md` with the commit and the build type (answer 14).
   - Pending: nothing blocks T026. Done on 2026-12-25 (`review.md`, «T025»): three runs green. S2 as written expected the no-camera message on the iOS simulator; it shows the hint (F-003-09, accepted by Fernando on 2026-12-25), so the flow asserts neither camera text on iOS and does not carry E-096, which stays covered in Jest.
 
-- [ ] **T026** · Config: version 1.1.0 for the test APK and the release
+- [x] **T026** · Config: version 1.1.0 for the test APK and the release
   - Layer and files: config · `app.json` (`version` from `1.0.0` to `1.1.0`, `MINOR` for a new feature, `docs/release.md`, "Each release", step 1; no `android.versionCode`).
   - Done when: `app.json` says `1.1.0` and nothing else in it changes; `verify.sh` is green; the commit is pushed, so the EAS build of T027 can be made from it (`cli.requireCommit`).
   - Scenarios (6): configuration task, no test code; the check is the diff and `verify.sh`.
@@ -788,7 +788,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
     - Interruptions: not applicable.
     - Mistakes:
       - **S6** · check · none: `docs/release.md` and the «Published versions» table are not changed by this task (the test APK is not a published version).
-  - Pending:
+  - Pending: nothing blocks T027. Done on 2026-12-25: `app.json` says 1.1.0, only that line changed, and `verify.sh` is green.
 
 - [ ] **T027** · Device test on real devices (D110): iPhone, iPad and a friend's Android phone with the production APK (RF-113, RF-115, RF-117, RF-118, RF-119, RF-124, RF-127, RF-128, RF-129, RF-130, E-067, E-068, E-069, E-071, E-076, E-082, E-083, E-084, E-087, E-091, E-092, E-094, E-095, E-100)
   - Layer and files: `review.md` (device test: devices, system versions, builds, the result of each line; the test APK: EAS build ID, commit, `versionCode`, SHA-256, `apkanalyzer manifest permissions` and `apkanalyzer manifest print` output, marked as a test build and not added to "Published versions" of `docs/release.md`), `specs/003-share-team-qr/device-checklist.md` (the lines below).
