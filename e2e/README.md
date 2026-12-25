@@ -43,6 +43,7 @@ Each flow carries the RF and E IDs it covers in its `name`, because `scripts/che
 | `002-lock.yaml`               | Spec 002: the lock: blocked presses and the hint, leaving blocked, the holds                         | Phone                         |
 | `003-share.yaml`              | Spec 003: a team shared by its QR code, closed, shared again, and the app closed with the code shown | Phone                         |
 | `003-share-largest.yaml`      | Spec 003, iOS only: the largest team fits in one code; with four more players it is too large        | Phone                         |
+| `003-import.yaml`             | Spec 003: the import screen: camera denied, the reader, leaving it, closing the app with it open     | Phone                         |
 
 `subflows/` holds steps the flows share, such as closing the keyboard. They are not run on their own.
 

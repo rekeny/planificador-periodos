@@ -1,0 +1,161 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-118 RF-119 RF-120 RF-130 E-087 E-088 E-091 the import screen with the camera denied and allowed, leaving it and closing the app with it open, with the list of teams unchanged"
+---
+# Journey of the import screen of spec 003 (T025), on a clean install, on a phone in portrait or a
+# tablet. Run on a Release build. No simulator or emulator can read a code: the flow covers what the
+# device does alone. Every `launchApp` sets the camera permission.
+# On iOS neither camera text is asserted (F-003-09): the simulator has no camera and shows the hint
+# instead of the no-camera message. There the reader is told apart by the list being gone, its title
+# and the denied message not being shown.
+# Back exists only on Android; on iOS the list is reached with the header button «Equipos».
+- launchApp:
+    clearState: true
+    permissions:
+      camera: deny
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+
+# One team, so that «unchanged» says something.
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Cadete C"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Cadete C"
+    timeout: 60000
+
+# Permission denied. A clean install has never asked, so Android asks first.
+- tapOn: "Importar equipo"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Don.t allow|No permitir"
+- extendedWaitUntil:
+    visible: "Sin permiso para usar la cámara no se puede importar un equipo."
+    timeout: 60000
+# Never pressed: it leaves the app.
+- assertVisible: "Abrir ajustes"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Navigate up"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- assertVisible: "Cadete C"
+- assertNotVisible: "Sin permiso para usar la cámara no se puede importar un equipo."
+
+# Permission allowed: the reader, left with the header button.
+- launchApp:
+    permissions:
+      camera: allow
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Importar equipo"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible: "Nuevo equipo"
+      - assertVisible: "Importar equipo"
+      - assertNotVisible: "Sin permiso para usar la cámara no se puede importar un equipo."
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "Apunta la cámara al código del otro dispositivo."
+          timeout: 60000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Navigate up"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- assertVisible: "Cadete C"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertNotVisible: "Apunta la cámara al código del otro dispositivo."
+
+# The same, left with Back.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Importar equipo"
+      - extendedWaitUntil:
+          visible: "Apunta la cámara al código del otro dispositivo."
+          timeout: 60000
+      - back
+      - assertNotVisible: "Apunta la cámara al código del otro dispositivo."
+      - extendedWaitUntil:
+          visible: "Cadete C"
+          timeout: 60000
+      - assertVisible: "Cadete C"
+
+# The app is closed with the reader open: it opens on the list of teams, and the reader opens again.
+- tapOn: "Importar equipo"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible: "Nuevo equipo"
+      - assertVisible: "Importar equipo"
+      - assertNotVisible: "Sin permiso para usar la cámara no se puede importar un equipo."
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "Apunta la cámara al código del otro dispositivo."
+          timeout: 60000
+- stopApp
+- launchApp:
+    permissions:
+      camera: allow
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertNotVisible: "Apunta la cámara al código del otro dispositivo."
+- assertVisible: "Cadete C"
+- tapOn: "Importar equipo"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible: "Nuevo equipo"
+      - assertVisible: "Importar equipo"
+      - assertNotVisible: "Sin permiso para usar la cámara no se puede importar un equipo."
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "Apunta la cámara al código del otro dispositivo."
+          timeout: 60000

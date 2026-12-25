@@ -673,3 +673,27 @@ The Android build is a local arm64 Release APK. No run found a problem of the ap
 **The tablet run needed a second attempt.** The first time the temporary emulator did not start (its data partition asked for more free disk than there was), and the script waited for it without a limit until it was stopped about eight hours later. It was repeated with a 6 GB data partition and a time limit on every wait. The temporary emulator was deleted afterwards.
 
 **Limit:** Maestro cannot read a QR code, so the flows assert the code by its accessibility label. Reading it with a camera is covered by T022 and T027.
+
+## T025 · Finding F-003-09 (2026-12-25)
+
+**Finding (RF-119, E-096), accepted as a known limitation.** On an iOS device with no camera, «Importar equipo» shows the hint over an empty preview, not «No se puede usar la cámara en este dispositivo.». Seen on the iPhone 17 simulator (iOS 26.5) with a Release build of `a0510ff`.
+
+- **Cause:** `expo-camera` 58.0.15 on iOS returns without any event when there is no camera device (`ios/Current/CameraSessionManager.swift`, `startSession`), so `onMountError` never fires, and it is what the reader listens to (`src/ui/team-code-reader.tsx`). Jest passes because its camera double fires it. A camera that exists and fails to start does report the error.
+- **Reach:** the iOS simulator, or a device with a broken camera. Every iPhone and iPad the app is for has a camera. Android was not checked: the emulator has a camera.
+- **Decision:** Fernando accepted it on 2026-12-25 (chat: «Sí, acéptala y sigue»). The app does not change. The flow of T025 does not assert the camera texts on iOS (scenario S2), and the message stays covered in Jest.
+
+## T025 · Maestro flow of the import screen (2026-12-25)
+
+Code of commit `a0510ff` in Release builds (the commits after it change no app code), Maestro 2.12.1, only on simulators and emulators. The Android build is a local arm64 Release APK.
+
+| Flow              | Device                                                              | Steps completed | Failed | Time |
+| ----------------- | ------------------------------------------------------------------- | --------------- | ------ | ---- |
+| `003-import.yaml` | iPhone 17 simulator, iOS 26.5                                       | 42              | 0      | 48 s |
+| `003-import.yaml` | Android phone emulator (1080×2400, API 37)                          | 49              | 0      | 52 s |
+| `003-import.yaml` | Android tablet emulator (Pixel Tablet, 2560×1600 landscape, API 37) | 49              | 0      | 54 s |
+
+**What each platform shows** with the camera allowed: the Android emulators show the hint over their simulated camera; the iOS simulator, which has no camera, also shows the hint, over an empty preview (F-003-09 above). With the permission denied, both show the message and «Abrir ajustes»; Android asks first on a clean install.
+
+**A first tablet run failed, not because of the app:** the English keyboard of the new emulator corrected the team name «Infantil C» to «Infantile C». The flow now types «Cadete C», and the three runs above are of that version.
+
+**Limit:** no simulator or emulator can read a code. Reading is covered by T022 and T027.
