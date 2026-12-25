@@ -733,11 +733,11 @@ Run with `scripts/review.sh specs/003-share-team-qr` against `main`; the output 
 
 | #          | Finding                                                                                                   | Severity  | Status |
 | ---------- | --------------------------------------------------------------------------------------------------------- | --------- | ------ |
-| SEC-003-01 | The iOS app embeds `ZXingObjC`, a third-party barcode library that ADR-010 and `plan.md` say is not there | Important | Open   |
-| SEC-003-02 | The Android APK carries Google's document scanner library (a beta), never used and not recorded           | Important | Open   |
-| SEC-003-03 | A crafted code with U+0000 is accepted and, on iOS, saved altered (a name can end up empty)               | Minor     | Open   |
-| SEC-003-04 | A link at app start opens Expo Router's `_sitemap` screen, and one tap there opens the import screen      | Minor     | Open   |
-| SEC-003-05 | Two exceptions of `osv-scanner.toml` are no longer used                                                   | Minor     | Open   |
+| SEC-003-01 | The iOS app embeds `ZXingObjC`, a third-party barcode library that ADR-010 and `plan.md` say is not there | Important | Fixed  |
+| SEC-003-02 | The Android APK carries Google's document scanner library (a beta), never used and not recorded           | Important | Fixed  |
+| SEC-003-03 | A crafted code with U+0000 is accepted and, on iOS, saved altered (a name can end up empty)               | Minor     | Fixed  |
+| SEC-003-04 | A link at app start opens Expo Router's `_sitemap` screen, and one tap there opens the import screen      | Minor     | Fixed  |
+| SEC-003-05 | Two exceptions of `osv-scanner.toml` are no longer used                                                   | Minor     | Fixed  |
 
 ### SEC-003-01 · `ZXingObjC` is linked into the iOS app · Important
 
@@ -810,3 +810,23 @@ Also checked: no `console`, `fetch`, `XMLHttpRequest`, `WebSocket`, `AsyncStorag
 3. **Before the release**, as `docs/security.md` asks and not done here: MobSF, the `Info.plist` of the built iOS app, `xattr` on the database folder, the store declarations.
 
 **Note of the orchestrator:** SEC-003-03 and F-003-10 are the same defect. Codex rates it blocking, and that rating stands.
+
+## Fixes of the Codex and Security reviews (2026-12-25)
+
+Approved by Fernando (chat, «Sí, corrige los cinco»). Tests first, one commit per finding.
+
+| Finding               | Commit               | What changed                                                                                 | Checked                                                                                                                                                                                                            |
+| --------------------- | -------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-003-10 = SEC-003-03 | `932f679`            | A received text with U+0000 refuses the whole code.                                          | Jest (domain and import path).                                                                                                                                                                                     |
+| SEC-003-01            | `e2eb46b`            | `plugins/with-no-zxing.js`.                                                                  | Release iPhone build: no `ZXingObjC.framework`, no file and no symbol of it.                                                                                                                                       |
+| SEC-003-02            | `16622a0`, `d00ce62` | `plugins/with-no-document-scanner.js`, and `expo-camera` built from source (`package.json`). | Local production APK: no activity, no file and no defined class of the scanner; only references from the camera module. ML Kit's barcode classes stay. Permissions: `CAMERA` and the app's own one, no `INTERNET`. |
+| SEC-003-04            | `fb98618`            | `sitemap: false` on `expo-router`.                                                           | Jest.                                                                                                                                                                                                              |
+| SEC-003-05            | `9a49a17`            | The two unused exceptions removed.                                                           | OSV-Scanner, no unused ignore.                                                                                                                                                                                     |
+
+**The first fix of SEC-003-02 was not enough.** After `16622a0` the APK still had the scanner: `expo-camera` is used precompiled on Android, so the Gradle property was never read. Building it from source makes the property count. The test of the property did not see it; `tests/plugins/camera-built-from-source.test.ts` now asks the real autolinking.
+
+**Verification:** `STRYKER_INCREMENTAL=1 npm run verify` green at `d00ce62`: 548 suites, 7,310 tests, mutation score 96.02 (27 survivors, none in the changed file), Expo Doctor 20/20, scans clean.
+
+**The fixed APK on the Android phone emulator (API 37):** `003-import.yaml` (49 steps) and `003-share.yaml` (109 steps) passed, with no crash in the log. **Not verified:** that this build reads a code on Android (the emulator's camera could not be pointed at one); the Android lines of T027 are the check.
+
+**Still to do:** Fernando reads a code with the iPhone build (SEC-003-01), and the Codex review is repeated. `tests/scripts/advisory-exceptions.test.ts` still has a check that justified one of the removed exceptions; it passes and was left.
