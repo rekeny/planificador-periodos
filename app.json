@@ -46,6 +46,7 @@
       ],
       "expo-status-bar",
       "expo-sqlite",
+      "./plugins/with-no-zxing.js",
       [
         "expo-camera",
         {
