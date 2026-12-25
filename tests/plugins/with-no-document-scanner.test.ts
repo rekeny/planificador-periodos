@@ -2,7 +2,8 @@
 // Tests of plugins/with-no-document-scanner.js (SEC-003-02, RF-117; ADR-010): the Android build
 // does not carry play-services-mlkit-document-scanner, which the app never uses, and keeps ML
 // Kit's barcode reading. The plugin and expo-camera's run together, with their real mods, in the
-// order of app.json. Only a Gradle build shows the APK: no automatic test sees it.
+// order of app.json. The property only counts when expo-camera is built from source, which is in
+// camera-built-from-source.test.ts. Only a Gradle build shows the APK: no automatic test sees it.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {

@@ -67,6 +67,15 @@
     "verify": "scripts/verify.sh",
     "db:generate": "drizzle-kit generate && node scripts/bundle-migrations.mjs"
   },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-camera"
+        ]
+      }
+    }
+  },
   "private": true,
   "engines": {
     "node": ">=22"
