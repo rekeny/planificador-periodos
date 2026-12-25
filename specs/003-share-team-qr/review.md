@@ -830,3 +830,21 @@ Approved by Fernando (chat, «Sí, corrige los cinco»). Tests first, one commit
 **The fixed APK on the Android phone emulator (API 37):** `003-import.yaml` (49 steps) and `003-share.yaml` (109 steps) passed, with no crash in the log. **Not verified:** that this build reads a code on Android (the emulator's camera could not be pointed at one); the Android lines of T027 are the check.
 
 **Still to do:** Fernando reads a code with the iPhone build (SEC-003-01), and the Codex review is repeated. `tests/scripts/advisory-exceptions.test.ts` still has a check that justified one of the removed exceptions; it passes and was left.
+
+## Codex review (phase 8), 2026-12-25, commit b2140a7
+
+Run with `scripts/review.sh specs/003-share-team-qr` against `main`, on the clean branch at `b2140a7` (`git diff main...HEAD`). The output is in `codex-review.md` of this folder. This repeats the review of commit 90c0ed3 after the fixes of the section above.
+
+**New findings: blocking none, important none, minor none.** Codex's categories (requirements and scope, constitution, architecture and conventions, tests, security, explanations, simplicity) report no findings. Codex says the NUL rejection and the native dependency fixes address the previous findings.
+
+- **F-003-10 (blocking, from the review of 90c0ed3): closed.** Codex reports no finding on it, and it confirms the NUL rejection. Its tests were checked by Codex in memory (NUL rejection for the three text fields), and Jest did not load in its sandbox, so the full `scripts/verify.sh` should be run again before the close (T028).
+- **SEC-003-03:** the same defect, closed with F-003-10.
+
+**Expected, not defects:**
+
+- `summary.md` does not exist yet: it belongs to the pending T028.
+- T027 is still open: the Android device test waits for the friend's phone, and the post-fix iPhone reading check (SEC-003-01) is pending.
+
+**Codex's own limits, for the record:** Jest could not run in Codex's read-only sandbox (cache write blocked), so the tests did not load in this review. Full `scripts/verify.sh`, mutation testing and native checks were not rerun. TypeScript, ESLint, source formatting, traceability and the focused or skipped-test check passed. The accepted F-003-09 camera limitation remains recorded.
+
+**Verdict of this review:** **no blocking finding open.** F-003-10 is closed. The spec is not closed: T027, the post-fix iPhone reading check and T028 remain pending.
