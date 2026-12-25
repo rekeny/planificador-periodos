@@ -656,3 +656,20 @@ The behaviour was already in place (the link filter since F-003-07; nothing of a
 **S12:** `+native-intent.ts` has no `console` and imports only `expo-linking`.
 
 **Limit:** Jest simulates «closed and opened again» (to the background, the router taken down, a new store on the same database, a new router). A real kill is checked in T025 and T027.
+
+## T024 · Maestro flows of sharing (2026-12-25)
+
+Code of commit `a0510ff` in Release builds (the flows and their static tests are not part of the app), Maestro 2.12.1, only on simulators and emulators.
+
+| Flow                     | Device                                                              | Steps completed | Failed | Time  |
+| ------------------------ | ------------------------------------------------------------------- | --------------- | ------ | ----- |
+| `003-share.yaml`         | iPhone 17 simulator                                                 | 101             | 0      | 153 s |
+| `003-share-largest.yaml` | iPhone 17 simulator                                                 | 42              | 0      | 274 s |
+| `003-share.yaml`         | Android phone emulator (1080×2400, API 37)                          | 109             | 0      | 194 s |
+| `003-share.yaml`         | Android tablet emulator (Pixel Tablet, 2560×1600 landscape, API 37) | 109             | 0      | 200 s |
+
+The Android build is a local arm64 Release APK. No run found a problem of the app.
+
+**The tablet run needed a second attempt.** The first time the temporary emulator did not start (its data partition asked for more free disk than there was), and the script waited for it without a limit until it was stopped about eight hours later. It was repeated with a 6 GB data partition and a time limit on every wait. The temporary emulator was deleted afterwards.
+
+**Limit:** Maestro cannot read a QR code, so the flows assert the code by its accessibility label. Reading it with a camera is covered by T022 and T027.
