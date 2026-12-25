@@ -59,6 +59,8 @@ The task text builds this team by hand on the iPhone simulator. The image holds 
 
 Devices: the iPhone, the iPad and a friend's Android phone. Builds: Release on iOS; on Android the production APK of the commit of T026, built by Fernando with `npx eas-cli@28.2.0 build --profile production --platform android` and checked with `apkanalyzer` before it is shared (`tasks.md`, T027). The friend installs it over his app: it says "update" and keeps his data.
 
+**Reduced on 2026-12-25** (`plan.md`, «Deviations»): on iOS only lines 6 and 10 are still to do, both on the iPhone. The other iOS lines were seen in T022 or are left to the automated tests. The Android lines stay.
+
 ### 1 · iOS → iOS (E-067)
 
 - [ ] The iPad shares «Alevín A» (10 active players and Luis 00 deactivated), the iPhone imports it: same name, category, format and players, Luis deactivated, the iPad's team unchanged.
@@ -87,7 +89,7 @@ The iPhone takes the iPad's place (`plan.md`, «Deviations», 2026-12-25). In ai
 
 ### 6 · The camera permission (E-087)
 
-- [ ] iPhone: deny the permission at the first «Importar equipo»: the message and «Abrir ajustes», which opens the app's settings. Allow it there and come back: the camera shows.
+- [ ] iPhone: turn the app's camera permission off in Settings and open «Importar equipo»: the message and «Abrir ajustes», which opens the app's settings. Allow it there and come back: the camera shows.
 
 ### 7 · Closing the app (E-091)
 
@@ -105,7 +107,7 @@ The iPhone takes the iPad's place (`plan.md`, «Deviations», 2026-12-25). In ai
 
 ### 10 · Left on the table (E-095)
 
-- [ ] The iPad shows a code for 5 minutes: the app never closes it; the iPad's own auto-lock may turn the screen off; on waking, the code is still there.
+- [ ] The iPhone shows a code for 5 minutes: the app never closes it; its own auto-lock may turn the screen off; on waking, the code is still there.
 
 ### 11 · Glare and brightness (information, not pass or fail)
 
