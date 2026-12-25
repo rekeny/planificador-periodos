@@ -101,7 +101,12 @@ describe("with-no-code-scanner-download, app.json and the plugin", () => {
       const plugins = own.map((name) =>
         jest.requireActual<Plugin>(join(ROOT, name)),
       );
-      const project = createProject({}, templateManifest());
+      // One of the project's own plugins edits gradle.properties (SEC-003-02), which the template
+      // has and whose mod fails without it.
+      const project = createProject(
+        { "android/gradle.properties": "" },
+        templateManifest(),
+      );
 
       await prebuild(project, plugins, config);
 

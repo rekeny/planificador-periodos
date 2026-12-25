@@ -56,7 +56,8 @@
         }
       ],
       "./plugins/with-backup-exclusion.js",
-      "./plugins/with-no-code-scanner-download.js"
+      "./plugins/with-no-code-scanner-download.js",
+      "./plugins/with-no-document-scanner.js"
     ],
     "experiments": {
       "typedRoutes": true,
