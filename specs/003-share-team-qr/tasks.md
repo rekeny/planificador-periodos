@@ -827,7 +827,7 @@ Written by the Test designer in phase 5 (2026-12-18), in each task's "Scenarios"
       - **S12** · device · RF-119 E-087: line 6, on the iPhone the permission denied at the first «Importar equipo» shows the message and «Abrir ajustes», which opens the app's settings; allowed there and back, the camera shows (P-14).
       - **S13** · device · RF-115 RF-116: line 11, one share with the sharing device at low brightness and one with a light reflecting on its screen: whether each reads is noted (information for `summary.md`, not a pass or fail).
       - **S14** · check · none: `review.md` lists what was not tested on a real device (the Android tablet, E-086, E-090, E-096, E-099, with their reasons) and has the devices, system versions, builds (Release with `npx expo run:ios --configuration Release --device`) and the result of each line.
-  - Pending:
+  - Pending: on 2026-12-25 version 1.1.0 (commit `6206834`, Release) was installed over the app on the iPhone (signed until 2027-01-01) and the iPad (until 2026-12-26 22:55). Still to do: the lines without Android before that time; then lines 2 and 8, on the iPhone instead of the iPad, and the TalkBack check of line 5 with the friend (`plan.md`, «Deviations», 2026-12-25); and the test APK.
 
 - [ ] **T028** · Full verification, Codex and Security review, `summary.md` and status "Closed"
   - Layer and files: `specs/003-share-team-qr/spec.md` (status "Closed"), `review.md`, `codex-review.md`, `summary.md`, `plan.md` ("Deviations" up to date), `tasks.md`.

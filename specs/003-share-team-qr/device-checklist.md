@@ -65,9 +65,9 @@ Devices: the iPhone, the iPad and a friend's Android phone. Builds: Release on i
 
 ### 2 · Android ↔ iOS, offline (E-068, E-069)
 
-In airplane mode with Wi-Fi and Bluetooth off:
+The iPhone takes the iPad's place (`plan.md`, «Deviations», 2026-12-25). In airplane mode with Wi-Fi and Bluetooth off:
 
-- [ ] The Android phone in landscape shares a team with accents; the iPad in portrait imports it, letter for letter.
+- [ ] The Android phone in landscape shares a team with accents; the iPhone in portrait imports it, letter for letter.
 - [ ] The iPhone in portrait shares a team with accents; the Android phone in landscape imports it, letter for letter.
 
 ### 3 · A copy, not a sync (E-071)
@@ -97,7 +97,7 @@ In airplane mode with Wi-Fi and Bluetooth off:
 ### 8 · The largest team (E-092)
 
 - [ ] The iPhone shares the largest team of T022 to the Android phone, which reads it. Distance: ____ · Time: ____
-- [ ] The Android phone shares it back to the iPad. Distance: ____ · Time: ____
+- [ ] The Android phone shares it back to the iPhone (to the iPad before the deviation of 2026-12-25). Distance: ____ · Time: ____
 
 ### 9 · An empty team (E-094)
 
