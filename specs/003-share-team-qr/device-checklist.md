@@ -89,7 +89,7 @@ The iPhone takes the iPad's place (`plan.md`, «Deviations», 2026-12-25). In ai
 
 ### 6 · The camera permission (E-087)
 
-- [ ] iPhone: turn the app's camera permission off in Settings and open «Importar equipo»: the message and «Abrir ajustes», which opens the app's settings. Allow it there and come back: the camera shows.
+- [x] iPhone: turn the app's camera permission off in Settings and open «Importar equipo»: the message and «Abrir ajustes», which opens the app's settings. Allow it there and come back: the camera shows.
 
 ### 7 · Closing the app (E-091)
 
@@ -107,7 +107,7 @@ The iPhone takes the iPad's place (`plan.md`, «Deviations», 2026-12-25). In ai
 
 ### 10 · Left on the table (E-095)
 
-- [ ] The iPhone shows a code for 5 minutes: the app never closes it; its own auto-lock may turn the screen off; on waking, the code is still there.
+- [x] The iPhone shows a code for 5 minutes: the app never closes it; its own auto-lock may turn the screen off; on waking, the code is still there.
 
 ### 11 · Glare and brightness (information, not pass or fail)
 

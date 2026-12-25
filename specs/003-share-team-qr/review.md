@@ -697,3 +697,14 @@ Code of commit `a0510ff` in Release builds (the commits after it change no app c
 **A first tablet run failed, not because of the app:** the English keyboard of the new emulator corrected the team name «Infantil C» to «Infantile C». The flow now types «Cadete C», and the three runs above are of that version.
 
 **Limit:** no simulator or emulator can read a code. Reading is covered by T022 and T027.
+
+## Device test (T027), iOS part (2026-12-25)
+
+Done by Fernando. **Device:** iPhone 16 (iOS 27.2.1). **Build:** Release, version 1.1.0, commit `6206834`, installed from the Mac over the previous one. The iPad got the same version but no line of this part uses it. What is not repeated, and why, is in `plan.md`, «Deviations», 2026-12-25.
+
+| Line                           | What was checked                                                                                                     | Result      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 6 · camera permission (E-087)  | The permission turned off in Settings: the message and «Abrir ajustes», the permission given back, the reader works. | **Passed.** |
+| 10 · left on the table (E-095) | A code shown for 5 minutes on the iPhone.                                                                            | **Passed.** |
+
+**Still to do:** the test APK and the Android lines (2, 8 and the TalkBack check of 5) with the friend's phone.
