@@ -137,7 +137,8 @@ Change the version only on purpose, never to "get the latest":
 
 ## Published versions
 
-Signing certificate (SHA-256): _to be recorded after the first build_
+Signing certificate (SHA-256): `37feae8043c80cdfedf18d4fa483344eda118b26a68997de3465dbaa3752c0ff`
 
-| Version | versionCode | Date | Commit | SHA-256 of the APK | What changes |
-| ------- | ----------- | ---- | ------ | ------------------ | ------------ |
+| Version | versionCode | Date       | Commit    | SHA-256 of the APK                                                 | What changes                                                   |
+| ------- | ----------- | ---------- | --------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| 1.1.0   | 4           | 2026-12-26 | `2d16493` | `d2e318831bf3be1ccc095b0974fcae5747728a534a320a517dea918ed140f005` | A team can be shared with a QR code; needs Android 10 or later |

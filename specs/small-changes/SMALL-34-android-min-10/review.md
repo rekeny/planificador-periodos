@@ -38,3 +38,14 @@ Audit of commit `f9eec9b`, full report in `security.md`: **passes**, no blocking
 | ID        | Severity | Finding                                                                                                                                                              | Status  |
 | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | SEC-S34-1 | Minor    | Nothing keeps the `expo-build-properties` entry of `app.json` limited to `android.minSdkVersion`; suggested as a line of `docs/security.md`, «Audit of each change». | Pending |
+
+## The released APK, 2026-12-26
+
+EAS build `718bee6e-6198-4e5b-ab65-8c459337df30`, commit `2d16493`, tagged `v1.1.0`. SHA-256 `d2e318831bf3be1ccc095b0974fcae5747728a534a320a517dea918ed140f005`.
+
+- `apkanalyzer`: version 1.1.0, versionCode 4, `min-sdk` 29, `target-sdk` 36. Permissions `CAMERA` and the app's own receiver permission; no `INTERNET`, `RECORD_AUDIO`, `ACCESS_NETWORK_STATE` or code-scanner meta-data. The manifest differs from the versionCode 3 build only in `versionCode` and `minSdkVersion`.
+- `apksigner`: the same certificate as the 1.0.0 APK.
+- JavaScript bundle: no `zxing-wasm`, `barcode-detector` or `expo-updates`.
+- MobSF, run on the Mac without network: no high finding; 14 warnings, the same as on versionCode 3; no trackers.
+- Android emulator, API 37: `us1-teams-and-players`, `003-share` and `003-import` pass (290 commands), with no crash.
+- Not checked: a real Android phone, and a camera reading a code.
