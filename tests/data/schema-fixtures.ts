@@ -144,6 +144,17 @@ export function counts(db: Db): Record<(typeof TABLE_NAMES)[number], number> {
   };
 }
 
+/**
+ * The number of rows of `memberships` (T006, RF-131). Read with raw SQL, so `counts` keeps its five
+ * tables and the literal counts of spec 001 keep their meaning.
+ */
+export function membershipCount(db: Db): number {
+  return (
+    db.all<{ n: number }>(sql`select count(*) as n from memberships`)[0]?.n ??
+    -1
+  );
+}
+
 export function userTables(db: Db): string[] {
   return db
     .all<{

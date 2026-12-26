@@ -74,15 +74,18 @@ describe("negative controls: a scratch copy that breaks the rule fails, and name
     [
       "a changed journal time",
       (folder) => {
-        const first = required(readJournal(folder).entries[0]);
-        writeJournal(folder, [{ ...first, when: first.when - 1 }]);
+        const [first, ...rest] = readJournal(folder).entries;
+        writeJournal(folder, [
+          { ...required(first), when: required(first).when - 1 },
+          ...rest,
+        ]);
         return [TAG_0000];
       },
     ],
     [
       "a removed journal entry (its file kept)",
       (folder) => {
-        writeJournal(folder, []);
+        writeJournal(folder, readJournal(folder).entries.slice(1));
         return [TAG_0000];
       },
     ],
@@ -101,8 +104,8 @@ describe("negative controls: a scratch copy that breaks the rule fails, and name
           join(folder, `${TAG_0000}.sql`),
           join(folder, `${renamed}.sql`),
         );
-        const first = required(readJournal(folder).entries[0]);
-        writeJournal(folder, [{ ...first, tag: renamed }]);
+        const [first, ...rest] = readJournal(folder).entries;
+        writeJournal(folder, [{ ...required(first), tag: renamed }, ...rest]);
         return [TAG_0000, renamed];
       },
     ],
@@ -135,12 +138,14 @@ describe("negative controls: a scratch copy that breaks the rule fails, and name
 
   it("RF-145: 1 added to the journal time fails, so the time is compared as a number, exactly", () => {
     const folder = scratchMigrations();
-    const first = required(readJournal(folder).entries[0]);
-
-    writeJournal(folder, [{ ...first, when: first.when + 1 }]);
+    const [first, ...rest] = readJournal(folder).entries;
+    writeJournal(folder, [
+      { ...required(first), when: required(first).when + 1 },
+      ...rest,
+    ]);
 
     expect(frozenProblems(folder, FROZEN_MIGRATIONS)).toEqual([
-      `${TAG_0000}: journal time is ${first.when + 1}, frozen at ${first.when}`,
+      `${TAG_0000}: journal time is ${required(first).when + 1}, frozen at ${required(first).when}`,
     ]);
   });
 

@@ -20,11 +20,12 @@ const FORTY = "Ñandú «Águila» \"x\" 'y' 🏀 ".padEnd(40, "é").slice(0, 40
 const FIVE_HUNDRED = "Notas: ñ á é 🏀 \"x\" 'y'; ".repeat(30).slice(0, 500);
 
 describe("schema, fresh database", () => {
-  it("RF-016 RF-017 RF-025: a fresh database migrates and has the five tables", () => {
+  it("RF-016 RF-017 RF-025: a fresh database migrates and has the six tables", () => {
     expect(userTables(openDatabase())).toEqual([
       "call_up_entries",
       "marks",
       "matches",
+      "memberships",
       "players",
       "teams",
     ]);
@@ -34,7 +35,7 @@ describe("schema, fresh database", () => {
     const db = openDatabase();
     addTeam(db, { name: "Kept" });
     migrateAgain(db);
-    expect(userTables(db)).toHaveLength(5);
+    expect(userTables(db)).toHaveLength(6);
     expect(db.select().from(teams).all()).toMatchObject([{ name: "Kept" }]);
   });
 

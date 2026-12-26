@@ -202,6 +202,7 @@ describe("team import repository, a received team", () => {
       "call_up_entries",
       "marks",
       "matches",
+      "memberships",
       "players",
       "teams",
     ]);

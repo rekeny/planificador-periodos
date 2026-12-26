@@ -53,7 +53,7 @@ describe("database, kept out of the development inspector", () => {
     const { data } = launchApp();
     await data.openAppDatabase();
     expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
-    expect(sqliteDouble.tablesOnDisk()).toHaveLength(5);
+    expect(sqliteDouble.tablesOnDisk()).toHaveLength(6);
     expect(sqliteDouble.statements().map((text) => text.toLowerCase())).toEqual(
       expect.arrayContaining([
         expect.stringMatching(/pragma\s+foreign_keys\s*=\s*on/),

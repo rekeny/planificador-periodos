@@ -202,7 +202,7 @@ describe("a failure while opening", () => {
     await expect(failed.data.openAppDatabase()).rejects.toThrow(
       "planned failure",
     );
-    expect(sqliteDouble.tablesOnDisk()).toHaveLength(5);
+    expect(sqliteDouble.tablesOnDisk()).toHaveLength(6);
     expect(sqliteDouble.appliedMigrations()).toBe(
       REAL_BUNDLE.journal.entries.length,
     );

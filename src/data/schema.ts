@@ -9,7 +9,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
-// The five tables of the plan ("Data"). Every foreign key deletes with its parent.
+// The six tables of the plan ("Data"). Every foreign key deletes with its parent.
 
 export const teams = sqliteTable(
   "teams",
@@ -105,5 +105,23 @@ export const marks = sqliteTable(
       sql`${table.columnKind} in ('period', 'overtime')`,
     ),
     check("marks_mark_check", sql`${table.mark} in ('starter', 'sub')`),
+  ],
+);
+
+/** A player in one team, with their state there (RF-131, RF-133). */
+export const memberships = sqliteTable(
+  "memberships",
+  {
+    teamId: integer("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    playerId: integer("player_id")
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  },
+  (table) => [
+    primaryKey({ columns: [table.teamId, table.playerId] }),
+    index("memberships_player_id_idx").on(table.playerId),
   ],
 );

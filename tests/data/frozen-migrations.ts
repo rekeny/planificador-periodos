@@ -16,4 +16,14 @@ export const FROZEN_MIGRATIONS: readonly FrozenMigration[] = [
     when: 1794553761849,
     sha256: "8b5fa7d7c92484de9e35d296fc31e0a62ca7dd2ab6fce999e4d22d869c2ecbdc",
   },
+  {
+    tag: "0001_clean_silk_fever",
+    when: 1798324956798,
+    sha256: "fd7323d6a01c25ad8b2635e4354758ec739ad25ad903135fe631995ca05b957e",
+  },
+  {
+    tag: "0002_abnormal_siren",
+    when: 1798324957229,
+    sha256: "1b9328be5d93ed6603bbb4b87624a8749c3843d85c8fb9a0cea9a194f60d04db",
+  },
 ];

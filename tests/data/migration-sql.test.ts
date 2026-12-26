@@ -1,6 +1,6 @@
 /// <reference types="node" />
 // Tests of the SQL that drizzle-kit generates from src/data/schema.ts (T027, RF-011 and RF-082):
-// the five tables, every column, check, key, index and cascade of the plan's table, and the SQL
+// the six tables, every column, check, key, index and cascade of the plan's table, and the SQL
 // run on an in-memory database. The tables are read from `sqlite_master` of a database that every
 // migration has run on (T003), because once a migration rebuilds a table the SQL files stop
 // describing it; the two tests that are about the files themselves still read them.
@@ -55,6 +55,9 @@ const COLUMNS: [string, string, string, "required" | "optional", string][] = [
   ["marks", "column_kind", "text", "required", ""],
   ["marks", "column_number", "integer", "required", ""],
   ["marks", "mark", "text", "required", ""],
+  ["memberships", "team_id", "integer", "required", ""],
+  ["memberships", "player_id", "integer", "required", ""],
+  ["memberships", "is_active", "integer", "required", "(true|1)"],
 ];
 
 const CHECKS: [string, string, RegExp][] = [
@@ -83,17 +86,22 @@ const FOREIGN_KEYS: [string, string, string][] = [
   ["call_up_entries", "match_id", "matches"],
   ["call_up_entries", "player_id", "players"],
   ["marks", "call_up_entry_id", "call_up_entries"],
+  ["memberships", "team_id", "teams"],
+  ["memberships", "player_id", "players"],
 ];
 
-const TABLES_WITH_ID = TABLES.filter((table) => table !== "marks");
+const TABLES_WITH_ID = TABLES.filter(
+  (table) => table !== "marks" && table !== "memberships",
+);
 
 const INDEXES: [string, string][] = [
   ["matches", "team_id"],
   ["matches", "date,time"],
+  ["memberships", "player_id"],
 ];
 
 describe("generated migration SQL, tables and columns", () => {
-  it("RF-011 RF-082: at least one .sql migration is generated and it creates exactly the five tables", () => {
+  it("RF-011 RF-082: at least one .sql migration is generated and it creates exactly the six tables", () => {
     expect(FILE_SQL).not.toBe("");
     expect([...SCHEMA.tables].sort()).toEqual([...TABLES].sort());
   });
@@ -124,6 +132,22 @@ describe("generated migration SQL, tables and columns", () => {
       expect.stringMatching(
         /^primarykey\(call_up_entry_id,column_kind,column_number\)$/,
       ),
+    );
+  });
+});
+
+describe("generated migration SQL, the table memberships (T006)", () => {
+  it("RF-131 RF-145: memberships has exactly the columns team_id, player_id and is_active, and no id", () => {
+    expect([...columnsOf(SQL, "memberships").keys()].sort()).toEqual([
+      "is_active",
+      "player_id",
+      "team_id",
+    ]);
+  });
+
+  it("RF-131 RF-145: the key of memberships is the pair (team_id, player_id), so a player is at most once in a team", () => {
+    expect(constraintsOf(SQL, "memberships")).toContainEqual(
+      "primarykey(team_id,player_id)",
     );
   });
 });
@@ -176,16 +200,16 @@ describe("generated migration SQL, checks, keys, indexes and cascades", () => {
     },
   );
 
-  it("RF-011 RF-082: no foreign key lacks ON DELETE CASCADE, and there are exactly five", () => {
+  it("RF-011 RF-082: no foreign key lacks ON DELETE CASCADE, and there are exactly seven", () => {
     const squashed = squash(SQL);
 
-    expect(squashed.match(/references/g)).toHaveLength(5);
-    expect(squashed.match(/ondeletecascade/g)).toHaveLength(5);
+    expect(squashed.match(/references/g)).toHaveLength(7);
+    expect(squashed.match(/ondeletecascade/g)).toHaveLength(7);
   });
 });
 
 describe("generated migration SQL, run on a database", () => {
-  it("RF-011 RF-082: every migration runs on an empty in-memory database and leaves the five tables", () => {
+  it("RF-011 RF-082: every migration runs on an empty in-memory database and leaves the six tables", () => {
     const statements = FILE_SQL.split("--> statement-breakpoint");
     const database = new Database(":memory:");
 

@@ -18,6 +18,7 @@ export const TABLES = [
   "matches",
   "call_up_entries",
   "marks",
+  "memberships",
 ] as const;
 
 /** The text of every `.sql` file of the migration folder, in file order; "" if there is none. */

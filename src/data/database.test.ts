@@ -24,7 +24,14 @@ jest.mock("expo-sqlite", () =>
   jest.requireActual("../../tests/data/expo-sqlite-double"),
 );
 
-const FIVE_TABLES = ["call_up_entries", "marks", "matches", "players", "teams"];
+const SIX_TABLES = [
+  "call_up_entries",
+  "marks",
+  "matches",
+  "memberships",
+  "players",
+  "teams",
+];
 
 beforeEach(() => sqliteDouble.reset());
 
@@ -40,12 +47,12 @@ describe("database, opening", () => {
     expect(sqliteDouble.openCalls()).toHaveLength(0);
   });
 
-  it("RF-011 RF-082: the first launch opens one file and creates the five tables", async () => {
+  it("RF-011 RF-082: the first launch opens one file and creates the six tables", async () => {
     const { data } = launchApp();
     await data.openAppDatabase();
     expect(sqliteDouble.openCalls()).toHaveLength(1);
-    expect(userTables(data.getDatabase())).toEqual(FIVE_TABLES);
-    expect(sqliteDouble.tablesOnDisk()).toEqual(FIVE_TABLES);
+    expect(userTables(data.getDatabase())).toEqual(SIX_TABLES);
+    expect(sqliteDouble.tablesOnDisk()).toEqual(SIX_TABLES);
     expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
   });
 
@@ -141,7 +148,7 @@ describe("database, second launch", () => {
     await second.data.openAppDatabase();
     expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT + 1);
     expect(sqliteDouble.tablesOnDisk()).toEqual(
-      [...FIVE_TABLES, "extra_notes"].sort(),
+      [...SIX_TABLES, "extra_notes"].sort(),
     );
     expect(counts(second.data.getDatabase())).toMatchObject({
       teams: 1,

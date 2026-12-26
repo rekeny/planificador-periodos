@@ -13,7 +13,14 @@ jest.mock("expo-sqlite", () =>
   jest.requireActual("../../tests/data/expo-sqlite-double"),
 );
 
-const FIVE_TABLES = ["call_up_entries", "marks", "matches", "players", "teams"];
+const SIX_TABLES = [
+  "call_up_entries",
+  "marks",
+  "matches",
+  "memberships",
+  "players",
+  "teams",
+];
 
 beforeEach(() => sqliteDouble.reset());
 
@@ -21,7 +28,7 @@ describe("initializeDatabase, success", () => {
   it("RF-011 RF-082: it resolves with nothing and the database is ready afterwards", async () => {
     const { data, ready } = launchApp();
     await expect(ready.initializeDatabase()).resolves.toBeUndefined();
-    expect(userTables(data.getDatabase())).toEqual(FIVE_TABLES);
+    expect(userTables(data.getDatabase())).toEqual(SIX_TABLES);
     expect(counts(data.getDatabase()).teams).toBe(0);
   });
 
@@ -91,7 +98,7 @@ describe("initializeDatabase, failures", () => {
 
     const next = launchApp();
     await next.ready.initializeDatabase();
-    expect(userTables(next.data.getDatabase())).toEqual(FIVE_TABLES);
+    expect(userTables(next.data.getDatabase())).toEqual(SIX_TABLES);
     expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
   });
 
@@ -102,7 +109,7 @@ describe("initializeDatabase, failures", () => {
 
     const next = launchApp();
     await next.ready.initializeDatabase();
-    expect(userTables(next.data.getDatabase())).toEqual(FIVE_TABLES);
+    expect(userTables(next.data.getDatabase())).toEqual(SIX_TABLES);
   });
 });
 
@@ -121,7 +128,7 @@ describe("initializeDatabase, retrying in the same launch (T087, RF-085)", () =>
 
     expect(sqliteDouble.openCalls()).toHaveLength(3);
     expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
-    expect(sqliteDouble.tablesOnDisk()).toEqual(FIVE_TABLES);
+    expect(sqliteDouble.tablesOnDisk()).toEqual(SIX_TABLES);
     expect(counts(second.data.getDatabase()).teams).toBe(1);
   });
 
@@ -133,6 +140,6 @@ describe("initializeDatabase, retrying in the same launch (T087, RF-085)", () =>
     await expect(ready.initializeDatabase()).rejects.toThrow("still locked");
     await expect(ready.initializeDatabase()).resolves.toBeUndefined();
     expect(sqliteDouble.openCalls()).toHaveLength(3);
-    expect(userTables(data.getDatabase())).toEqual(FIVE_TABLES);
+    expect(userTables(data.getDatabase())).toEqual(SIX_TABLES);
   });
 });

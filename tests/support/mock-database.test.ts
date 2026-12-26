@@ -43,6 +43,7 @@ describe("mock database helper", () => {
       "call_up_entries",
       "marks",
       "matches",
+      "memberships",
       "players",
       "teams",
     ]);

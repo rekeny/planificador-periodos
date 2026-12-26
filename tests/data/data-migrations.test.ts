@@ -16,6 +16,7 @@ import {
   addMigration,
   dataSql,
   digestOf,
+  readJournal,
   removeFolders,
   required,
   scratchMigrations,
@@ -24,6 +25,10 @@ import {
 import { inspectMigrations } from "./migration-guards";
 
 const realBefore = digestOf(REAL_MIGRATIONS);
+/** The tags the checks find as data migrations in the real folder: 0002 since T006 (see the first test). */
+const REAL_DATA = inspectMigrations(REAL_MIGRATIONS).dataTags;
+/** The index the first scratch migration gets: the real journal's length. */
+const NEXT = readJournal(REAL_MIGRATIONS).entries.length;
 const COPY =
   "INSERT INTO `memberships` (`team_id`, `player_id`, `is_active`) SELECT `team_id`, `id`, `is_active` FROM `players`;";
 const UPDATE = "UPDATE `players` SET `name` = 'a; b' WHERE `id` = 1;";
@@ -42,26 +47,29 @@ function inspectWith(
 }
 
 describe("the real folder", () => {
-  it("RF-145: no migration is a data migration today, and none is a problem", () => {
-    expect(inspectMigrations(REAL_MIGRATIONS)).toEqual({
-      dataTags: [],
-      problems: [],
-    });
+  it("RF-145: only 0002 is a data migration, and none is a problem", () => {
+    const { dataTags, problems } = inspectMigrations(REAL_MIGRATIONS);
+
+    expect(problems).toEqual([]);
+    expect(dataTags).toHaveLength(1);
+    expect(required(dataTags[0])).toMatch(/^0002_/);
+    expect(required(readJournal(REAL_MIGRATIONS).entries[2]).tag).toBe(
+      dataTags[0],
+    );
   });
 
-  it("RF-145: no .sql file of the real folder carries the marker, and the first one is never a data migration", () => {
-    const files = readdirSync(REAL_MIGRATIONS).filter((name) =>
-      name.endsWith(".sql"),
+  it("RF-145: only the .sql file of 0002 carries the marker, and the first one is never a data migration", () => {
+    const files = readdirSync(REAL_MIGRATIONS)
+      .filter((name) => name.endsWith(".sql"))
+      .sort();
+    const withMarker = files.filter((name) =>
+      readFileSync(join(REAL_MIGRATIONS, name), "utf8").includes(MARKER),
     );
 
     expect(files.length).toBeGreaterThan(0);
-    for (const name of files) {
-      expect(readFileSync(join(REAL_MIGRATIONS, name), "utf8")).not.toContain(
-        MARKER,
-      );
-    }
+    expect(withMarker).toEqual(REAL_DATA.map((tag) => `${tag}.sql`));
     expect(inspectMigrations(REAL_MIGRATIONS).dataTags).not.toContain(
-      required(files.sort()[0]).replace(".sql", ""),
+      required(files[0]).replace(".sql", ""),
     );
   });
 });
@@ -71,7 +79,7 @@ describe("a data migration that keeps the rule passes", () => {
     const { tag, dataTags, problems } = inspectWith(dataSql(COPY, UPDATE));
 
     expect(problems).toEqual([]);
-    expect(dataTags).toEqual([tag]);
+    expect(dataTags).toEqual([...REAL_DATA, tag]);
   });
 
   it("RF-145: a generated migration, a data migration and another generated one, in that order, pass; only the data one is found", () => {
@@ -81,7 +89,7 @@ describe("a data migration that keeps the rule passes", () => {
     addMigration(folder, GENERATED_INDEX, "index");
 
     expect(inspectMigrations(folder)).toEqual({
-      dataTags: [data],
+      dataTags: [...REAL_DATA, data],
       problems: [],
     });
   });
@@ -92,7 +100,7 @@ describe("a data migration that keeps the rule passes", () => {
     const second = addMigration(folder, dataSql(UPDATE));
 
     expect(inspectMigrations(folder)).toEqual({
-      dataTags: [first, second],
+      dataTags: [...REAL_DATA, first, second],
       problems: [],
     });
   });
@@ -117,7 +125,7 @@ describe("a data migration that keeps the rule passes", () => {
     const { tag, dataTags, problems } = inspectWith(sql);
 
     expect(problems).toEqual([]);
-    expect(dataTags).toEqual([tag]);
+    expect(dataTags).toEqual([...REAL_DATA, tag]);
   });
 });
 
@@ -130,7 +138,7 @@ describe("which migrations are data migrations", () => {
     (_name, sql, change) => {
       const { dataTags, problems } = inspectWith(sql, change);
 
-      expect(dataTags).toEqual([]);
+      expect(dataTags).toEqual(REAL_DATA);
       expect(problems).toEqual([]);
     },
   );
@@ -142,7 +150,7 @@ describe("which migrations are data migrations", () => {
 
     const { dataTags, problems } = inspectMigrations(folder);
 
-    expect(dataTags).toEqual([data]);
+    expect(dataTags).toEqual([...REAL_DATA, data]);
     expect(problems.join("\n")).toContain(data);
     expect(problems.join("\n")).not.toContain(generated);
   });
@@ -167,7 +175,7 @@ describe("negative controls: a scratch copy that breaks the rule fails", () => {
     (_name, bad) => {
       const { tag, dataTags, problems } = inspectWith(dataSql(COPY, bad));
 
-      expect(dataTags).toEqual([tag]);
+      expect(dataTags).toEqual([...REAL_DATA, tag]);
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain(tag);
       expect(problems[0]).toContain(bad.slice(0, 12));
@@ -211,7 +219,7 @@ describe("negative controls: a scratch copy that breaks the rule fails", () => {
         change,
       );
 
-      expect(dataTags).toEqual([]);
+      expect(dataTags).toEqual(REAL_DATA);
       expect(problems).toEqual([
         `${tag}: carries the data-migration marker but its snapshot changed`,
       ]);
@@ -224,7 +232,7 @@ describe("negative controls: a scratch copy that breaks the rule fails", () => {
     writeFileSync(join(folder, `${tag}.sql`), dataSql(COPY));
 
     expect(inspectMigrations(folder)).toEqual({
-      dataTags: [],
+      dataTags: REAL_DATA,
       problems: [
         `${tag}: carries the data-migration marker but its snapshot changed`,
       ],
@@ -254,12 +262,12 @@ describe("a snapshot that cannot be read", () => {
   it("RF-145: a journal entry whose snapshot file is missing fails and names the file", () => {
     const folder = scratchMigrations();
     const tag = addMigration(folder, dataSql(COPY));
-    rmSync(join(folder, "meta", snapshotName(1)));
+    rmSync(join(folder, "meta", snapshotName(NEXT)));
 
     const { problems, dataTags } = inspectMigrations(folder);
 
     expect(problems).toEqual([
-      `meta/${snapshotName(1)}: the snapshot file is missing`,
+      `meta/${snapshotName(NEXT)}: the snapshot file is missing`,
     ]);
     expect(dataTags).not.toContain(tag);
   });
@@ -267,10 +275,10 @@ describe("a snapshot that cannot be read", () => {
   it("RF-145: a snapshot that is not valid JSON fails and names the file, with no crash", () => {
     const folder = scratchMigrations();
     addMigration(folder, dataSql(COPY));
-    writeFileSync(join(folder, "meta", snapshotName(1)), "{ not json");
+    writeFileSync(join(folder, "meta", snapshotName(NEXT)), "{ not json");
 
     expect(inspectMigrations(folder).problems).toEqual([
-      `meta/${snapshotName(1)}: the snapshot is not valid JSON`,
+      `meta/${snapshotName(NEXT)}: the snapshot is not valid JSON`,
     ]);
   });
 

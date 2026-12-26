@@ -82,14 +82,15 @@ describe("the database at the first schema", () => {
     const journalFile = join(root, MIGRATIONS, "meta/_journal.json");
     const journal = JSON.parse(readFileSync(journalFile, "utf8"));
     const last = journal.entries[journal.entries.length - 1];
+    const tag = `${String(journal.entries.length).padStart(4, "0")}_scratch_extra`;
     const later = {
-      ...entry(journal.entries.length, "0001_scratch_extra"),
+      ...entry(journal.entries.length, tag),
       when: last.when + 1000,
     };
     journal.entries.push(later);
     writeFileSync(journalFile, JSON.stringify(journal));
     writeFileSync(
-      join(root, MIGRATIONS, "0001_scratch_extra.sql"),
+      join(root, MIGRATIONS, `${tag}.sql`),
       "CREATE TABLE `scratch_extra` (`id` integer PRIMARY KEY NOT NULL);",
     );
     enterProject(root);
@@ -99,8 +100,10 @@ describe("the database at the first schema", () => {
     expect(applied(db)).toBe(1);
 
     migrateTestDatabase(db);
-    expect(tablesOf(db)).toEqual([...FIVE_TABLES, "scratch_extra"].sort());
-    expect(applied(db)).toBe(2);
+    expect(tablesOf(db)).toEqual(
+      [...FIVE_TABLES, "memberships", "scratch_extra"].sort(),
+    );
+    expect(applied(db)).toBe(REAL_BUNDLE.journal.entries.length + 1);
   });
 
   // S2
