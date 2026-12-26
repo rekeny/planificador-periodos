@@ -894,3 +894,28 @@ Run by the orchestrator on simulators and emulators only, with Maestro 2.12.1. *
 `us4-warnings` had not been run on Android before.
 
 **Not covered by these runs:** reading a QR code with a camera (T027), and a physical device.
+
+## Codex review (phase 8), 2026-12-26, commit cc0f32c
+
+Run with `scripts/review.sh specs/003-share-team-qr` against `main`, on the clean branch at `cc0f32c` (`git diff main...HEAD`). The output is in `codex-review.md` of this folder. This is the final run before the merge: the only change since `b2140a7` is documentation (`summary.md` is new, and the spec, plan, tasks and this review record the decision to close without the Android part of the device test, T027, lines 2 and 8 and the TalkBack check).
+
+**Findings: blocking none, important none, minor one.**
+
+- **MINOR · Simplify the duplicated UTF-8 encoder** (`src/ui/qr-matrix.ts`, line 8). Codex suggests a module-scoped `TextEncoder` returning `Array.from(encoder.encode(text))`, keeping the override and restoration of `qrcode.stringToBytes` and the encoding regression tests. Codex says it is optional cleanup, with no confirmed functional defect. **Status: open, not blocking.** It may be taken as pending or fixed before the release of 1.1.0.
+
+Codex's categories, all with no findings: requirements, examples and scope (RF-113 to RF-130 and E-067 to E-100 have test traceability); constitution, layers, conventions and glossary; test preservation and effectiveness (no unapproved deletions, skips or weakening); security (no findings in the reviewed sources and configuration); explanations and reports (`summary.md` matches the implementation and the accepted limitations); simplicity (the one minor suggestion above).
+
+**Documents checked against the work (phase 8, documentation):** `summary.md` matches the records of this review, of `review.md` for T022, T024, T025, T027 (iOS part), T028 and the Maestro run of 2026-12-26, and of the security fixes (SEC-003-01 to SEC-003-05). The Android part is recorded as not done (lines 2 and 8, TalkBack on line 5, and the upgrade over an installed app), and the summary and this review say so. No document claims that the Android device test was run.
+
+**Limits of this run, for the record:** Codex could not run Jest, because its read-only sandbox blocked the cache write, so the tests did not load in this review. TypeScript, ESLint, traceability and the focused or skipped-test check passed. The full `scripts/verify.sh` was not rerun here: it was run at `707ab03` (T028) and is running in the background for this commit. Real Android camera interoperability and TalkBack are not verified on physical devices, as the developer accepted on 2026-12-26.
+
+**Verdict of this review:** **no blocking finding open.** The missing Android device test is the developer's decision, not a finding of this review.
+
+## Full verification at the close (T028), 2026-12-26, commit cc0f32c
+
+Spec «Closed». `FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`: **green**, with the records of the last Codex review in the working copy.
+
+- 548 test suites, 7,310 tests; coverage 99.03 % of statements and 99.28 % of lines; traceability OK.
+- Mutation score of `src/domain/` 96.02, 27 survivors. Stryker took 7 min 4 s.
+- Expo Doctor 20/20; dependencies, secrets and static analysis clean.
+- A first run failed only the format check, because the Codex review was writing `codex-review.md` at the same time.

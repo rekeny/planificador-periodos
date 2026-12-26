@@ -1,24 +1,29 @@
 # Codex review
 
-- Date: 2026-12-25 21:57
+- Date: 2026-12-26 17:23
 - Branch: claude/wizardly-dirac-hosjm6 against main
-- Commit: b2140a7
+- Commit: cc0f32c
 
-Reviewed `git diff main...HEAD` at `b2140a7`.
+Reviewed `git diff main...HEAD` at `cc0f32c`.
 
-**New findings: BLOCKING — none; IMPORTANT — none; MINOR — none.**
+**BLOCKING: none. IMPORTANT: none. MINOR: one.**
 
-| Category                                   | Result                                                                                        |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Requirements and scope                     | No new findings. RF/E coverage is present; device acceptance remains pending.                 |
-| Constitution, architecture and conventions | No findings.                                                                                  |
-| Tests                                      | No unapproved deletions, skips or weakened assertions found.                                  |
-| Security                                   | No new findings. NUL rejection and the native dependency fixes address the previous findings. |
-| Explanations                               | Task reports match the changes. `summary.md` belongs to pending T028.                         |
-| Simplicity and efficiency                  | No findings.                                                                                  |
+**MINOR — Simplify the duplicated UTF-8 encoder**  
+File: [src/ui/qr-matrix.ts:8](src/ui/qr-matrix.ts:8)
 
-TypeScript, ESLint, source formatting, traceability and focused/skipped-test checks passed. Additional in-memory checks passed for QR round trips—including the largest required team—NUL rejection, name collisions and capacity boundaries.
+The handwritten encoder duplicates functionality already provided by `TextEncoder`, which the domain layer uses. The bundled QR library’s missing converter does not require another handwritten implementation.
 
-**Verification limits:** Jest could not load tests because the read-only sandbox blocked its cache write. Full verification, mutation testing and native checks were not rerun.
+**Concrete fix:** use a module-scoped `TextEncoder` and return `Array.from(encoder.encode(text))`. Keep the existing override/restoration of `qrcode.stringToBytes` and the encoding regression tests. This is optional cleanup, with no confirmed functional defect.
 
-This does **not close the spec**: [T027](specs/003-share-team-qr/tasks.md:793), the [post-fix iPhone reading check](specs/003-share-team-qr/review.md:832), and T028 remain pending. The accepted F-003-09 camera limitation remains recorded.
+| Review category                                | Result                                                                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Requirements, examples and scope               | No findings. RF-113–RF-130 and E-067–E-100 have test traceability; additional maintenance changes have separate approval records. |
+| Constitution, layers, conventions and glossary | No findings.                                                                                                                      |
+| Test preservation and effectiveness            | No unapproved deletions, skips or weakening found. Independent decoding and rollback tests provide meaningful checks.             |
+| Security                                       | No findings in the reviewed sources and configuration.                                                                            |
+| Explanations and reports                       | No findings. The summary records the implementation and accepted limitations accurately.                                          |
+| Simplicity                                     | One MINOR suggestion above.                                                                                                       |
+
+TypeScript, ESLint, traceability and the focused/skipped-test guard passed. **Jest could not start because the read-only sandbox blocked its cache write.** Full verification, mutation testing and native checks were not rerun.
+
+Real Android camera interoperability and TalkBack remain unverified on physical devices, as explicitly accepted and documented for checking before release.

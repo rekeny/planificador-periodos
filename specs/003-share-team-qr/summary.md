@@ -69,7 +69,7 @@ A coach can pass a team from one device to another without typing it again, with
 
 - **Verification:** with forced mutation at `707ab03`: 548 suites, 7,310 tests, mutation score 96.02 % with 27 survivors.
 - **Maestro:** all 16 flows of specs 001–003 pass on the iOS simulators and on the Android emulators (`003-share-largest` is iOS only).
-- **Codex:** the run of commit `90c0ed3` had one blocking finding (F-003-10); the run after the fixes, `b2140a7`, had none.
+- **Codex:** the run of commit `90c0ed3` had one blocking finding (F-003-10); the run after the fixes, `b2140a7`, had none; the last one, `cc0f32c`, had one minor, optional cleanup.
 - **Security:** no blocking finding; SEC-003-01 to SEC-003-05 fixed.
 - **Real devices, iOS:** Fernando passed the early check on an iPhone 16 and a 5th-generation iPad (accents both ways, the largest team, a web address, VoiceOver), and lines 6 and 10 of the final test on the iPhone. After the library fixes, the iPhone still read a code.
 - **Real devices, Android:** none. The app was tested on the Android emulators only, where no camera read a code.
@@ -81,4 +81,5 @@ A coach can pass a team from one device to another without typing it again, with
 - **Not tried on real devices** (`plan.md`, «Deviations», 2026-12-25): between the Android phone and the iPad; line 3, «Cancelar» of line 4, the half-covered code of line 5, and lines 7 and 9 of the final test, left to the automated tests; line 11 (glare) on iOS.
 - **Before the release** (`docs/security.md`, `docs/release.md`): MobSF, the `Info.plist` of the built iOS app, `xattr` on the database folder and the store declarations.
 - **Exceptions in `osv-scanner.toml`** added for packages of this spec (`css-what`, `domutils`) expire in March 2027.
+- **Optional cleanup (Codex, `cc0f32c`):** `qr-matrix.ts` could use `TextEncoder` instead of its own UTF-8 function. No defect; not changed at the close.
 - **Release of 1.1.0:** not done; steps 2 to 9 of `docs/release.md`, «Each release».
