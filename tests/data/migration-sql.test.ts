@@ -1,7 +1,9 @@
 /// <reference types="node" />
 // Tests of the SQL that drizzle-kit generates from src/data/schema.ts (T027, RF-011 and RF-082):
-// the five tables, every column, check, key, index and cascade of the plan's table, read from the
-// SQL text, and the SQL run on an in-memory database. The generated files are read at run time.
+// the five tables, every column, check, key, index and cascade of the plan's table, and the SQL
+// run on an in-memory database. The tables are read from `sqlite_master` of a database that every
+// migration has run on (T003), because once a migration rebuilds a table the SQL files stop
+// describing it; the two tests that are about the files themselves still read them.
 import Database from "better-sqlite3";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,12 +12,17 @@ import {
   TABLES,
   columnsOf,
   constraintsOf,
+  expectCascade,
+  expectColumn,
+  expectIndex,
+  readSchema,
   readSql,
   squash,
-  squashedTable,
 } from "./migration-sql";
 
-const SQL = readSql();
+const FILE_SQL = readSql();
+const SCHEMA = readSchema();
+const SQL = SCHEMA.sql;
 
 // [table, column, type, "required" | "optional", default ("" when the plan states none)]
 const COLUMNS: [string, string, string, "required" | "optional", string][] = [
@@ -87,26 +94,14 @@ const INDEXES: [string, string][] = [
 
 describe("generated migration SQL, tables and columns", () => {
   it("RF-011 RF-082: at least one .sql migration is generated and it creates exactly the five tables", () => {
-    const created = [...SQL.matchAll(/CREATE TABLE [`"]?(\w+)[`"]?/gi)].map(
-      (match) => match[1],
-    );
-
-    expect(created.sort()).toEqual([...TABLES].sort());
+    expect(FILE_SQL).not.toBe("");
+    expect([...SCHEMA.tables].sort()).toEqual([...TABLES].sort());
   });
 
   it.each(COLUMNS)(
     "RF-011 RF-082: column %s.%s is of the planned type and nullability",
     (table, column, type, nullability, defaultValue) => {
-      const definition = columnsOf(SQL, table).get(column);
-
-      expect(definition).toBeDefined();
-      expect(definition).toMatch(new RegExp(`^${type}\\b`));
-      if (nullability === "required")
-        expect(definition).toMatch(/not null|primary key/);
-      else expect(definition).not.toMatch(/not null|primary key/);
-      if (defaultValue) {
-        expect(definition).toMatch(new RegExp(`default ${defaultValue}\\b`));
-      }
+      expectColumn(SQL, table, column, type, nullability, defaultValue);
     },
   );
 
@@ -170,22 +165,14 @@ describe("generated migration SQL, checks, keys, indexes and cascades", () => {
   it.each(INDEXES)(
     "RF-011 RF-082: there is an index on %s (%s)",
     (table, columns) => {
-      expect(squash(SQL)).toMatch(
-        new RegExp(`createindex[^;]*on${table}\\(${columns}\\)`),
-      );
+      expectIndex(SQL, table, columns);
     },
   );
 
   it.each(FOREIGN_KEYS)(
     "RF-011 RF-082: the foreign key %s.%s to %s deletes with its parent",
     (table, column, parent) => {
-      const body = squashedTable(SQL, table);
-
-      expect(body).toMatch(
-        new RegExp(
-          `(foreignkey\\(${column}\\)|${column}[^,]*?)references${parent}\\(id\\)[^,]*?ondeletecascade`,
-        ),
-      );
+      expectCascade(SQL, table, column, parent);
     },
   );
 
@@ -199,7 +186,7 @@ describe("generated migration SQL, checks, keys, indexes and cascades", () => {
 
 describe("generated migration SQL, run on a database", () => {
   it("RF-011 RF-082: every migration runs on an empty in-memory database and leaves the five tables", () => {
-    const statements = SQL.split("--> statement-breakpoint");
+    const statements = FILE_SQL.split("--> statement-breakpoint");
     const database = new Database(":memory:");
 
     for (const statement of statements) database.exec(statement);
@@ -211,7 +198,7 @@ describe("generated migration SQL, run on a database", () => {
       .all()
       .map((row) => (row as { name: string }).name);
     database.close();
-    expect(SQL).not.toBe("");
+    expect(FILE_SQL).not.toBe("");
     expect(tables.sort()).toEqual([...TABLES].sort());
   });
 
@@ -222,8 +209,8 @@ describe("generated migration SQL, run on a database", () => {
 
     expect(journal.entries.length).toBeGreaterThan(0);
     expect(journal.entries.every((item) => item.breakpoints)).toBe(true);
-    expect(SQL.split("--> statement-breakpoint").length).toBeGreaterThanOrEqual(
-      TABLES.length,
-    );
+    expect(
+      FILE_SQL.split("--> statement-breakpoint").length,
+    ).toBeGreaterThanOrEqual(TABLES.length);
   });
 });

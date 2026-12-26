@@ -3,6 +3,7 @@
 // `expo-sqlite` replaced by the double of tests/data/expo-sqlite-double.ts.
 import {
   BUNDLE_THAT_FAILS,
+  REAL_MIGRATION_COUNT,
   launchApp,
 } from "../../tests/data/database-fixtures";
 import { sqliteDouble } from "../../tests/data/expo-sqlite-double";
@@ -42,7 +43,7 @@ describe("initializeDatabase, success", () => {
     const second = ready.initializeDatabase().then(isReady);
     expect(await Promise.all([first, second])).toEqual([true, true]);
     expect(sqliteDouble.openCalls()).toHaveLength(1);
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
   });
 
   it("RF-011 RF-082: a call after the database is ready opens and migrates nothing more", async () => {
@@ -91,7 +92,7 @@ describe("initializeDatabase, failures", () => {
     const next = launchApp();
     await next.ready.initializeDatabase();
     expect(userTables(next.data.getDatabase())).toEqual(FIVE_TABLES);
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
   });
 
   it("RF-011 RF-082: after a failed open, the next launch still opens", async () => {
@@ -119,7 +120,7 @@ describe("initializeDatabase, retrying in the same launch (T087, RF-085)", () =>
     await expect(second.ready.initializeDatabase()).resolves.toBeUndefined();
 
     expect(sqliteDouble.openCalls()).toHaveLength(3);
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
     expect(sqliteDouble.tablesOnDisk()).toEqual(FIVE_TABLES);
     expect(counts(second.data.getDatabase()).teams).toBe(1);
   });

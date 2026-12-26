@@ -7,7 +7,10 @@
 // `SQLiteOpenOptions.useNewConnection` is documented in NativeDatabase.ts line 52. The call may carry
 // that options object, but never a `directory` (SEC-T026-3: the default backup-excluded folder).
 import { sqliteDouble } from "../../tests/data/expo-sqlite-double";
-import { launchApp } from "../../tests/data/database-fixtures";
+import {
+  REAL_MIGRATION_COUNT,
+  launchApp,
+} from "../../tests/data/database-fixtures";
 
 const mockGetDevTools = jest.fn(() => Promise.resolve({}));
 
@@ -49,7 +52,7 @@ describe("database, kept out of the development inspector", () => {
   it("RF-011 RF-082: with the options added, foreign keys, WAL and the migrations still work", async () => {
     const { data } = launchApp();
     await data.openAppDatabase();
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
     expect(sqliteDouble.tablesOnDisk()).toHaveLength(5);
     expect(sqliteDouble.statements().map((text) => text.toLowerCase())).toEqual(
       expect.arrayContaining([

@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { teams } from "@/data/schema";
 import {
   BUNDLE_WITH_ONE_MORE,
+  REAL_MIGRATION_COUNT,
   launchApp,
 } from "../../tests/data/database-fixtures";
 import { sqliteDouble } from "../../tests/data/expo-sqlite-double";
@@ -45,7 +46,7 @@ describe("database, opening", () => {
     expect(sqliteDouble.openCalls()).toHaveLength(1);
     expect(userTables(data.getDatabase())).toEqual(FIVE_TABLES);
     expect(sqliteDouble.tablesOnDisk()).toEqual(FIVE_TABLES);
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
   });
 
   it("RF-011 RF-082: the database it gives reads and writes", async () => {
@@ -125,7 +126,7 @@ describe("database, second launch", () => {
     await second.data.openAppDatabase();
     const later = sqliteDouble.statements().slice(before).join("\n");
     expect(sqliteDouble.openCalls()).toHaveLength(2);
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
     expect(later).not.toMatch(/create table `?teams/i);
     expect(later).not.toMatch(/insert into "__drizzle_migrations"/i);
     expect(counts(second.data.getDatabase()).teams).toBe(1);
@@ -138,7 +139,7 @@ describe("database, second launch", () => {
 
     const second = launchApp(BUNDLE_WITH_ONE_MORE);
     await second.data.openAppDatabase();
-    expect(sqliteDouble.appliedMigrations()).toBe(2);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT + 1);
     expect(sqliteDouble.tablesOnDisk()).toEqual(
       [...FIVE_TABLES, "extra_notes"].sort(),
     );
