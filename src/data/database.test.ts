@@ -9,6 +9,7 @@ import {
   launchApp,
 } from "../../tests/data/database-fixtures";
 import { sqliteDouble } from "../../tests/data/expo-sqlite-double";
+import { pragmaOrderProblems } from "../../tests/data/pragma-order";
 import {
   FOREIGN_KEY_FAILED,
   addPlayer,
@@ -101,25 +102,15 @@ describe("database, how the file is opened", () => {
     ]);
   });
 
+  // T002 (rule 4): the name and IDs are kept. The old test required `foreign_keys = on` before the
+  // first `create table`, which ADR-011 decision 3 inverts: the migrations run with foreign keys
+  // off. It now checks four orders on the recorded statements (WAL before the first CREATE; OFF
+  // before BEGIN and before the first CREATE; ON after COMMIT; ON the last foreign keys statement),
+  // by one function whose own tests are in database.foreign-keys.test.ts (S4).
   it("RF-011 RF-082: both pragmas are set before the migrations run", async () => {
     const { data } = launchApp();
     await data.openAppDatabase();
-    const statements = sqliteDouble
-      .statements()
-      .map((text) => text.toLowerCase());
-    const firstCreate = statements.findIndex((text) =>
-      text.includes("create table"),
-    );
-    const foreignKeys = statements.findIndex((text) =>
-      /pragma\s+foreign_keys\s*=\s*on/.test(text),
-    );
-    const wal = statements.findIndex((text) =>
-      /pragma\s+journal_mode\s*=\s*wal/.test(text),
-    );
-    expect(foreignKeys).toBeGreaterThanOrEqual(0);
-    expect(wal).toBeGreaterThanOrEqual(0);
-    expect(foreignKeys).toBeLessThan(firstCreate);
-    expect(wal).toBeLessThan(firstCreate);
+    expect(pragmaOrderProblems(sqliteDouble.statements())).toEqual([]);
   });
 });
 

@@ -11,9 +11,23 @@ import {
   addTeam,
   counts,
   failureOf,
+  migrateAgain,
   openDatabase,
   FOREIGN_KEY_FAILED,
 } from "./schema-fixtures";
+import {
+  BROKEN,
+  TOY_BASE,
+  appliedToyMigrations,
+  enterProject,
+  foreignKeysState,
+  leaveProject,
+  readToy,
+  rebuildParent,
+  seedToy,
+  setToyMigrations,
+  toyProject,
+} from "./toy-migrations";
 
 const ROOT = join(__dirname, "..", "..");
 
@@ -61,6 +75,92 @@ describe("test database", () => {
         ),
       ),
     ).toMatch(FOREIGN_KEY_FAILED);
+  });
+});
+
+describe("test database, foreign keys while it migrates (T002)", () => {
+  afterEach(leaveProject);
+
+  /** A toy database at 0000 whose foreign keys are `found`, and a rebuild waiting to run. */
+  function pending(found: "on" | "off", extra: string[]) {
+    const root = toyProject([TOY_BASE]);
+    enterProject(root);
+    const db = openDatabase();
+    seedToy(db);
+    db.run(sql.raw(`pragma foreign_keys = ${found}`));
+    setToyMigrations(root, [TOY_BASE, ...extra]);
+    return db;
+  }
+
+  // S7 and S8: the helper puts back the state it found. These two hold on today's helper too (it
+  // never changes the pragma); they guard the restore once it turns foreign keys off.
+  it.each([
+    ["on", 1],
+    ["off", 0],
+  ] as const)(
+    "RF-145: migrateTestDatabase runs a pending rebuild and leaves foreign keys %s when it found them %s",
+    (found, reading) => {
+      const db = pending(found, [rebuildParent()]);
+      migrateAgain(db);
+      expect(appliedToyMigrations(db)).toBe(2);
+      expect(foreignKeysState(db)).toBe(reading);
+    },
+  );
+
+  // The Test designer's addition (a throw also restores the state; not in the plan).
+  it.each([
+    ["on", 1],
+    ["off", 0],
+  ] as const)(
+    "RF-145: migrateTestDatabase leaves foreign keys %s when it found them %s and a migration throws",
+    (found, reading) => {
+      const db = pending(found, [rebuildParent(), BROKEN]);
+      expect(() => migrateAgain(db)).toThrow();
+      expect(appliedToyMigrations(db)).toBe(1);
+      expect(foreignKeysState(db)).toBe(reading);
+    },
+  );
+
+  // S15: the second call does nothing and keeps the state it found.
+  it.each([
+    ["on", 1],
+    ["off", 0],
+  ] as const)(
+    "RF-145: migrateTestDatabase on an already migrated database does nothing and keeps foreign keys %s",
+    (found, reading) => {
+      const db = pending(found, [rebuildParent()]);
+      migrateAgain(db);
+      const rows = readToy(db);
+      migrateAgain(db);
+      expect(readToy(db)).toEqual(rows);
+      expect(appliedToyMigrations(db)).toBe(2);
+      expect(foreignKeysState(db)).toBe(reading);
+    },
+  );
+});
+
+describe("migrateWithForeignKeysOn is for one negative control only", () => {
+  const exportsOf = (name: string): string[] =>
+    [...sourceFiles("src"), ...sourceFiles("tests")].filter((file) =>
+      new RegExp(`export\\s+(async\\s+)?(function|const)\\s+${name}\\b`).test(
+        readFileSync(join(ROOT, file), "utf8"),
+      ),
+    );
+  const importersOf = (name: string): string[] =>
+    [...sourceFiles("src"), ...sourceFiles("tests")].filter((file) =>
+      new RegExp(`import\\s*(type\\s*)?\\{[^}]*\\b${name}\\b[^}]*\\}`).test(
+        readFileSync(join(ROOT, file), "utf8"),
+      ),
+    );
+
+  // S22 (T010 adds its own file to the importers).
+  it("RF-145: migrateWithForeignKeysOn is exported only from tests/support/test-database.ts and imported only by the toy-schema test", () => {
+    expect(exportsOf("migrateWithForeignKeysOn")).toEqual([
+      "tests/support/test-database.ts",
+    ]);
+    expect(importersOf("migrateWithForeignKeysOn")).toEqual([
+      "tests/data/migration-foreign-keys.test.ts",
+    ]);
   });
 });
 
