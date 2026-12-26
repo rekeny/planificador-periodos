@@ -85,6 +85,24 @@ export const BUNDLE_WITH_ONE_MORE: Bundle = AFTER_REAL.withOneMore;
 /** The real bundle plus a migration that writes a table and then fails. */
 export const BUNDLE_THAT_FAILS: Bundle = AFTER_REAL.thatFails;
 
+/**
+ * `base` cut to its first migration (entry 0 and `m0000`): the app as it was before spec 004
+ * (RF-145). A launch with it creates the five tables of specs 001-003, and a later launch with the
+ * real bundle upgrades the file.
+ */
+export function firstSchemaOf(base: Bundle): Bundle {
+  const first = base.journal.entries.slice(0, 1);
+  return {
+    journal: { ...base.journal, entries: first },
+    migrations: Object.fromEntries(
+      Object.entries(base.migrations).filter(([key]) => key === "m0000"),
+    ),
+  };
+}
+
+/** The real bundle cut to its first migration. */
+export const BUNDLE_AT_FIRST_SCHEMA: Bundle = firstSchemaOf(REAL_BUNDLE);
+
 export type Launch = { data: DataModule; ready: ReadyModule };
 
 /**
