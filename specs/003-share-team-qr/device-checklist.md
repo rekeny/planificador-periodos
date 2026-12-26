@@ -116,4 +116,6 @@ The iPhone takes the iPad's place (`plan.md`, «Deviations», 2026-12-25). In ai
 
 ### Not tested on a real device
 
+**Lines 2 and 8 and the TalkBack check of line 5 were not run:** the spec was closed on 2026-12-26 without the friend's Android phone, by Fernando's decision. Run them before the release.
+
 The Android tablet (accepted by Fernando); E-086 (no newer version of the code exists yet), E-090 and E-099 (a full device, a failing read), all proved in Jest; E-096 (no device without a camera), proved in Jest.

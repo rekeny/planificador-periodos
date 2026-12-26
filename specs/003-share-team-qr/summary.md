@@ -1,6 +1,6 @@
 # Summary · 003 Share a team with a QR code
 
-**Draft, 2026-12-26.** Not closed: the Android device test (T027) is not done. Every part that waits for it is marked **[Android test]**.
+**Closed on 2026-12-26 without the Android device test** (Fernando's decision: no date for the friend's phone). No real Android phone has read or shown a code of this app; check it before the release.
 
 One delivery, PR rekeny/planificador-periodos#58, branch `claude/wizardly-dirac-hosjm6` (the branch of the cloud session that started the work, instead of `003-share-team-qr`). Requested by Fernando on 2026-12-18; spec, plan and ADR-010 approved the same day. Version 1.1.0.
 
@@ -72,13 +72,13 @@ A coach can pass a team from one device to another without typing it again, with
 - **Codex:** the run of commit `90c0ed3` had one blocking finding (F-003-10); the run after the fixes, `b2140a7`, had none.
 - **Security:** no blocking finding; SEC-003-01 to SEC-003-05 fixed.
 - **Real devices, iOS:** Fernando passed the early check on an iPhone 16 and a 5th-generation iPad (accents both ways, the largest team, a web address, VoiceOver), and lines 6 and 10 of the final test on the iPhone. After the library fixes, the iPhone still read a code.
-- **Real devices, Android:** **[Android test]**
+- **Real devices, Android:** none. The app was tested on the Android emulators only, where no camera read a code.
 
 ## Pending
 
-- **[Android test]** Reading and showing codes between the Android phone and the iPhone, in both directions, the TalkBack check, and whether reading works with the network permissions blocked. The APK built for the test has to be checked first.
+- **Before the release, on a real Android phone:** share and read a code between it and the iPhone, in both directions (lines 2 and 8 of `device-checklist.md`), with TalkBack on for the web-address message (line 5). This is the first proof that reading works there with the network permissions blocked and `expo-camera` built from source. Check the APK first (`docs/release.md`).
 - **Never on a real device:** the Android tablet, none is available (D123, D124); E-086 (a newer version on one device), E-090 (saving fails), E-096 (no camera) and E-099 (the list cannot be read), covered by Jest.
 - **Not tried on real devices** (`plan.md`, «Deviations», 2026-12-25): between the Android phone and the iPad; line 3, «Cancelar» of line 4, the half-covered code of line 5, and lines 7 and 9 of the final test, left to the automated tests; line 11 (glare) on iOS.
 - **Before the release** (`docs/security.md`, `docs/release.md`): MobSF, the `Info.plist` of the built iOS app, `xattr` on the database folder and the store declarations.
 - **Exceptions in `osv-scanner.toml`** added for packages of this spec (`css-what`, `domutils`) expire in March 2027.
-- **At the close,** after the Android test: ADR-004's ID counter, the spec to «Closed», a last look at this summary, the merge and the release of 1.1.0.
+- **Release of 1.1.0:** not done; steps 2 to 9 of `docs/release.md`, «Each release».

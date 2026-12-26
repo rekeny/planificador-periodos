@@ -709,6 +709,8 @@ Done by Fernando. **Device:** iPhone 16 (iOS 27.2.1). **Build:** Release, versio
 
 **Still to do:** the test APK and the Android lines (2, 8 and the TalkBack check of 5) with the friend's phone.
 
+**Android lines not run (2026-12-26).** Fernando decided to close the spec without waiting for the friend's phone (chat, «No esperemos la prueba con mi amigo con Android»). Not run: the test APK from EAS, lines 2 and 8, the TalkBack check of line 5 (the Android half of E-100) and the upgrade over an installed app. No real Android phone has read or shown a code of this app. The orchestrator advised checking it before the release of 1.1.0.
+
 ## Codex review (phase 8), 2026-12-25, commit 90c0ed3
 
 Run with `scripts/review.sh specs/003-share-team-qr` against `main`; the output is in `codex-review.md` of this folder. Codex asked for changes: **one blocking finding**, no important or minor ones.

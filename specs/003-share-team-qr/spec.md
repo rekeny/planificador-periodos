@@ -1,6 +1,6 @@
 # Spec 003 · Share a team with a QR code
 
-- **Status:** In progress <!-- Draft | Clarified | Approved | In progress | Closed -->
+- **Status:** Closed <!-- Draft | Clarified | Approved | In progress | Closed -->
 - **Level:** Large
 - **Date:** 2026-12-18
 - **Approved by:** Fernando, 2026-12-18 (chat, «Apruebo todo»), together with the plan and ADR-010
@@ -349,3 +349,4 @@ The doubts marked "Answered 2026-12-18" were answered by Fernando in the chat th
 | 2026-12-18 | Clarify, round 5: 3 proposals accepted («Acepto las tres»), recorded as D125–D128 (error texts reuse `error.saveFailed` and `db.openFailed`; the error on the list of teams and the messages over the reader have no timer); RF-119, RF-121, RF-122, RF-126, examples E-084, E-090, E-099 and the Spanish texts updated. Review P-21 fixed: "P-10" read as "P-09" in "Doubts", and D120 recorded as an example of D107, not as an answer by Fernando. Status stays Clarified    | Large |
 | 2026-12-18 | Example E-084 corrected after the Codex review of PR 58: a partly covered code gives no message, because a camera that cannot read a code delivers no text to the app (the reader keeps waiting), and one that error correction can read is a valid team (the summary of RF-123). The message of RF-121 is only for a text that was read and is not a team. No decision of Fernando changes. Status stays Approved                                                              | Large |
 | 2026-12-23 | Decision D129 recorded («Sí, añádelo»), from the open question of T021: VoiceOver and TalkBack announce the messages of RF-121 and RF-122 when they appear on screen; RF-121, RF-122 and US4 updated, example E-100 added; no new text. Status stays In progress                                                                                                                                                                                                                | Large |
+| 2026-12-26 | Closed without the Android part of the device test, by Fernando's decision (chat, «No esperemos la prueba con mi amigo con Android»): no date for the friend's phone. No requirement, example or text changes. The Android half of RF-129 (D110) is not checked on a real device. Status Closed                                                                                                                                                                                 | Large |
