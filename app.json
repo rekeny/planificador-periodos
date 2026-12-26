@@ -51,6 +51,14 @@
       ],
       "expo-status-bar",
       "expo-sqlite",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 29
+          }
+        }
+      ],
       "./plugins/with-no-zxing.js",
       [
         "expo-camera",

@@ -102,10 +102,19 @@ apkanalyzer manifest version-name app.apk
 apkanalyzer manifest version-code app.apk
 ```
 
+To check the oldest Android that can install it:
+
+```sh
+apkanalyzer manifest min-sdk app.apk
+```
+
+It must be 29, which is Android 10.
+
 ## What to tell the coaches
 
 The message to send with the APK should say:
 
+- The app needs Android 10 or later. A phone with an older Android keeps the version it already has, with its data.
 - The first time, allow the app you open the file from (messaging app, files app) to install unknown apps. After installing, turn "install unknown apps" off again for that app.
 - Install only a file that Fernando sent to you directly, never a forwarded one or one from a link found elsewhere. If in doubt, ask him. Do not forward the file to anybody.
 - Play Protect may warn about an unknown developer. This is expected for this app only; Fernando can confirm it.
