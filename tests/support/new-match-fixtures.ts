@@ -75,6 +75,9 @@ export function addSquad(
 /** Deactivation arrives in D3, so the test writes it directly in the database. */
 export function deactivate(db: AppDatabase, playerId: number): void {
   db.run(sql`UPDATE players SET is_active = 0 WHERE id = ${playerId}`);
+  db.run(
+    sql`UPDATE memberships SET is_active = 0 WHERE player_id = ${playerId}`,
+  );
 }
 
 /** A team of the default format with `count` active players, opened in a fresh draft. */

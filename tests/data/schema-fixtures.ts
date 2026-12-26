@@ -7,7 +7,14 @@
 import { sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type * as schema from "@/data/schema";
-import { callUpEntries, marks, matches, players, teams } from "@/data/schema";
+import {
+  callUpEntries,
+  marks,
+  matches,
+  memberships,
+  players,
+  teams,
+} from "@/data/schema";
 
 // The same type as `AppDatabase` of src/data/database-types.ts (that file is T028's too).
 export type Db = BaseSQLiteDatabase<"sync", unknown, typeof schema>;
@@ -69,13 +76,17 @@ export function addTeam(
 export function addPlayer(
   db: Db,
   teamId: number,
-  values: Partial<typeof players.$inferInsert> = {},
+  values: { name?: string; number?: string; isActive?: boolean } = {},
 ): number {
-  return db
-    .insert(players)
-    .values({ teamId, name: "Juan", number: "7", ...values })
-    .returning({ id: players.id })
-    .get().id;
+  return db.transaction((tx) => {
+    const { id, isActive } = tx
+      .insert(players)
+      .values({ teamId, name: "Juan", number: "7", ...values })
+      .returning({ id: players.id, isActive: players.isActive })
+      .get();
+    tx.insert(memberships).values({ teamId, playerId: id, isActive }).run();
+    return id;
+  });
 }
 
 export function addMatch(

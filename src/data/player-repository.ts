@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import type { AppDatabase } from "./database-types";
 import type { PlayerRecord } from "./records";
-import { players } from "./schema";
+import { memberships, players } from "./schema";
 
 /** What a new player stores; the number is text so "0" and "00" stay different (RF-016). */
 export interface NewPlayerValues {
@@ -11,12 +11,25 @@ export interface NewPlayerValues {
   readonly number: string;
 }
 
-/** Saves a player as given (a repeated number or name is allowed, RF-017); starts active. */
+/**
+ * Saves a player as given (a repeated number or name is allowed, RF-017); starts active. The
+ * player and their membership in the team are written in one transaction (RF-131, RF-140).
+ */
 export function createPlayer(
   db: AppDatabase,
   values: NewPlayerValues,
 ): PlayerRecord {
-  return db.insert(players).values(values).returning().get();
+  return db.transaction((tx) => {
+    const player = tx.insert(players).values(values).returning().get();
+    tx.insert(memberships)
+      .values({
+        teamId: player.teamId,
+        playerId: player.id,
+        isActive: player.isActive,
+      })
+      .run();
+    return player;
+  });
 }
 
 /** The players of one team in database order; sorting is the state layer's (review P-01). */
@@ -58,10 +71,23 @@ export function setPlayerActive(
   playerId: number,
   isActive: boolean,
 ): PlayerRecord | undefined {
-  return db
-    .update(players)
-    .set({ isActive })
-    .where(eq(players.id, playerId))
-    .returning()
-    .get();
+  return db.transaction((tx) => {
+    const player = tx
+      .update(players)
+      .set({ isActive })
+      .where(eq(players.id, playerId))
+      .returning()
+      .get();
+    if (player === undefined) return undefined;
+    tx.update(memberships)
+      .set({ isActive })
+      .where(
+        and(
+          eq(memberships.teamId, player.teamId),
+          eq(memberships.playerId, player.id),
+        ),
+      )
+      .run();
+    return player;
+  });
 }

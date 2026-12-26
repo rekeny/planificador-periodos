@@ -3,7 +3,7 @@ import type { SharedPlayer } from "@/domain/team-code";
 
 import type { AppDatabase } from "./database-types";
 import type { TeamRecord } from "./records";
-import { players } from "./schema";
+import { memberships, players } from "./schema";
 import { createTeam } from "./team-repository";
 
 /** RF-124, RF-126: what an imported team stores; the state layer passes it already decided. */
@@ -25,17 +25,15 @@ export function createTeamWithPlayers(
       category: values.category,
       defaultFormat: values.defaultFormat,
     });
-    // Drizzle throws on an empty list of rows.
-    if (values.players.length > 0) {
-      tx.insert(players)
-        .values(
-          values.players.map(({ name, number, isActive }) => ({
-            teamId: team.id,
-            name,
-            number,
-            isActive,
-          })),
-        )
+    // One player at a time, so the IDs and the memberships follow the code's order (RF-147).
+    for (const { name, number, isActive } of values.players) {
+      const player = tx
+        .insert(players)
+        .values({ teamId: team.id, name, number, isActive })
+        .returning({ id: players.id })
+        .get();
+      tx.insert(memberships)
+        .values({ teamId: team.id, playerId: player.id, isActive })
         .run();
     }
     return team;

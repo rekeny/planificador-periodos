@@ -207,6 +207,10 @@ export function addPlayerDirectly(db: AppDatabase, teamId: number): void {
     sql`INSERT INTO players (team_id, name, number, is_active)
         VALUES (${teamId}, 'Nuevo', '99', 1)`,
   );
+  db.run(
+    sql`INSERT INTO memberships (team_id, player_id, is_active)
+        VALUES (${teamId}, last_insert_rowid(), 1)`,
+  );
 }
 
 /** Counts every render of the not-found screen from now on: the instrument of phase 4 review M-6. */
