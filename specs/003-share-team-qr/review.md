@@ -850,3 +850,45 @@ Run with `scripts/review.sh specs/003-share-team-qr` against `main`, on the clea
 **Codex's own limits, for the record:** Jest could not run in Codex's read-only sandbox (cache write blocked), so the tests did not load in this review. Full `scripts/verify.sh`, mutation testing and native checks were not rerun. TypeScript, ESLint, source formatting, traceability and the focused or skipped-test check passed. The accepted F-003-09 camera limitation remains recorded.
 
 **Verdict of this review:** **no blocking finding open.** F-003-10 is closed. The spec is not closed: T027, the post-fix iPhone reading check and T028 remain pending.
+
+## Full verification with forced mutation (T028), 2026-12-26, commit 707ab03
+
+Run by the orchestrator, before the Android device test (T027), as Fernando asked (chat, «Sí, adelántalos»). If the code changes after that test, it is run again.
+
+`FORCE_MUTATION=1 STRYKER_INCREMENTAL=1 STRYKER_FORCE=1 npm run verify`: **green**.
+
+- 548 test suites, 7,310 tests; coverage 99.03 % of statements and 99.28 % of lines.
+- Mutation score of `src/domain/` 96.02: 27 survivors, the same number as the earlier runs. Stryker took 7 min 14 s.
+- Expo Doctor 20/20; dependencies, secrets and static analysis clean.
+- CI of the PR on the same commit: green, 18 minutes.
+- With the status of `spec.md` set to «Closed» for this one check (and restored), `scripts/check-traceability.mjs` passes: every RF and E has a test.
+
+## Maestro (phase 9), 2026-12-26
+
+Run by the orchestrator on simulators and emulators only, with Maestro 2.12.1. **All 16 flows passed on both platforms, none failed** (31 runs; `003-share-largest` is iOS only).
+
+- **iOS:** Release build of `707ab03` for the simulator, iOS 26.5. All on the iPhone 17, except `us4-warnings` on the iPad Pro 11-inch (M5) in landscape.
+- **Android:** local production APK of `d00ce62` (debug-signed; since that commit only documents changed), SHA-256 starting `37a12ac8db1d6078`, API 37, animations off. All on the phone emulator (`Medium_Phone_API_37.0`, 1080×2400), except `us4-warnings` on a temporary tablet emulator (`pixel_tablet`, 2560×1600), deleted afterwards.
+
+| Flow                     | iOS (commands) | Android (commands) |
+| ------------------------ | -------------- | ------------------ |
+| `us1-teams-and-players`  | passed (124)   | passed (132)       |
+| `us1-form-interruption`  | passed (64)    | passed (66)        |
+| `us2-match-and-call-up`  | passed (286)   | passed (296)       |
+| `us3-planning`           | passed (208)   | passed (212)       |
+| `us3-interruption`       | passed (105)   | passed (105)       |
+| `us4-warnings`           | passed (362)   | passed (362)       |
+| `us5-subs`               | passed (344)   | passed (344)       |
+| `us5-undo-after-call-up` | passed (109)   | passed (109)       |
+| `us6-matches`            | passed (287)   | passed (294)       |
+| `us7-squad`              | passed (253)   | passed (257)       |
+| `002-red-row`            | passed (110)   | passed (110)       |
+| `002-clear-grid`         | passed (115)   | passed (114)       |
+| `002-lock`               | passed (125)   | passed (125)       |
+| `003-share`              | passed (101)   | passed (109)       |
+| `003-share-largest`      | passed (42)    | iOS only           |
+| `003-import`             | passed (42)    | passed (49)        |
+
+`us4-warnings` had not been run on Android before.
+
+**Not covered by these runs:** reading a QR code with a camera (T027), and a physical device.
