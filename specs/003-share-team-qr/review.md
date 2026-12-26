@@ -829,7 +829,9 @@ Approved by Fernando (chat, «Sí, corrige los cinco»). Tests first, one commit
 
 **The fixed APK on the Android phone emulator (API 37):** `003-import.yaml` (49 steps) and `003-share.yaml` (109 steps) passed, with no crash in the log. **Not verified:** that this build reads a code on Android (the emulator's camera could not be pointed at one); the Android lines of T027 are the check.
 
-**Still to do:** Fernando reads a code with the iPhone build (SEC-003-01), and the Codex review is repeated. `tests/scripts/advisory-exceptions.test.ts` still has a check that justified one of the removed exceptions; it passes and was left.
+**Read on the iPhone (SEC-003-01), 2026-12-26:** Fernando pointed «Importar equipo» of the Release build of `9a49a17` at a code holding a web address, and the app showed «Este código no es un equipo del Planificador de periodos.», so the camera still reads codes without the removed library. The Codex review was repeated (section below).
+
+`tests/scripts/advisory-exceptions.test.ts` still has a check that justified one of the removed exceptions; it passes and was left.
 
 ## Codex review (phase 8), 2026-12-25, commit b2140a7
 
