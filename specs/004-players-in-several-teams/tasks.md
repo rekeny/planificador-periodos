@@ -41,7 +41,7 @@ Written by the Test designer in phase 5, in each task's "Scenarios", with the se
 
 ## Documents
 
-- [ ] **T001** · ADR-011 applied: the glossary, the migrations convention, the Prettier sentence, the commands of `AGENTS.md` and the audit item; ADR-004's counters; the spec "In progress"
+- [x] **T001** · ADR-011 applied: the glossary, the migrations convention, the Prettier sentence, the commands of `AGENTS.md` and the audit item; ADR-004's counters; the spec "In progress"
   - Layer and files: docs · `docs/architecture.md` (the three changed glossary rows and the five new ones of ADR-011 decision 1; the "Migrations" bullet and the changed Prettier sentence of decision 3, in "Conventions"), `AGENTS.md` ("Commands": the changed `db:generate` row and the new `db:generate:custom` row of decision 2), `docs/security.md` (the audit item of decision 4), `.prettierignore` (its comment: the folder holds the migrations drizzle-kit generates, the data migrations of ADR-011 and the bundle; the ignored path does not change), `docs/decisions/ADR-004-global-ids-and-deliveries.md` (decision 1, the counter only: "after spec 004 the highest are `RF-147`, `E-127` and `D145`, so the next spec starts at `RF-148`, `E-128` and `D146`; counter updated on <date of the commit>, approved by Fernando with the approval of spec 004"), `specs/004-players-in-several-teams/spec.md` (status from "Approved" to "In progress"). ADR-011 itself does not change: the approval commit set it to "Accepted".
   - Done when: every text is word for word as the accepted ADR-011; every name of rule 10 is in the glossary exactly once and in no code; the counters match the highest RF, E and D defined in `specs/`; no other rule, principle or section changes; `node scripts/check-traceability.mjs` passes; `verify.sh` is green (no code changed).
   - Scenarios (12): documentation task, no test code. What `verify.sh`, a search and a diff check instead (kinds that do not apply are marked):
@@ -64,7 +64,7 @@ Written by the Test designer in phase 5, in each task's "Scenarios", with the se
     - Mistakes:
       - **S11** · check · none: no principle of `docs/constitution.md`, no layer, no stack row and no permission changes (`git diff --stat` shows exactly the six files of the task, and `docs/constitution.md` is not one of them).
       - **S12** · check · none: `node scripts/check-traceability.mjs` passes (T001 lists no ID; specs 001–003 are still checked in full) and `verify.sh` is green with no code changed.
-  - Pending:
+  - Pending: the wide glossary table and the commands table of `AGENTS.md` were realigned by Prettier (the new rows are wider than the old ones), so those two tables show more changed lines than the rows of the ADR; the text of every other row is the same. The `.prettierignore` comment follows the ADR sentence about the migrations; the old reference to T027 went with it. `npm ci` was run once because `node_modules` lacked `expo-build-properties` (no `package.json` or lockfile change).
 
 ## D1 · Memberships in the database, nothing visible
 
