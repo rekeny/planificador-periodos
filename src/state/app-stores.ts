@@ -4,6 +4,8 @@ import { createMatchesStore } from "@/state/matches-store";
 import { createMatchSessionStore } from "@/state/match-session-store";
 import { createNewMatchDraft } from "@/state/new-match-draft";
 import { createSquadStore } from "@/state/squad-store";
+import { createTeamImport } from "@/state/team-import-store";
+import type { TeamImportStore } from "@/state/team-import-store";
 
 let squadStore: ReturnType<typeof createSquadStore> | undefined;
 
@@ -50,4 +52,12 @@ export function newMatchDetailsDraft(
   matchId: number,
 ): ReturnType<typeof createMatchDetailsDraft> {
   return createMatchDetailsDraft(getDatabase(), matchId);
+}
+
+/**
+ * A new import session on every call: each reader screen owns its own, so nothing read is
+ * remembered once the screen is left (RF-120, RF-130).
+ */
+export function newTeamImport(): TeamImportStore {
+  return createTeamImport(getDatabase(), getSquadStore());
 }

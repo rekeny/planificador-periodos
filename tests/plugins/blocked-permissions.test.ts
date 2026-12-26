@@ -44,7 +44,7 @@ const manifestOf = async (
 describe("blocked Android permissions, generated manifest", () => {
   describe("happy path", () => {
     it.each(ALWAYS_BLOCKED)(
-      "RF-011: without APP_VARIANT %s has one uses-permission with tools:node=remove and no plain one",
+      "RF-011 RF-117: without APP_VARIANT %s has one uses-permission with tools:node=remove and no plain one",
       async (permission) => {
         const manifest = await manifestOf(undefined);
 
@@ -76,7 +76,7 @@ describe("blocked Android permissions, generated manifest", () => {
 
   describe("boundaries", () => {
     it.each([...ALWAYS_BLOCKED, INTERNET])(
-      "RF-011: with APP_VARIANT=production %s has one uses-permission with tools:node=remove and no plain one",
+      "RF-011 RF-117: with APP_VARIANT=production %s has one uses-permission with tools:node=remove and no plain one",
       async (permission) => {
         const manifest = await manifestOf("production");
 
@@ -129,8 +129,12 @@ describe("blocked Android permissions, generated manifest", () => {
       ["only INTERNET", [INTERNET]],
       ["only VIBRATE and INTERNET", [INTERNET, ALWAYS_BLOCKED[1]]],
       ["no permissions", []],
+      [
+        "RECORD_AUDIO asked by a library",
+        [INTERNET, "android.permission.RECORD_AUDIO"],
+      ],
     ])(
-      "RF-011: a manifest with %s still ends with one tools:node=remove entry per blocked permission and no duplicate",
+      "RF-011 RF-117: a manifest with %s still ends with one tools:node=remove entry per blocked permission and no duplicate",
       async (_name, permissions) => {
         const manifest = await manifestOf("production", permissions);
 
@@ -139,7 +143,7 @@ describe("blocked Android permissions, generated manifest", () => {
             { name: permission, ...REMOVED },
           ]);
         }
-        expect(usesPermissions(manifest)).toHaveLength(5);
+        expect(usesPermissions(manifest)).toHaveLength(7);
       },
     );
   });
@@ -153,7 +157,7 @@ describe("blocked Android permissions, generated manifest", () => {
       await prebuildWithVariant(project, "production");
 
       expect(snapshot(project)).toEqual(first);
-      expect(usesPermissions(read(project, MANIFEST))).toHaveLength(5);
+      expect(usesPermissions(read(project, MANIFEST))).toHaveLength(7);
     });
 
     it("RF-011: production, then none, then production on fresh projects give each its own result", async () => {

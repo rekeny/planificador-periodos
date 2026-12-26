@@ -24,6 +24,7 @@ const CHROME = [
   "Editar",
   "Nuevo jugador",
   "Nuevo partido",
+  "Compartir equipo",
   "Jugadores",
   "Partidos",
   "Todavía no hay partidos.",

@@ -18,7 +18,7 @@ import { DUPLICATE_BANNER, seedTeam } from "./team-screen";
 export const PLAYERS = "Jugadores";
 export const MATCHES = "Partidos";
 export const EMPTY_MATCHES = "Todavía no hay partidos.";
-const BUTTON_TEXTS = ["Nuevo partido", "Nuevo jugador"];
+const BUTTON_TEXTS = ["Nuevo partido", "Nuevo jugador", "Compartir equipo"];
 const DATE_TEXT = /^\d{2}\/\d{2}\/\d{4}/;
 
 /**

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // Helpers for the tests of the blocked Android permissions (T088, RF-011): the real app.json and
 // app.config.js, a temporary Android project whose manifest has the five permissions of the Expo
-// template, and a prebuild that applies the same plugins Expo's default prebuild applies
+// template (RECORD_AUDIO, blocked since T014, is not one of them), and a prebuild that applies the same plugins Expo's default prebuild applies
 // (`withInternalBlockedPermissions`, `withPermissions`) plus our backup plugin. This file holds no
 // test calls.
 import { getConfig } from "expo/config";
@@ -23,6 +23,10 @@ export const ALWAYS_BLOCKED = [
   `${PREFIX}VIBRATE`,
   `${PREFIX}READ_EXTERNAL_STORAGE`,
   `${PREFIX}WRITE_EXTERNAL_STORAGE`,
+  // Spec 003, T014 (ADR-010): expo-camera can add it, and the app records no audio.
+  `${PREFIX}RECORD_AUDIO`,
+  // Spec 003, T016: libraries of expo-camera ask for it, and the app does not need it.
+  `${PREFIX}ACCESS_NETWORK_STATE`,
 ] as const;
 export const TOOLS_NAMESPACE = 'xmlns:tools="http://schemas.android.com/tools"';
 
@@ -87,7 +91,10 @@ export function manifestAsking(permissions: readonly string[]): string {
 
 export const TEMPLATE_PERMISSIONS: readonly string[] = [
   INTERNET,
-  ...ALWAYS_BLOCKED,
+  `${PREFIX}SYSTEM_ALERT_WINDOW`,
+  `${PREFIX}VIBRATE`,
+  `${PREFIX}READ_EXTERNAL_STORAGE`,
+  `${PREFIX}WRITE_EXTERNAL_STORAGE`,
 ];
 
 /** One Android prebuild of the config app.config.js gives for `variant`, over `projectRoot`. */

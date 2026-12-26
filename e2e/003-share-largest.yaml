@@ -1,0 +1,84 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-116 E-092 E-093 the largest team fits in one code, and with four more players it is said to be too large and no code is drawn"
+---
+# Journey of the largest team of spec 003 (T024), on a clean install. iOS only: Maestro cannot type
+# accented letters on Android. Run on a Release build. Maestro cannot read a QR code: the code is
+# asserted by its label, and the Jest test of this flow checks which team the typed data make.
+# For an iPhone: Enter and the tap on «Dorsal» close the keyboard, so the iPad's «Hide keyboard» subflow
+# is not used (each of its lookups takes several seconds when the key is not there). About 5 minutes.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: "Nuevo equipo"
+          timeout: 60000
+
+      # The D86 absolute worst team: every text is 40 letters of 2 bytes each, three different texts.
+      - tapOn: "Nuevo equipo"
+      - tapOn:
+          text: "Nombre"
+          below: "Nombre"
+      - inputText: "ÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑ"
+      - pressKey: Enter
+      - tapOn:
+          text: "Categoría"
+          below: "Categoría"
+      - inputText: "ÑÓÚáéÍüÁñíóÉúÜÑÓÚáéÍüÁñíóÉúÜÑÓÚáéÍüÁñíóÉ"
+      - pressKey: Enter
+      - tapOn: "Guardar"
+      - extendedWaitUntil:
+          visible: ".*ÑÓÚáéÍüÁñíóÉúÜÑÓÚáéÍüÁñíóÉúÜÑÓÚáéÍüÁñíóÉ.*"
+          timeout: 60000
+      - tapOn: ".*ÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑ.*"
+
+      # Twenty players: they fit in one code.
+      - repeat:
+          times: 20
+          commands:
+            - tapOn: "Nuevo jugador"
+            - tapOn:
+                text: "Nombre"
+                below: "Nombre"
+            - inputText: "ÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉ"
+            - pressKey: Enter
+            - tapOn:
+                text: "Dorsal"
+                below: "Dorsal"
+            - inputText: "12"
+            - tapOn: "Dorsal"
+            - tapOn: "Guardar"
+            - waitForAnimationToEnd
+      - assertVisible: ".*ÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉ.*"
+      - tapOn: "Compartir equipo"
+      - extendedWaitUntil:
+          visible: "Código QR del equipo ÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑ"
+          timeout: 60000
+      - tapOn: "Cerrar"
+      - assertNotVisible: "Código QR del equipo ÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑüñÁÉÍÓÚáéíóúÜÑ"
+
+      # Four more: too much for one code.
+      - repeat:
+          times: 4
+          commands:
+            - tapOn: "Nuevo jugador"
+            - tapOn:
+                text: "Nombre"
+                below: "Nombre"
+            - inputText: "ÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉ"
+            - pressKey: Enter
+            - tapOn:
+                text: "Dorsal"
+                below: "Dorsal"
+            - inputText: "12"
+            - tapOn: "Dorsal"
+            - tapOn: "Guardar"
+            - waitForAnimationToEnd
+      - assertVisible: ".*ÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉÍÓÚÜÑñüúóíéáÁÉ.*"
+      - tapOn: "Compartir equipo"
+      - extendedWaitUntil:
+          visible: "Este equipo tiene demasiados datos para un solo código."
+          timeout: 60000
+      - assertNotVisible: "Código QR del equipo .*"

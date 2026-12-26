@@ -95,7 +95,7 @@ apkanalyzer manifest permissions app.apk
 aapt2 dump permissions app.apk
 ```
 
-`android.permission.INTERNET` must not appear. To read the versions:
+`android.permission.INTERNET` must not appear. `android.permission.CAMERA` must appear (spec 003), and no other permission beyond `docs/architecture.md`, "Permissions"; `apkanalyzer manifest print app.apk` must show no `com.google.mlkit.vision.DEPENDENCIES` meta-data (ADR-010). To read the versions:
 
 ```sh
 apkanalyzer manifest version-name app.apk

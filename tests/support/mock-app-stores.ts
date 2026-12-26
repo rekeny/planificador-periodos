@@ -7,6 +7,8 @@ import { createMatchDetailsDraft } from "@/state/match-details-draft";
 import type { MatchDetailsDraft } from "@/state/match-details-draft";
 import { createMatchesStore } from "@/state/matches-store";
 import type { MatchesStore } from "@/state/matches-store";
+import { createTeamImport } from "@/state/team-import-store";
+import type { TeamImportStore } from "@/state/team-import-store";
 import { mockDatabaseModule } from "./mock-database";
 import type { MatchSessionStore } from "./match-session-fixtures";
 import type { NewMatchDraft } from "./new-match-fixtures";
@@ -18,6 +20,7 @@ let currentSession: MatchSessionStore | undefined;
 let currentMatches: MatchesStore | undefined;
 let fallbackMatches: { db: AppDatabase; store: MatchesStore } | undefined;
 let detailsDrafts: MatchDetailsDraft[] = [];
+let teamImports: TeamImportStore[] = [];
 
 /** Every details draft `newMatchDetailsDraft(matchId)` handed out since the last `forgetDetailsDrafts()` (T072). */
 export function createdDetailsDrafts(): readonly MatchDetailsDraft[] {
@@ -27,6 +30,16 @@ export function createdDetailsDrafts(): readonly MatchDetailsDraft[] {
 /** Starts the list of `createdDetailsDrafts()` again; a test calls it in `beforeEach`. */
 export function forgetDetailsDrafts(): void {
   detailsDrafts = [];
+}
+
+/** Every import session `newTeamImport()` handed out since the last `forgetTeamImports()` (T018 of spec 003). */
+export function createdTeamImports(): readonly TeamImportStore[] {
+  return teamImports;
+}
+
+/** Starts the list of `createdTeamImports()` again; a test calls it in `beforeEach`. */
+export function forgetTeamImports(): void {
+  teamImports = [];
 }
 
 /** The squad store that `getSquadStore()` hands out from now on. */
@@ -66,6 +79,7 @@ export function mockAppStoresModule(): {
   getMatchSessionStore: () => MatchSessionStore;
   getMatchesStore: () => MatchesStore;
   newMatchDetailsDraft: (matchId: number) => MatchDetailsDraft;
+  newTeamImport: () => TeamImportStore;
 } {
   return {
     // A new draft on every call, on the mock database, as the real function builds it (D3 rule 4).
@@ -76,6 +90,19 @@ export function mockAppStoresModule(): {
       );
       detailsDrafts.push(draft);
       return draft;
+    },
+    // A new session on every call, on the mock database and the squad store the test gave, as the
+    // real function builds it.
+    newTeamImport: () => {
+      if (current === undefined) {
+        throw new Error("The test gave no squad store");
+      }
+      const session = createTeamImport(
+        mockDatabaseModule().getDatabase(),
+        current,
+      );
+      teamImports.push(session);
+      return session;
     },
     getMatchesStore: () => currentMatches ?? fallbackMatchesStore(),
     getMatchSessionStore: () => {

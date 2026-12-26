@@ -1,0 +1,202 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-113 RF-114 RF-115 RF-130 E-067 E-072 E-091 E-094 a team is shared by its code, closed and shared again, also with no players, and closing the app with the code shown returns to the list"
+---
+# Journey of sharing a team of spec 003 (T024), on a clean install, on a phone in portrait or a tablet.
+# Run on a Release build. Maestro cannot read a QR code: the code is asserted by its label. Nothing
+# is typed with accents except «Alevín A», which the flows of spec 001 already type on Android.
+# Back exists only on Android; on iOS the list is reached with the header button «Equipos».
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+
+# «Alevín A» with Juan, active, and Luis, deactivated.
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Alevín A"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Categoría"
+    below: "Categoría"
+- inputText: "2014"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Alevín A.*"
+    timeout: 60000
+- tapOn: "Alevín A.*"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Juan"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "7"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Juan|.*, Juan.*"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Luis"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "00"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Luis|.*, Luis.*"
+    timeout: 60000
+- tapOn: "Luis|.*, Luis.*"
+- extendedWaitUntil:
+    visible: "Desactivar"
+    timeout: 60000
+- tapOn: "Desactivar"
+- extendedWaitUntil:
+    visible: "¿Desactivar a Luis?"
+    timeout: 60000
+- tapOn: "Desactivar"
+- extendedWaitUntil:
+    visible: ".*Desactivado.*"
+    timeout: 60000
+
+# The code, closed with «Cerrar»: the team screen is as before.
+- tapOn: "Compartir equipo"
+- extendedWaitUntil:
+    visible: "Código QR del equipo Alevín A"
+    timeout: 60000
+- assertVisible: "Abre “Importar equipo” en el otro dispositivo y apunta la cámara a este código."
+- tapOn: "Cerrar"
+- assertNotVisible: "Código QR del equipo Alevín A"
+- assertVisible: "Juan|.*, Juan.*"
+- assertVisible: "Luis|.*, Luis.*"
+- assertVisible: ".*Desactivado.*"
+
+# The same, closed with Back.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Compartir equipo"
+      - extendedWaitUntil:
+          visible: "Código QR del equipo Alevín A"
+          timeout: 60000
+      - back
+      - assertNotVisible: "Código QR del equipo Alevín A"
+      - assertVisible: "Juan|.*, Juan.*"
+      - assertVisible: "Luis|.*, Luis.*"
+      - assertVisible: ".*Desactivado.*"
+
+# A player added after a share.
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Ana"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "3"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Ana|.*, Ana.*"
+    timeout: 60000
+- tapOn: "Compartir equipo"
+- extendedWaitUntil:
+    visible: "Código QR del equipo Alevín A"
+    timeout: 60000
+- tapOn: "Cerrar"
+- assertNotVisible: "Código QR del equipo Alevín A"
+- assertVisible: "Juan|.*, Juan.*"
+- assertVisible: "Luis|.*, Luis.*"
+- assertVisible: "Ana|.*, Ana.*"
+- assertVisible: ".*Desactivado.*"
+
+# A team with no players and no category.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Cadete B"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Cadete B"
+    timeout: 60000
+- tapOn: "Cadete B"
+- tapOn: "Compartir equipo"
+- extendedWaitUntil:
+    visible: "Código QR del equipo Cadete B"
+    timeout: 60000
+- assertVisible: "Abre “Importar equipo” en el otro dispositivo y apunta la cámara a este código."
+- tapOn: "Cerrar"
+- assertNotVisible: "Código QR del equipo Cadete B"
+
+# The app is closed with the code on screen: it opens on the list of teams, the team unchanged.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Alevín A.*"
+- tapOn: "Compartir equipo"
+- extendedWaitUntil:
+    visible: "Código QR del equipo Alevín A"
+    timeout: 60000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- assertNotVisible: "Código QR del equipo Alevín A"
+- tapOn: "Alevín A.*"
+- extendedWaitUntil:
+    visible: "Juan|.*, Juan.*"
+    timeout: 60000
+- assertVisible: "Juan|.*, Juan.*"
+- assertVisible: "Luis|.*, Luis.*"
+- assertVisible: "Ana|.*, Ana.*"
+- assertVisible: ".*Desactivado.*"

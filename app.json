@@ -2,7 +2,7 @@
   "expo": {
     "name": "Planificador de periodos",
     "slug": "planificador-periodos",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "planificadorperiodos",
@@ -29,11 +29,18 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_NETWORK_STATE"
       ]
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "sitemap": false
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -44,7 +51,18 @@
       ],
       "expo-status-bar",
       "expo-sqlite",
-      "./plugins/with-backup-exclusion.js"
+      "./plugins/with-no-zxing.js",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La cámara solo se usa para leer el código de un equipo compartido desde otro dispositivo.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "./plugins/with-backup-exclusion.js",
+      "./plugins/with-no-code-scanner-download.js",
+      "./plugins/with-no-document-scanner.js"
     ],
     "experiments": {
       "typedRoutes": true,

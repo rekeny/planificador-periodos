@@ -6,7 +6,8 @@
     "title": "Equipos",
     "empty": "Todavía no hay equipos. Crea el primero.",
     "new": "Nuevo equipo",
-    "edit": "Editar equipo"
+    "edit": "Editar equipo",
+    "import": "Importar equipo"
   },
   "team": {
     "field": {
@@ -16,7 +17,22 @@
     },
     "players": "Jugadores",
     "matches": "Partidos",
-    "delete": "Borrar equipo"
+    "delete": "Borrar equipo",
+    "share": "Compartir equipo"
+  },
+  "share": {
+    "hint": "Abre “Importar equipo” en el otro dispositivo y apunta la cámara a este código.",
+    "codeLabel": "Código QR del equipo {{name}}",
+    "tooLarge": "Este equipo tiene demasiados datos para un solo código.",
+    "close": "Cerrar"
+  },
+  "import": {
+    "hint": "Apunta la cámara al código del otro dispositivo.",
+    "cameraDenied": "Sin permiso para usar la cámara no se puede importar un equipo.",
+    "openSettings": "Abrir ajustes",
+    "cameraUnavailable": "No se puede usar la cámara en este dispositivo.",
+    "notATeam": "Este código no es un equipo del Planificador de periodos.",
+    "newerVersion": "Este código es de una versión más nueva de la app. Actualiza la app en este dispositivo."
   },
   "players": {
     "new": "Nuevo jugador"
@@ -175,6 +191,17 @@
       "title": "¿Desactivar a {{name}}?",
       "message": "No aparecerá en los partidos nuevos. Seguirá en los partidos guardados y podrás reactivarlo.",
       "confirm": "Desactivar"
+    },
+    "importTeam": {
+      "title": "¿Importar el equipo {{name}}?",
+      "message_one": "Se creará un equipo nuevo con su jugador.",
+      "message_other": "Se creará un equipo nuevo con sus {{count}} jugadores.",
+      "confirm": "Importar"
+    },
+    "nameInUse": {
+      "title": "Ya hay un equipo {{name}}",
+      "message": "Se creará uno nuevo llamado {{newName}}.",
+      "confirm": "Crear"
     },
     "removeOvertime": {
       "title": "¿Quitar la prórroga {{number}}?",

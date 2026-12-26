@@ -56,6 +56,14 @@ const boundaryRules = [
     from: { element: { type: "state" } },
     disallow: { to: onlyPackages(["react-native"]) },
   },
+  // ADR-010: the libraries that draw and read a team's QR code are only for src/ui/.
+  {
+    from: { element: { type: ["app", "state"] } },
+    disallow: {
+      to: onlyPackages(["qrcode-generator", "react-native-svg", "expo-camera"]),
+    },
+    message: "Only src/ui/ may import {{ dependency.source }} (ADR-010)",
+  },
   // Tests may import anything they test.
   {
     from: { file: { categories: "test" } },
@@ -197,6 +205,17 @@ module.exports = defineConfig([
     // `i18n.use(...)` is the documented way to plug react-i18next in; the rule only guesses a typo.
     files: ["src/i18n/index.ts"],
     rules: { "import/no-named-as-default-member": "off" },
+  },
+  {
+    // The types of qrcode-generator say `export = qrcode`, which `import/no-named-as-default` reads
+    // as a named export also imported by default. Its exports are not parsed. The first pattern is
+    // the one of eslint-config-expo, which this setting replaces.
+    settings: {
+      "import/ignore": [
+        "node_modules[\\\\/]+@?react-native",
+        "node_modules[\\\\/]+qrcode-generator",
+      ],
+    },
   },
   {
     // CommonJS config file: Node provides __dirname.
