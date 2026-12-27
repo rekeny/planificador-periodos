@@ -174,13 +174,14 @@ describe("migrateWithForeignKeysOn is for one negative control only", () => {
       ),
     );
 
-  // S22 (T010 adds its own file to the importers).
-  it("RF-145: migrateWithForeignKeysOn is exported only from tests/support/test-database.ts and imported only by the toy-schema test", () => {
+  // S22 (T010 added its negative control to the importers).
+  it("RF-145: migrateWithForeignKeysOn is exported only from tests/support/test-database.ts and imported only by the toy-schema test and the negative control of the upgrade", () => {
     expect(exportsOf("migrateWithForeignKeysOn")).toEqual([
       "tests/support/test-database.ts",
     ]);
     expect(importersOf("migrateWithForeignKeysOn")).toEqual([
       "tests/data/migration-foreign-keys.test.ts",
+      "tests/data/migration-memberships.failures.test.ts",
     ]);
   });
 });
