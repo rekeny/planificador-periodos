@@ -37,7 +37,7 @@ MobSF, run on the 1.1.0 APK before publishing it, had one high finding, `minSdk=
 
 ## Pending
 
-- The APK of this change is not built yet.
+- The APK was built and checked (`review.md`, «The released APK»); it has not run on a real Android phone.
 - Ask the coaches which Android they have.
 - **C-2 (Codex):** the iOS test could also check the values the plugin writes in `Podfile.properties.json`.
 - **SEC-S34-1:** a line in `docs/security.md` to keep the plugin's entry to the minimum version only.
