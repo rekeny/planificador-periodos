@@ -482,3 +482,15 @@ Codex's sandbox is read-only, so Jest did not run in this review; the test run i
 - **Verification:** `scripts/verify.sh` green on the fixed code: 588 suites and 7684 tests passed, Expo Doctor 20/20, no new advisory, leak or static-analysis finding. Mutation testing skipped (no domain change).
 - **Maestro, partial:** the Test designer reports that the seed and the check passed on an iPhone 17 simulator and an API 37 emulator, with Release apps already installed there, of an unrecorded commit. This is not T011: nothing was installed over the build of `main`. The Android run was before the iOS swipe edit, which touches no Android step.
 - **Not reviewed:** Codex has not reviewed these two commits.
+
+### Second run, on the fixes
+
+Run on 2026-12-27 08:36 on commit `b0fc0da`, against `origin/main`, asked for by Fernando («lanza otra vez la revision»). [codex-review.md](codex-review.md) now holds this run; the first one is in commit `443c029`.
+
+**Verdict: no blocking and no important finding.** F-004-01 and F-004-02 are addressed. This replaces "Codex has not reviewed these two commits" above.
+
+| ID       | Severity | Finding                                                                                                                                                                                                                      | Proposed fix                                                                                                                                    | Status |
+| -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| F-004-03 | Minor    | The list of changed tests is incomplete (`specs/004-players-in-several-teams/plan.md:19`): `src/state/squad-store.squad.failures.test.ts`, whose injected failure moved from `players` to `memberships`, is in neither list. | Name the file and its two tests in T009's report in `tasks.md`, with the reason for the change, and add the other omitted helpers listed above. | Open   |
+
+No other finding in any category. Jest did not run (read-only sandbox). The upgrade of T011 and the device check of T013 are still pending.
