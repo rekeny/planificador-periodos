@@ -450,3 +450,27 @@ Tests run by the audit: 27 suites, 239 tests, all passed (`npx jest … --runInB
 
 - Nothing ran on a device, a simulator or an emulator. The migration and the pragmas were exercised with `better-sqlite3`, not with the SQLite of `expo-sqlite`. That is what T011 and T013 show.
 - T011 is not ticked and this file has no Maestro output of it (its commit says "not yet run"). The plan counts on that upgrade over the build of `main` before the install on the iPhone, and S2 of T012 asks for it.
+
+## Codex review · D1 (T012, phase 8, scenario S3)
+
+Run on 2026-12-27 06:22 with `scripts/review.sh specs/004-players-in-several-teams origin/main`, on commit `c246eaf` of `claude/adoring-volta-h6xzoq`. The full output is in [codex-review.md](codex-review.md), which records `origin/main` as its base (SEC-004-01).
+
+**Verdict: no blocking finding.** One important and one minor finding, both about tests, not about the app's code. F-004-01 stays open until it is fixed or Fernando accepts it as pending.
+
+| ID       | Severity  | Finding                                                                                                                                                                                                                                                                                                              | Proposed fix                                                                                                                                                                    | Status |
+| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| F-004-01 | Important | The upgrade check can miss corrupted player data (`e2e/004-upgrade-check.yaml:42`). `"5\|.*5, Carla.*"` accepts the lone Android text `5`, so Carla's name is never checked. Bea's and Fran's assertions check the name and not the number. This falls short of T011 S2, "each team's players with number and name". | Assert each seeded player's name and number together, in their row, on both platforms; update `upgrade-flow.ts`; add negative controls for a changed name and a changed number. | Open   |
+| F-004-02 | Minor     | `RF-016: is_active is true by default` (`src/data/schema.checks.test.ts:156`) now passes whatever the schema's default is, because the fixture `addPlayer` always supplies `isActive` (`tests/data/schema-fixtures.ts:85`). Other schema checks still cover the default.                                             | Leave `isActive` out of the fixture's insert when the caller does not give it, or insert the membership without that column in this test.                                       | Open   |
+
+| Category of the review                         | Result                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| Requirements, examples and scope               | No other finding. The requirements of D2 are still pending, as planned. |
+| Constitution, layers, conventions and glossary | No finding                                                              |
+| Tests kept and effective                       | F-004-01 and F-004-02. No deleted or skipped test.                      |
+| Security                                       | No finding                                                              |
+| Explanations and reports                       | No finding in the reports there are. `summary.md` is T014's.            |
+| Simplicity, clarity and efficiency             | No finding                                                              |
+
+Codex's sandbox is read-only, so Jest did not run in this review; the test run is in "Verification · D1".
+
+**The explanations of `plan.md` against what was done.** They match for D1 in behaviour and in production code: three migrations (two generated, one data migration), the files of `src/` and `package.json` that "Files of D1" names, `call-up-repository.ts` unchanged, and nothing changed in `src/app`, `src/ui`, `src/i18n` or `src/domain`. The list of test files in "Files of D1" is incomplete: the branch has more test files and helpers than it names. Most are named in `tasks.md`; these five are in neither: `src/data/database.source.test.ts`, `src/state/squad-store.squad.failures.test.ts`, `tests/data/memberships-upgrade.ts`, `tests/data/migration-memberships.boundaries.test.ts` and `tests/data/migration-memberships.files.test.ts`. The upgrade on the simulator and the emulator that "To check it" describes (T011) has not run yet.
