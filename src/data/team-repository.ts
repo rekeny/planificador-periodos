@@ -2,7 +2,7 @@ import { count, eq } from "drizzle-orm";
 
 import type { AppDatabase } from "./database-types";
 import type { TeamRecord } from "./records";
-import { matches, players, teams } from "./schema";
+import { matches, memberships, players, teams } from "./schema";
 
 /** What a team stores; the state layer passes it already validated and normalised (T030). */
 export interface TeamValues {
@@ -43,15 +43,16 @@ export interface TeamContents {
   readonly matches: number;
 }
 
-/** Counts the players (inactive ones too) and the matches of a team; read only. */
+/** Counts the team's memberships (inactive ones too) and the matches of a team; read only. */
 export function countTeamContents(
   db: AppDatabase,
   teamId: number,
 ): TeamContents {
   const playerCount = db
     .select({ value: count() })
-    .from(players)
-    .where(eq(players.teamId, teamId))
+    .from(memberships)
+    .innerJoin(players, eq(players.id, memberships.playerId))
+    .where(eq(memberships.teamId, teamId))
     .get();
   const matchCount = db
     .select({ value: count() })

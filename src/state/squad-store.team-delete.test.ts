@@ -82,7 +82,7 @@ describe("squad store, count what a team holds", () => {
     expect(store.getState()).toBe(before);
   });
 
-  it.each([["players"], ["teams"], ["matches"]] as const)(
+  it.each([["players"], ["memberships"], ["teams"], ["matches"]] as const)(
     "RF-015 RF-085: when reading the %s table throws, teamContents throws nothing and answers null",
     (table) => {
       const { db, store, first } = squadWithTwoTeams();
@@ -101,6 +101,7 @@ describe("squad store, delete a team", () => {
   it("RF-015: deleting the team that is not open saves, drops it from the list and removes its players, matches, call-up entries and marks only", () => {
     const { db, store, first, second } = squadWithTwoTeams();
     const kept = rowsOfTeam(db, first.teamId);
+    expect(kept.memberships).toHaveLength(3);
     expect(store.getState().deleteTeam(second.teamId)).toEqual({
       kind: "saved",
     });
@@ -112,6 +113,7 @@ describe("squad store, delete a team", () => {
       matches: [],
       entries: [],
       marks: [],
+      memberships: [],
     });
     expect(rowsOfTeam(db, first.teamId)).toEqual(kept);
   });

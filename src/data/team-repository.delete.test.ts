@@ -93,6 +93,15 @@ describe("team repository, counting what a team holds", () => {
 describe("team repository, deleting a team", () => {
   it("RF-015 RF-021: deleting a team removes it, its players, matches, call-up entries and marks", () => {
     const { db, first, second } = openWithTwoTeams();
+    const held = rowsOfTeam(db, first.teamId);
+    expect(held.memberships).toEqual(
+      held.players.map((p) => ({
+        teamId: first.teamId,
+        playerId: p.id,
+        isActive: p.isActive,
+      })),
+    );
+    expect(held.memberships).toHaveLength(3);
     deleteTeam(db, first.teamId);
     expect(getTeam(db, first.teamId)).toBeUndefined();
     expect(listPlayers(db, first.teamId)).toEqual([]);
@@ -106,6 +115,7 @@ describe("team repository, deleting a team", () => {
       matches: [],
       entries: [],
       marks: [],
+      memberships: [],
     });
     expect(counts(db)).toEqual({
       teams: 1,
@@ -117,7 +127,7 @@ describe("team repository, deleting a team", () => {
     expect(listTeams(db).map((team) => team.id)).toEqual([second.teamId]);
   });
 
-  it("RF-015: nothing of another team changes, row by row, in all five tables", () => {
+  it("RF-015: nothing of another team changes, row by row, in all six tables", () => {
     const { db, first, second } = openWithTwoTeams();
     const before = rowsOfTeam(db, second.teamId);
     const grids = second.matchIds.map((id) => loadGridRecords(db, id));

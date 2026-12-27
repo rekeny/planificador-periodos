@@ -222,7 +222,10 @@ describe("team import repository, a received team", () => {
 
     const firstRows = listPlayers(db, first.id);
     const renamed = listPlayers(db, second.id)[0];
-    updatePlayer(db, renamed?.id ?? 0, { name: "Otro", number: "99" });
+    updatePlayer(db, second.id, renamed?.id ?? 0, {
+      name: "Otro",
+      number: "99",
+    });
     createPlayer(db, { teamId: second.id, name: "Nuevo", number: "98" });
     expect(listPlayers(db, first.id)).toEqual(firstRows);
     expect(listPlayers(db, second.id)).toHaveLength(12);

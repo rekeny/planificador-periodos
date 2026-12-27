@@ -53,7 +53,7 @@ export function writableTeamId(context: SquadContext): number | null {
 function saveToPlayer(
   context: SquadContext,
   playerId: number,
-  write: () => PlayerRecord | undefined,
+  write: (teamId: number) => PlayerRecord | undefined,
 ): SaveResult {
   const teamId = writableTeamId(context);
   if (teamId === null) {
@@ -70,7 +70,7 @@ function saveToPlayer(
   }
   let saved: PlayerRecord | undefined;
   try {
-    saved = write();
+    saved = write(teamId);
   } catch {
     return SAVE_FAILED;
   }
@@ -94,8 +94,8 @@ export function updatePlayer(
   if (checked.kind === "invalid") {
     return checked;
   }
-  return saveToPlayer(context, playerId, () =>
-    writePlayerEdit(context.db, playerId, checked.value),
+  return saveToPlayer(context, playerId, (teamId) =>
+    writePlayerEdit(context.db, teamId, playerId, checked.value),
   );
 }
 
@@ -104,7 +104,7 @@ export function setPlayerActive(
   playerId: number,
   isActive: boolean,
 ): SaveResult {
-  return saveToPlayer(context, playerId, () =>
-    writePlayerActive(context.db, playerId, isActive),
+  return saveToPlayer(context, playerId, (teamId) =>
+    writePlayerActive(context.db, teamId, playerId, isActive),
   );
 }

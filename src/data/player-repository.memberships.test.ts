@@ -39,12 +39,15 @@ describe("player repository, a player is written with their membership", () => {
       name: "Juan",
       number: "7",
     });
-    expect(activeTo(db, juan.id, false)).toEqual({ ...juan, isActive: false });
+    expect(activeTo(db, alevin, juan.id, false)).toEqual({
+      ...juan,
+      isActive: false,
+    });
     expect(membershipTriples(db)).toEqual([
       { team_id: alevin, player_id: juan.id, is_active: 0 },
     ]);
     expectMirror(db, 1);
-    expect(activeTo(db, juan.id, true)).toEqual(juan);
+    expect(activeTo(db, alevin, juan.id, true)).toEqual(juan);
     expect(membershipTriples(db)).toEqual([
       { team_id: alevin, player_id: juan.id, is_active: 1 },
     ]);
@@ -60,10 +63,10 @@ describe("player repository, a player is written with their membership", () => {
       number: "7",
     });
     createPlayer(db, { teamId: infantil, name: "Ana", number: "4" });
-    activeTo(db, juan.id, false);
+    activeTo(db, alevin, juan.id, false);
     const before = membershipTriples(db);
     expect(before).toHaveLength(2);
-    expect(edit(db, juan.id, "Juan Pérez", "10")).toEqual({
+    expect(edit(db, alevin, juan.id, "Juan Pérez", "10")).toEqual({
       ...juan,
       name: "Juan Pérez",
       number: "10",

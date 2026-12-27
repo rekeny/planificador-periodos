@@ -25,7 +25,7 @@ describe("player repository, sequences of state", () => {
     });
     expectMirror(db, 1);
     for (const next of [false, true, false]) {
-      expect(activeTo(db, juan.id, next)?.isActive).toBe(next);
+      expect(activeTo(db, alevin, juan.id, next)?.isActive).toBe(next);
       expect(membershipTriples(db)[0]?.is_active).toBe(next ? 1 : 0);
       expectMirror(db, 1);
     }
@@ -41,10 +41,10 @@ describe("player repository, sequences of state", () => {
     });
     expectMirror(db, 1);
     const before = dumpOf(db);
-    expect(activeTo(db, juan.id, true)).toEqual(juan);
+    expect(activeTo(db, alevin, juan.id, true)).toEqual(juan);
     expect(dumpOf(db)).toEqual(before);
-    expect(activeTo(db, juan.id + 100, false)).toBeUndefined();
-    expect(activeTo(db, 0, true)).toBeUndefined();
+    expect(activeTo(db, alevin, juan.id + 100, false)).toBeUndefined();
+    expect(activeTo(db, alevin, 0, true)).toBeUndefined();
     expect(dumpOf(db)).toEqual(before);
   });
 
@@ -128,10 +128,12 @@ describe("player repository, a write that fails leaves neither row", () => {
     });
     const before = dumpOf(db);
     refuse(db, "update", "memberships");
-    expect(failureOf(() => activeTo(db, juan.id, false))).toMatch(/disk full/);
+    expect(failureOf(() => activeTo(db, alevin, juan.id, false))).toMatch(
+      /disk full/,
+    );
     expect(dumpOf(db)).toEqual(before);
     db.run(sql`drop trigger refuse_update_memberships`);
-    expect(activeTo(db, juan.id, false)?.isActive).toBe(false);
+    expect(activeTo(db, alevin, juan.id, false)?.isActive).toBe(false);
     expectMirror(db, 1);
   });
 
@@ -146,10 +148,12 @@ describe("player repository, a write that fails leaves neither row", () => {
     expectMirror(db, 1);
     const before = dumpOf(db);
     refuse(db, "update", "players");
-    expect(failureOf(() => activeTo(db, juan.id, false))).toMatch(/disk full/);
+    expect(failureOf(() => activeTo(db, alevin, juan.id, false))).toMatch(
+      /disk full/,
+    );
     expect(dumpOf(db)).toEqual(before);
     db.run(sql`drop trigger refuse_update_players`);
-    expect(activeTo(db, juan.id, false)?.isActive).toBe(false);
+    expect(activeTo(db, alevin, juan.id, false)?.isActive).toBe(false);
     expectMirror(db, 1);
   });
 

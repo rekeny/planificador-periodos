@@ -33,7 +33,10 @@ describe("player repository, editing a player", () => {
   it("RF-018 RF-019 E-018: Juan 7 becomes 9; the match created before still holds 7", () => {
     const { db, teamId, juan } = openWithJuan();
     createMatch(db, matchValues(teamId), [entryOf(juan)]);
-    const edited = updatePlayer(db, juan.id, { name: "Juan", number: "9" });
+    const edited = updatePlayer(db, teamId, juan.id, {
+      name: "Juan",
+      number: "9",
+    });
     expect(edited).toEqual({ ...juan, number: "9" });
     expect(listPlayers(db, teamId)).toEqual([{ ...juan, number: "9" }]);
     expect(snapshotsOf(db)).toEqual(["Juan 7"]);
@@ -48,7 +51,10 @@ describe("player repository, editing a player", () => {
     const { db, teamId, juan } = openWithJuan();
     const ana = createPlayer(db, { teamId, name: "Ana", number: "7" });
     const old = createMatch(db, matchValues(teamId), [entryOf(ana)]);
-    const edited = updatePlayer(db, juan.id, { name: "Juan", number: "9" });
+    const edited = updatePlayer(db, teamId, juan.id, {
+      name: "Juan",
+      number: "9",
+    });
     addToCallUp(db, old.id, {
       playerId: juan.id,
       name: edited?.name ?? "",
@@ -66,16 +72,19 @@ describe("player repository, editing a player", () => {
     ["the same values", { name: "Juan", number: "7" }],
   ])("RF-018: %s is stored as given and returned", (_label, input) => {
     const { db, teamId, juan } = openWithJuan();
-    expect(updatePlayer(db, juan.id, input)).toEqual({ ...juan, ...input });
+    expect(updatePlayer(db, teamId, juan.id, input)).toEqual({
+      ...juan,
+      ...input,
+    });
     expect(listPlayers(db, teamId)).toEqual([{ ...juan, ...input }]);
   });
 
   it("RF-018: editing keeps the player's team, ID and active flag, also when deactivated", () => {
-    const { db, juan } = openWithJuan();
-    setPlayerActive(db, juan.id, false);
-    expect(updatePlayer(db, juan.id, { name: "Juanito", number: "9" })).toEqual(
-      { ...juan, name: "Juanito", number: "9", isActive: false },
-    );
+    const { db, teamId, juan } = openWithJuan();
+    setPlayerActive(db, teamId, juan.id, false);
+    expect(
+      updatePlayer(db, teamId, juan.id, { name: "Juanito", number: "9" }),
+    ).toEqual({ ...juan, name: "Juanito", number: "9", isActive: false });
   });
 
   it("RF-018 RF-019: editing a player changes only that row: every other row of every table stays", () => {
@@ -83,7 +92,7 @@ describe("player repository, editing a player", () => {
     const before = counts(db);
     const otherTeam = rowsOfTeam(db, second.teamId);
     const matchesBefore = rowsOfTeam(db, first.teamId);
-    updatePlayer(db, first.playerIds[0] as number, {
+    updatePlayer(db, first.teamId, first.playerIds[0] as number, {
       name: "Juanito",
       number: "9",
     });
@@ -101,7 +110,9 @@ describe("player repository, editing a player", () => {
     const { db, juan } = openWithJuan();
     const before = listPlayers(db, juan.teamId);
     for (const id of [juan.id + 1, 0, -1]) {
-      expect(updatePlayer(db, id, { name: "X", number: "1" })).toBeUndefined();
+      expect(
+        updatePlayer(db, juan.teamId, id, { name: "X", number: "1" }),
+      ).toBeUndefined();
     }
     expect(listPlayers(db, juan.teamId)).toEqual(before);
     expect(counts(db).players).toBe(1);
@@ -113,7 +124,10 @@ describe("player repository, editing a player", () => {
     const [juanB] = rowsOfTeam(db, second.teamId).players;
     expect(juanA).toMatchObject({ name: "Juan", number: "7" });
     expect(juanB).toMatchObject({ name: "Juan", number: "7" });
-    updatePlayer(db, juanA?.id as number, { name: "Juan", number: "9" });
+    updatePlayer(db, first.teamId, juanA?.id as number, {
+      name: "Juan",
+      number: "9",
+    });
     expect(rowsOfTeam(db, second.teamId).players[0]).toEqual(juanB);
     expect(rowsOfTeam(db, first.teamId).players[0]).toMatchObject({
       number: "9",
@@ -123,7 +137,7 @@ describe("player repository, editing a player", () => {
   it("RF-020 RF-017: two players of one team with the same name and number: the edit goes to the one asked for", () => {
     const { db, teamId, juan } = openWithJuan();
     const twin = createPlayer(db, { teamId, name: "Juan", number: "7" });
-    updatePlayer(db, twin.id, { name: "Juan", number: "8" });
+    updatePlayer(db, teamId, twin.id, { name: "Juan", number: "8" });
     expect(listPlayers(db, teamId)).toEqual([juan, { ...twin, number: "8" }]);
   });
 
@@ -131,16 +145,19 @@ describe("player repository, editing a player", () => {
     const { db, teamId, juan } = openWithJuan();
     const injection = "x'); DROP TABLE players; --";
     expect(
-      updatePlayer(db, juan.id, { name: injection, number: "1 OR 1=1" }),
+      updatePlayer(db, teamId, juan.id, {
+        name: injection,
+        number: "1 OR 1=1",
+      }),
     ).toMatchObject({ name: injection, number: "1 OR 1=1" });
     expect(listPlayers(db, teamId)).toEqual([
       { ...juan, name: injection, number: "1 OR 1=1" },
     ]);
     expect(counts(db).players).toBe(1);
     const emoji = "Ñandú «Águila» 🏀".padEnd(40, "é").slice(0, 40);
-    expect(updatePlayer(db, juan.id, { name: emoji, number: "99" })?.name).toBe(
-      emoji,
-    );
+    expect(
+      updatePlayer(db, teamId, juan.id, { name: emoji, number: "99" })?.name,
+    ).toBe(emoji);
   });
 
   it("RF-018 RF-082: a write that fails throws and leaves the player as it was", () => {
@@ -148,7 +165,7 @@ describe("player repository, editing a player", () => {
     failPlayerUpdates(db);
     expect(
       failureOf(() =>
-        updatePlayer(db, juan.id, { name: "Juanito", number: "9" }),
+        updatePlayer(db, teamId, juan.id, { name: "Juanito", number: "9" }),
       ),
     ).toMatch(/disk full/);
     expect(listPlayers(db, teamId)).toEqual([juan]);

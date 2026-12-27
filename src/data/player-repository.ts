@@ -32,12 +32,42 @@ export function createPlayer(
   });
 }
 
-/** The players of one team in database order; sorting is the state layer's (review P-01). */
+/** The columns a team sees of a player: the player's own and the team's state of them. */
+const teamPlayerColumns = {
+  id: players.id,
+  teamId: memberships.teamId,
+  name: players.name,
+  number: players.number,
+  isActive: memberships.isActive,
+};
+
+type Reader = Pick<AppDatabase, "select">;
+
+function readTeamPlayer(
+  reader: Reader,
+  teamId: number,
+  playerId: number,
+): PlayerRecord | undefined {
+  return reader
+    .select(teamPlayerColumns)
+    .from(memberships)
+    .innerJoin(players, eq(players.id, memberships.playerId))
+    .where(
+      and(eq(memberships.teamId, teamId), eq(memberships.playerId, playerId)),
+    )
+    .get();
+}
+
+/**
+ * The players of one team in database order, with their state in that team (RF-131, RF-133);
+ * sorting is the state layer's (review P-01).
+ */
 export function listPlayers(db: AppDatabase, teamId: number): PlayerRecord[] {
   return db
-    .select()
-    .from(players)
-    .where(eq(players.teamId, teamId))
+    .select(teamPlayerColumns)
+    .from(memberships)
+    .innerJoin(players, eq(players.id, memberships.playerId))
+    .where(eq(memberships.teamId, teamId))
     .orderBy(players.id)
     .all();
 }
@@ -49,45 +79,47 @@ export interface PlayerEditValues {
 }
 
 /**
- * Replaces the name and number of one player and nothing else. Call-up snapshots keep what they
- * stored (RF-019). An unknown ID changes nothing and returns `undefined`.
+ * Replaces the name and number of one player, seen from every team they are in (RF-132), and
+ * nothing else. Call-up snapshots keep what they stored (RF-019). A player who is not in the
+ * team, or an unknown one, changes nothing and returns `undefined`.
  */
 export function updatePlayer(
   db: AppDatabase,
+  teamId: number,
   playerId: number,
   values: PlayerEditValues,
 ): PlayerRecord | undefined {
-  return db
-    .update(players)
-    .set({ name: values.name, number: values.number })
-    .where(eq(players.id, playerId))
-    .returning()
-    .get();
+  return db.transaction((tx) => {
+    if (readTeamPlayer(tx, teamId, playerId) === undefined) return undefined;
+    tx.update(players)
+      .set({ name: values.name, number: values.number })
+      .where(eq(players.id, playerId))
+      .run();
+    return readTeamPlayer(tx, teamId, playerId);
+  });
 }
 
-/** Deactivates or reactivates a player; the row stays, so old matches keep it (RF-021, RF-022). */
+/**
+ * Deactivates or reactivates a player in one team; the row stays, so old matches keep it
+ * (RF-021, RF-022, RF-133). A player who is not in the team changes nothing and returns
+ * `undefined`.
+ */
 export function setPlayerActive(
   db: AppDatabase,
+  teamId: number,
   playerId: number,
   isActive: boolean,
 ): PlayerRecord | undefined {
   return db.transaction((tx) => {
-    const player = tx
-      .update(players)
-      .set({ isActive })
-      .where(eq(players.id, playerId))
-      .returning()
-      .get();
-    if (player === undefined) return undefined;
+    if (readTeamPlayer(tx, teamId, playerId) === undefined) return undefined;
+    // `players.is_active` is still mirrored until T009; no read looks at it.
+    tx.update(players).set({ isActive }).where(eq(players.id, playerId)).run();
     tx.update(memberships)
       .set({ isActive })
       .where(
-        and(
-          eq(memberships.teamId, player.teamId),
-          eq(memberships.playerId, player.id),
-        ),
+        and(eq(memberships.teamId, teamId), eq(memberships.playerId, playerId)),
       )
       .run();
-    return player;
+    return readTeamPlayer(tx, teamId, playerId);
   });
 }

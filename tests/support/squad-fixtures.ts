@@ -60,7 +60,10 @@ export function allowWrites(
 }
 
 /** Every read of the table throws from now on ("no such table"). */
-export function breakReads(db: AppDatabase, table: "teams" | "players"): void {
+export function breakReads(
+  db: AppDatabase,
+  table: "teams" | "players" | "memberships",
+): void {
   db.run(sql.raw(`ALTER TABLE ${table} RENAME TO broken_${table}`));
 }
 
