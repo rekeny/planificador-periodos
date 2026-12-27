@@ -1,8 +1,15 @@
 // Helpers of the T074 tests (edit player, deactivate, delete team). This file holds no test calls.
 // Failures are real SQLite triggers, so no repository is mocked (RF-085).
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { AppDatabase } from "@/data/database-types";
-import { callUpEntries, marks, matches, players, teams } from "@/data/schema";
+import {
+  callUpEntries,
+  marks,
+  matches,
+  memberships,
+  players,
+  teams,
+} from "@/data/schema";
 import type { PlayerRecord, TeamRecord } from "@/data/records";
 import { createPlayer } from "@/data/player-repository";
 import { createTeam } from "@/data/team-repository";
@@ -59,7 +66,11 @@ export function openWithTwoTeams(): {
   };
 }
 
-/** Every row that belongs to one team, from each of the five tables, in primary-key order. */
+/**
+ * Every row that belongs to one team, from each table, in primary-key order. Since T008 the team's
+ * players are the ones its memberships name, each with the team and the state of that membership,
+ * and the memberships come as a field of their own (RF-131, RF-133).
+ */
 export function rowsOfTeam(db: AppDatabase, teamId: number) {
   const matchRows = db
     .select()
@@ -80,10 +91,24 @@ export function rowsOfTeam(db: AppDatabase, teamId: number) {
       .all()
       .filter((t) => t.id === teamId),
     players: db
-      .select()
+      .select({
+        id: players.id,
+        teamId: memberships.teamId,
+        name: players.name,
+        number: players.number,
+        isActive: memberships.isActive,
+      })
       .from(players)
-      .all()
-      .filter((p) => p.teamId === teamId),
+      .innerJoin(memberships, eq(memberships.playerId, players.id))
+      .where(eq(memberships.teamId, teamId))
+      .orderBy(players.id)
+      .all(),
+    memberships: db
+      .select()
+      .from(memberships)
+      .where(eq(memberships.teamId, teamId))
+      .orderBy(memberships.playerId)
+      .all(),
     matches: matchRows,
     entries,
     marks: db
@@ -94,7 +119,8 @@ export function rowsOfTeam(db: AppDatabase, teamId: number) {
   };
 }
 
-type Table = "teams" | "players" | "matches" | "call_up_entries" | "marks";
+type Table =
+  "teams" | "players" | "matches" | "call_up_entries" | "marks" | "memberships";
 
 /** Every delete from that table fails, also the ones the cascades make, as a full device would. */
 export function failDeletesOf(db: AppDatabase, table: Table): void {
@@ -115,6 +141,16 @@ export function failPlayerUpdates(db: AppDatabase): void {
   db.run(
     sql.raw(
       `CREATE TRIGGER fail_update_players BEFORE UPDATE ON players ` +
+        `BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
+    ),
+  );
+}
+
+/** Every update of memberships fails: the state of a player in a team is written there (RF-133). */
+export function failMembershipUpdates(db: AppDatabase): void {
+  db.run(
+    sql.raw(
+      `CREATE TRIGGER fail_update_memberships BEFORE UPDATE ON memberships ` +
         `BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
     ),
   );

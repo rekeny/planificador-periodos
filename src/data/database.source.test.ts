@@ -81,4 +81,35 @@ describe("database source", () => {
       );
     expect(offenders).toEqual([]);
   });
+
+  // T002 S21 (ADR-011 decision 3): foreign keys are off only while the migrations run.
+  describe("foreign keys around the migrations", () => {
+    const code = (): string =>
+      read("src/data/database.ts")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\/\/.*$/gm, "");
+
+    it("RF-145: src/data/database.ts has one foreign_keys = OFF and one foreign_keys = ON, in the order journal_mode, OFF, migrate, ON", () => {
+      const text = code();
+      expect(text.match(/foreign_keys\s*=\s*OFF/gi) ?? []).toHaveLength(1);
+      expect(text.match(/foreign_keys\s*=\s*ON/gi) ?? []).toHaveLength(1);
+      const at = (pattern: RegExp): number => text.search(pattern);
+      const order = [
+        at(/journal_mode/i),
+        at(/foreign_keys\s*=\s*OFF/i),
+        at(/\bmigrate\(/),
+        at(/foreign_keys\s*=\s*ON/i),
+      ];
+      expect(order.every((index) => index >= 0)).toBe(true);
+      expect([...order].sort((a, b) => a - b)).toEqual(order);
+    });
+
+    it("RF-145: no foreign_key_check is in src/ (ADR-011 decision 3), and database.ts uses no console", () => {
+      const offenders = productionFiles("src").filter((file) =>
+        /foreign_key_check/i.test(read(file)),
+      );
+      expect(offenders).toEqual([]);
+      expect(code()).not.toMatch(/\bconsole\b/);
+    });
+  });
 });

@@ -3,6 +3,7 @@
 // schema.checks.test.ts.
 import { eq } from "drizzle-orm";
 import { callUpEntries, matches, players, teams } from "@/data/schema";
+import { deleteTeam } from "@/data/team-repository";
 import {
   CHECK_FAILED,
   FOREIGN_KEY_FAILED,
@@ -13,6 +14,7 @@ import {
   addTeam,
   counts,
   failureOf,
+  membershipCount,
   openDatabase,
   type Db,
 } from "../../tests/data/schema-fixtures";
@@ -54,15 +56,17 @@ describe("schema, cascades", () => {
       call_up_entries: 3,
       marks: 5,
     });
-    db.delete(teams).where(eq(teams.id, teamId)).run();
+    expect(membershipCount(db)).toBe(2);
+    deleteTeam(db, teamId);
     expect(counts(db)).toEqual(EMPTY);
+    expect(membershipCount(db)).toBe(0);
   });
 
   it("RF-016 RF-025: deleting a team leaves every row of the other team", () => {
     const db = openDatabase();
     const { teamId } = seedTeam(db, "Mini");
     seedTeam(db, "Other");
-    db.delete(teams).where(eq(teams.id, teamId)).run();
+    deleteTeam(db, teamId);
     expect(counts(db)).toEqual({
       teams: 1,
       players: 2,
@@ -70,6 +74,22 @@ describe("schema, cascades", () => {
       call_up_entries: 3,
       marks: 5,
     });
+    expect(membershipCount(db)).toBe(2);
+  });
+
+  it("RF-016 RF-025 RF-141: a raw delete of a team removes its memberships, matches, call-up entries and marks and leaves the player rows, which deleteTeam removes", () => {
+    const db = openDatabase();
+    const { teamId } = seedTeam(db, "Mini");
+    seedTeam(db, "Other");
+    db.delete(teams).where(eq(teams.id, teamId)).run();
+    expect(counts(db)).toEqual({
+      teams: 1,
+      players: 4,
+      matches: 2,
+      call_up_entries: 3,
+      marks: 5,
+    });
+    expect(membershipCount(db)).toBe(2);
   });
 
   it("RF-025: deleting one match removes its call-up and marks and leaves the other matches of the team", () => {
@@ -116,6 +136,7 @@ describe("schema, foreign keys and mark checks", () => {
     const db = openDatabase();
     expect(failureOf(() => addPlayer(db, 999))).toMatch(FOREIGN_KEY_FAILED);
     expect(counts(db).players).toBe(0);
+    expect(membershipCount(db)).toBe(0);
   });
 
   it("RF-025: a match for a team that does not exist is rejected", () => {

@@ -6,7 +6,7 @@ import {
   listPlayers,
   updatePlayer,
 } from "@/data/player-repository";
-import { players } from "@/data/schema";
+import { memberships, players } from "@/data/schema";
 import {
   createTeamWithPlayers,
   type ImportedTeamValues,
@@ -76,8 +76,16 @@ describe("team import repository, a received team", () => {
     });
     expect(listTeams(db)).toEqual([team]);
     expect(savedPlayers(db, team.id)).toEqual(inOrder(ALEVIN.players));
-    const rows = db.select().from(players).all();
-    expect(rows.map((row) => row.teamId)).toEqual(Array(11).fill(team.id));
+    const playerRows = db.select().from(players).orderBy(players.id).all();
+    const links = db
+      .select()
+      .from(memberships)
+      .orderBy(memberships.playerId)
+      .all();
+    expect(links.map((row) => row.teamId)).toEqual(Array(11).fill(team.id));
+    expect(links.map((row) => row.playerId)).toEqual(
+      playerRows.map((row) => row.id),
+    );
     expect(counts(db)).toEqual({
       teams: 1,
       players: 11,
@@ -202,6 +210,7 @@ describe("team import repository, a received team", () => {
       "call_up_entries",
       "marks",
       "matches",
+      "memberships",
       "players",
       "teams",
     ]);
@@ -221,7 +230,10 @@ describe("team import repository, a received team", () => {
 
     const firstRows = listPlayers(db, first.id);
     const renamed = listPlayers(db, second.id)[0];
-    updatePlayer(db, renamed?.id ?? 0, { name: "Otro", number: "99" });
+    updatePlayer(db, second.id, renamed?.id ?? 0, {
+      name: "Otro",
+      number: "99",
+    });
     createPlayer(db, { teamId: second.id, name: "Nuevo", number: "98" });
     expect(listPlayers(db, first.id)).toEqual(firstRows);
     expect(listPlayers(db, second.id)).toHaveLength(12);

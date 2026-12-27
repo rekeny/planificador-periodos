@@ -40,7 +40,7 @@ export function newSquad(): { db: AppDatabase; store: SquadStore } {
 /** Every write of that kind on that table fails, as a full device would make it fail (RF-085). */
 export function failWrites(
   db: AppDatabase,
-  table: "teams" | "players",
+  table: "teams" | "players" | "memberships",
   operation: "INSERT" | "UPDATE",
 ): void {
   db.run(
@@ -53,14 +53,17 @@ export function failWrites(
 
 export function allowWrites(
   db: AppDatabase,
-  table: "teams" | "players",
+  table: "teams" | "players" | "memberships",
   operation: "INSERT" | "UPDATE",
 ): void {
   db.run(sql.raw(`DROP TRIGGER fail_${operation}_${table}`));
 }
 
 /** Every read of the table throws from now on ("no such table"). */
-export function breakReads(db: AppDatabase, table: "teams" | "players"): void {
+export function breakReads(
+  db: AppDatabase,
+  table: "teams" | "players" | "memberships",
+): void {
   db.run(sql.raw(`ALTER TABLE ${table} RENAME TO broken_${table}`));
 }
 

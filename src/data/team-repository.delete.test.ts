@@ -11,7 +11,11 @@ import {
   getTeam,
   listTeams,
 } from "@/data/team-repository";
-import { counts, failureOf } from "../../tests/data/schema-fixtures";
+import {
+  counts,
+  failureOf,
+  membershipCount,
+} from "../../tests/data/schema-fixtures";
 import { entryOf, matchValues } from "../../tests/data/match-fixtures";
 import {
   allowDeletesOf,
@@ -93,6 +97,15 @@ describe("team repository, counting what a team holds", () => {
 describe("team repository, deleting a team", () => {
   it("RF-015 RF-021: deleting a team removes it, its players, matches, call-up entries and marks", () => {
     const { db, first, second } = openWithTwoTeams();
+    const held = rowsOfTeam(db, first.teamId);
+    expect(held.memberships).toEqual(
+      held.players.map((p) => ({
+        teamId: first.teamId,
+        playerId: p.id,
+        isActive: p.isActive,
+      })),
+    );
+    expect(held.memberships).toHaveLength(3);
     deleteTeam(db, first.teamId);
     expect(getTeam(db, first.teamId)).toBeUndefined();
     expect(listPlayers(db, first.teamId)).toEqual([]);
@@ -106,6 +119,7 @@ describe("team repository, deleting a team", () => {
       matches: [],
       entries: [],
       marks: [],
+      memberships: [],
     });
     expect(counts(db)).toEqual({
       teams: 1,
@@ -117,7 +131,7 @@ describe("team repository, deleting a team", () => {
     expect(listTeams(db).map((team) => team.id)).toEqual([second.teamId]);
   });
 
-  it("RF-015: nothing of another team changes, row by row, in all five tables", () => {
+  it("RF-015: nothing of another team changes, row by row, in all six tables", () => {
     const { db, first, second } = openWithTwoTeams();
     const before = rowsOfTeam(db, second.teamId);
     const grids = second.matchIds.map((id) => loadGridRecords(db, id));
@@ -174,13 +188,14 @@ describe("team repository, deleting a team", () => {
     expect(rowsOfTeam(db, second.teamId).players).toHaveLength(3);
   });
 
-  it("RF-015: after deleting a team it counts 0 and 0, and deleting both teams empties the five tables", () => {
+  it("RF-015: after deleting a team it counts 0 and 0, and deleting both teams empties the six tables", () => {
     const { db, first, second } = openWithTwoTeams();
     deleteTeam(db, first.teamId);
     expect(countTeamContents(db, first.teamId)).toEqual({
       players: 0,
       matches: 0,
     });
+    expect(membershipCount(db)).toBe(3);
     deleteTeam(db, second.teamId);
     expect(counts(db)).toEqual({
       teams: 0,
@@ -189,6 +204,7 @@ describe("team repository, deleting a team", () => {
       call_up_entries: 0,
       marks: 0,
     });
+    expect(membershipCount(db)).toBe(0);
   });
 
   it("RF-015: a team created after a deletion works and holds none of the old data", () => {
@@ -215,7 +231,14 @@ describe("team repository, deleting a team", () => {
 });
 
 describe("team repository, a failure halfway through a team deletion", () => {
-  it.each(["marks", "call_up_entries", "matches", "players", "teams"] as const)(
+  it.each([
+    "marks",
+    "call_up_entries",
+    "matches",
+    "memberships",
+    "players",
+    "teams",
+  ] as const)(
     "RF-015 RF-082: a failing delete of %s leaves the whole team, and every other team, as it was",
     (table) => {
       const { db, first, second } = openWithTwoTeams();

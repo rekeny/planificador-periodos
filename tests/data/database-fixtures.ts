@@ -24,55 +24,84 @@ export type Bundle = {
   migrations: Record<string, string>;
 };
 
-/** The bundle that ships with the app: the first migration only. */
+/** The bundle that ships with the app: every migration there is. */
 export const REAL_BUNDLE: Bundle = bundle;
 
-const LAST_MIGRATION_TIME = Math.max(
-  ...bundle.journal.entries.map((entry) => entry.when),
-);
+/** How many migrations the real bundle has: what `appliedMigrations()` reads after a first launch. */
+export const REAL_MIGRATION_COUNT = bundle.journal.entries.length;
 
-/** The real bundle plus one more migration: an `extra_notes` table. */
-export const BUNDLE_WITH_ONE_MORE: Bundle = {
-  journal: {
-    ...bundle.journal,
-    entries: [
-      ...bundle.journal.entries,
-      {
-        idx: bundle.journal.entries.length,
-        version: "6",
-        when: LAST_MIGRATION_TIME + 1000,
-        tag: "0001_extra_notes",
-        breakpoints: true,
-      },
-    ],
-  },
-  migrations: {
-    ...bundle.migrations,
-    m0001: "CREATE TABLE `extra_notes` (`id` integer PRIMARY KEY NOT NULL);",
-  },
-};
+/** A migration that creates a table: what a launch that has one migration more applies. */
+const EXTRA_NOTES_SQL =
+  "CREATE TABLE `extra_notes` (`id` integer PRIMARY KEY NOT NULL);";
 
 /** A migration that writes a table and then fails: nothing of it may stay. */
-export const BUNDLE_THAT_FAILS: Bundle = {
-  journal: {
-    ...bundle.journal,
-    entries: [
-      ...bundle.journal.entries,
-      {
-        idx: bundle.journal.entries.length,
-        version: "6",
-        when: LAST_MIGRATION_TIME + 1000,
-        tag: "0001_broken",
-        breakpoints: true,
-      },
-    ],
-  },
-  migrations: {
-    ...bundle.migrations,
-    m0001:
-      "CREATE TABLE `half_made` (`id` integer PRIMARY KEY NOT NULL);\n--> statement-breakpoint\nTHIS IS NOT SQL;",
-  },
-};
+const BROKEN_SQL =
+  "CREATE TABLE `half_made` (`id` integer PRIMARY KEY NOT NULL);\n--> statement-breakpoint\nTHIS IS NOT SQL;";
+
+function withExtraMigration(base: Bundle, name: string, text: string): Bundle {
+  const idx = base.journal.entries.length;
+  const lastTime = Math.max(...base.journal.entries.map((item) => item.when));
+  return {
+    journal: {
+      ...base.journal,
+      entries: [
+        ...base.journal.entries,
+        {
+          idx,
+          version: "6",
+          when: lastTime + 1000,
+          tag: `${String(idx).padStart(4, "0")}_${name}`,
+          breakpoints: true,
+        },
+      ],
+    },
+    migrations: {
+      ...base.migrations,
+      [`m${String(idx).padStart(4, "0")}`]: text,
+    },
+  };
+}
+
+/**
+ * The two bundles that add a migration to `base`: one that works and one that fails halfway. The
+ * extra migration always takes the next free index, so it comes after the last migration of the
+ * base and never replaces one, whatever their number.
+ */
+export function bundlesAfter(base: Bundle): {
+  withOneMore: Bundle;
+  thatFails: Bundle;
+} {
+  return {
+    withOneMore: withExtraMigration(base, "extra_notes", EXTRA_NOTES_SQL),
+    thatFails: withExtraMigration(base, "broken", BROKEN_SQL),
+  };
+}
+
+const AFTER_REAL = bundlesAfter(REAL_BUNDLE);
+
+/** The real bundle plus one more migration: an `extra_notes` table. */
+export const BUNDLE_WITH_ONE_MORE: Bundle = AFTER_REAL.withOneMore;
+
+/** The real bundle plus a migration that writes a table and then fails. */
+export const BUNDLE_THAT_FAILS: Bundle = AFTER_REAL.thatFails;
+
+/**
+ * `base` cut to its first migration (entry 0 and `m0000`): the app as it was before spec 004
+ * (RF-145). A launch with it creates the five tables of specs 001-003, and a later launch with the
+ * real bundle upgrades the file.
+ */
+export function firstSchemaOf(base: Bundle): Bundle {
+  const first = base.journal.entries.slice(0, 1);
+  return {
+    journal: { ...base.journal, entries: first },
+    migrations: Object.fromEntries(
+      Object.entries(base.migrations).filter(([key]) => key === "m0000"),
+    ),
+  };
+}
+
+/** The real bundle cut to its first migration. */
+export const BUNDLE_AT_FIRST_SCHEMA: Bundle = firstSchemaOf(REAL_BUNDLE);
 
 export type Launch = { data: DataModule; ready: ReadyModule };
 

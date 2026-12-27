@@ -68,7 +68,20 @@ describe("drizzle configuration and schema", () => {
     expect(script).toMatch(/&&/);
   });
 
-  it("RF-011 RF-082: src/data/schema.ts exports exactly the five tables of the plan", () => {
+  it("RF-011 RF-082: db:generate:custom runs drizzle-kit generate --custom and then the bundle script, and db:generate is as it was", () => {
+    const packageJson = JSON.parse(
+      readFileSync(join(ROOT, "package.json"), "utf8"),
+    ) as { scripts: Record<string, string> };
+
+    expect(packageJson.scripts["db:generate:custom"]).toBe(
+      "drizzle-kit generate --custom && node scripts/bundle-migrations.mjs",
+    );
+    expect(packageJson.scripts["db:generate"]).toBe(
+      "drizzle-kit generate && node scripts/bundle-migrations.mjs",
+    );
+  });
+
+  it("RF-011 RF-082: src/data/schema.ts exports exactly the six tables of the plan", () => {
     expect(existsSync(join(ROOT, "src/data/schema.ts"))).toBe(true);
     const schemaPath = join(ROOT, "src/data/schema");
     const schema = jest.requireActual<Record<string, unknown>>(schemaPath);
@@ -78,7 +91,14 @@ describe("drizzle configuration and schema", () => {
       .map((table) => getTableName(table));
 
     expect(names.sort()).toEqual(
-      ["call_up_entries", "marks", "matches", "players", "teams"].sort(),
+      [
+        "call_up_entries",
+        "marks",
+        "matches",
+        "memberships",
+        "players",
+        "teams",
+      ].sort(),
     );
   });
 });

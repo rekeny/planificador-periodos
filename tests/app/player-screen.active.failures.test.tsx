@@ -1,7 +1,8 @@
 // T076: a deactivation or a reactivation that cannot be saved (RF-022, RF-024, RF-085). The player
 // stays as it was, the dialog closes, `error.saveFailed` shows inside the screen's scroll container
 // and the screen stays open; once the device has space the same button works. The failure is real,
-// a SQLite trigger that makes every update of `players` fail. Same doubles as
+// a SQLite trigger that makes every update of `memberships` fail (since T009 the state of a player in a team
+// is written there and not in `players`). Same doubles as
 // player-screen.active.test.tsx.
 import { screen, testRouter, waitFor } from "expo-router/testing-library";
 
@@ -59,7 +60,7 @@ beforeEach(() => {
 describe("player screen, a failing deactivation (RF-085)", () => {
   it("RF-022 RF-085: the dialog closes, the screen shows the save error inside its scroll container, stays open and the player is still active", async () => {
     await openPlayerFromTeam(s.alevin, "Ana");
-    failWrites(s.db, "players", "UPDATE");
+    failWrites(s.db, "memberships", "UPDATE");
     await pressAction(DEACTIVATE);
     await press(DEACTIVATE);
     expect(dialogOpen()).toBe(false);
@@ -71,7 +72,7 @@ describe("player screen, a failing deactivation (RF-085)", () => {
 
   it("RF-022 RF-085: Back after the failure shows the team with Ana active, without «Desactivado» and without the message", async () => {
     await openPlayerFromTeam(s.alevin, "Ana");
-    failWrites(s.db, "players", "UPDATE");
+    failWrites(s.db, "memberships", "UPDATE");
     await pressAction(DEACTIVATE);
     await press(DEACTIVATE);
     await screen.findByText(SAVE_FAILED);
@@ -84,11 +85,11 @@ describe("player screen, a failing deactivation (RF-085)", () => {
 
   it("RF-022 RF-085: once the device has space, the same «Desactivar» and its confirmation deactivate the player and hide the message", async () => {
     await openPlayerFromTeam(s.alevin, "Ana");
-    failWrites(s.db, "players", "UPDATE");
+    failWrites(s.db, "memberships", "UPDATE");
     await pressAction(DEACTIVATE);
     await press(DEACTIVATE);
     await screen.findByText(SAVE_FAILED);
-    allowWrites(s.db, "players", "UPDATE");
+    allowWrites(s.db, "memberships", "UPDATE");
     await pressAction(DEACTIVATE);
     await press(DEACTIVATE);
     await expectOnTeam(s.alevin);
@@ -102,7 +103,7 @@ describe("player screen, a failing reactivation (RF-085)", () => {
   it("RF-024 RF-085: the screen shows the save error and stays open, the player is still deactivated and «Reactivar» is still there", async () => {
     deactivateDirectly(s.db, s.ana);
     await openPlayerFromTeam(s.alevin, "Ana");
-    failWrites(s.db, "players", "UPDATE");
+    failWrites(s.db, "memberships", "UPDATE");
     await pressAction(REACTIVATE);
     expect(inScroll().queryByText(SAVE_FAILED)).not.toBeNull();
     expect(screen).toHavePathname(`/teams/${s.alevin}/players/${s.ana}`);
@@ -114,10 +115,10 @@ describe("player screen, a failing reactivation (RF-085)", () => {
   it("RF-024 RF-085: once the device has space, «Reactivar» again reactivates the player and goes back", async () => {
     deactivateDirectly(s.db, s.ana);
     await openPlayerFromTeam(s.alevin, "Ana");
-    failWrites(s.db, "players", "UPDATE");
+    failWrites(s.db, "memberships", "UPDATE");
     await pressAction(REACTIVATE);
     await screen.findByText(SAVE_FAILED);
-    allowWrites(s.db, "players", "UPDATE");
+    allowWrites(s.db, "memberships", "UPDATE");
     await pressAction(REACTIVATE);
     await expectOnTeam(s.alevin);
     expect(savedRows(s.db, s.alevin)[1]?.isActive).toBe(true);

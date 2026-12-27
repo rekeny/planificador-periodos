@@ -66,7 +66,9 @@ export function playerIdOf(
 
 /** Deactivates a player behind the app's back, as a store on another run would. */
 export function deactivateDirectly(db: AppDatabase, playerId: number): void {
-  db.run(sql`UPDATE players SET is_active = 0 WHERE id = ${playerId}`);
+  db.run(
+    sql`UPDATE memberships SET is_active = 0 WHERE player_id = ${playerId}`,
+  );
 }
 
 /** Gives a player a number behind the app's back, to make two players share one. */

@@ -26,7 +26,7 @@ export function saveSharedTeam(db: AppDatabase, team: SharedTeam): number {
       name: p.name,
       number: p.number,
     });
-    if (!p.isActive) setPlayerActive(db, record.id, false);
+    if (!p.isActive) setPlayerActive(db, saved.id, record.id, false);
   }
   return saved.id;
 }

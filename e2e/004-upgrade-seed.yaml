@@ -1,0 +1,343 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-145 E-122 the app of main is filled with two teams, players, a deactivated one, a «00», two separate Juan 7 and a match with its marks, to be updated"
+---
+# Seed of the upgrade test of spec 004 (D1), for a phone in portrait. Run it on a Release build of the app of `main`,
+# the one of specs 001 to 003, and then install the build of the branch over it and run the check, without
+# uninstalling. Written WITHOUT running it: the first runs on the Mac may need adjustments, like the flows of
+# spec 003. Typed names have no accent and the number «00» is typed as digits. Back exists only on Android; on iOS
+# the header button is used, named after the previous screen. The app is stopped at the end so that the install
+# over it finds it closed.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Alevin A"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Alevin A.*"
+    timeout: 60000
+- tapOn: "Alevin A.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Juan"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "7"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Juan|.*, Juan.*"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Ana"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "3"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Ana|.*, Ana.*"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Bea"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "4"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Bea|.*, Bea.*"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Luis"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "00"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Luis|.*, Luis.*"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Eva"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "0"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Eva|.*, Eva.*"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Fran"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "6"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Fran|.*, Fran.*"
+    timeout: 60000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- tapOn: "Nuevo equipo"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Cadete B"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Cadete B.*"
+    timeout: 60000
+- tapOn: "Cadete B.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Juan"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "7"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Juan|.*, Juan.*"
+    timeout: 60000
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Carla"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "5"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Carla|.*, Carla.*"
+    timeout: 60000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Alevin A.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- tapOn: "Nuevo partido"
+- scrollUntilVisible:
+    element:
+      text: "Local"
+- tapOn:
+    text: "Local"
+    below: "Local"
+- inputText: "Tigres"
+- pressKey: Enter
+- tapOn:
+    text: "Visitante"
+    below: "Visitante"
+- inputText: "Rival"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- scrollUntilVisible:
+    element:
+      text: "Notas"
+- tapOn:
+    text: "Resultado final"
+    below: "Resultado final"
+    index: 0
+- inputText: "72"
+- runFlow: subflows/close-number-keyboard.yaml
+- scrollUntilVisible:
+    element:
+      text: "Notas"
+- tapOn:
+    text: "Resultado final"
+    below: "Resultado final"
+    index: 1
+- inputText: "65"
+- runFlow: subflows/close-number-keyboard.yaml
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Guardar"
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Convocatoria"
+    timeout: 20000
+- tapOn: "Juan, P1: casilla vacía"
+- assertVisible: "Juan, P1: X, titular"
+- tapOn: "Ana, P1: casilla vacía"
+- assertVisible: "Ana, P1: X, titular"
+- tapOn: "Bea, P1: casilla vacía"
+- assertVisible: "Bea, P1: X, titular"
+- tapOn: "Luis, P1: casilla vacía"
+- assertVisible: "Luis, P1: X, titular"
+- tapOn: "Eva, P1: casilla vacía"
+- assertVisible: "Eva, P1: X, titular"
+- tapOn: "Fran, P1: casilla vacía"
+- assertVisible: "¿Entra de cambio o es titular en lugar de otro?"
+- tapOn: "Entra de cambio"
+- assertVisible: "Fran, P1: X con círculo, entró de cambio"
+- tapOn: "Juan, P2: casilla vacía"
+- assertVisible: "Juan, P2: X, titular"
+- tapOn: "Ana, P2: casilla vacía"
+- assertVisible: "Ana, P2: X, titular"
+- tapOn: "Añadir prórroga"
+- assertVisible: "PR1"
+- swipe:
+    start: 90%, 50%
+    end: 30%, 50%
+- tapOn: "Ana, PR1: casilla vacía"
+- assertVisible: "Ana, PR1: X, titular"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Alevin A"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- tapOn: "Ana|.*, Ana.*"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 20000
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- eraseText
+- inputText: "Lola"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Lola|.*, Lola.*"
+    timeout: 60000
+- assertNotVisible: "Ana|.*, Ana.*"
+- tapOn: "Luis|.*, Luis.*"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Desactivar"
+- tapOn: "Desactivar"
+- extendedWaitUntil:
+    visible: "¿Desactivar a Luis?"
+    timeout: 60000
+- tapOn: "Desactivar"
+- extendedWaitUntil:
+    visible: ".*Desactivado.*"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: ".*Tigres – Rival.*"
+- assertVisible: ".*Tigres – Rival.*"
+- assertVisible: ".*72–65.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- assertVisible: "Alevin A.*"
+- assertVisible: "Cadete B.*"
+- tapOn: "Todos los partidos"
+- extendedWaitUntil:
+    visible: ".*Tigres.*"
+    timeout: 20000
+- assertVisible: ".*72–65.*"
+- stopApp

@@ -1,0 +1,347 @@
+appId: com.fernando.planificadorperiodos
+name: "RF-145 E-122 after the update every team, player and match is as before, the two Juan 7 stay separate, and a player can still be created and deactivated"
+---
+# Check of the upgrade test of spec 004 (D1), for a phone in portrait. Run it right after the seed, on the Release build
+# of the branch installed over the build of `main`, without uninstalling and without clearing the state: the first
+# start after the install is the one that migrates. It asserts what the seed made (a clean install fails at its
+# first assertion), starts the app a second time to see that nothing migrates again, and only then changes data:
+# it renames one of the two Juan 7, creates a player and deactivates another. Run it again only after the seed.
+# A player is always checked by number and name together. On the team screen the row is one element, «7, Juan», on iOS
+# and on Android (Android shows its texts as separate elements too, so a pattern that accepts the number or the name
+# alone checks only that half). In the grid number and name are loose texts: the number is looked for below the top of
+# the player's P1 cell, whose label has the name, and above the top of the next row's.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- assertNotVisible: "No se han podido abrir tus datos. No se ha borrado nada."
+- assertVisible: "Alevin A.*"
+- assertVisible: "Cadete B.*"
+- tapOn: "Todos los partidos"
+- extendedWaitUntil:
+    visible: ".*Tigres.*"
+    timeout: 20000
+- assertVisible: ".*72–65.*"
+- assertVisible: ".*Alevin A.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Cadete B.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- assertVisible: "7, Juan"
+- assertVisible: "5, Carla"
+- assertNotVisible: "Ana|.*, Ana.*"
+- assertNotVisible: "Lola|.*, Lola.*"
+- assertNotVisible: "Luis|.*, Luis.*"
+- assertVisible: "Todavía no hay partidos."
+- assertNotVisible: ".*Tigres.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Alevin A.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- assertVisible: "7, Juan"
+- assertVisible: "3, Lola"
+- assertNotVisible: "Ana|.*, Ana.*"
+- assertVisible: "4, Bea"
+- assertVisible: "00, Luis, Desactivado"
+- assertVisible: "0, Eva"
+- assertVisible: "6, Fran"
+- assertVisible: ".*Desactivado.*"
+- tapOn: "Luis|.*, Luis.*"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 20000
+- assertVisible: "Reactivar"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+# On iOS the player's screen is a sheet without a Back button: it is swiped down.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 12%
+          end: 50%, 90%
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: ".*Tigres – Rival.*"
+- assertVisible: ".*Tigres – Rival.*"
+- assertVisible: ".*72–65.*"
+- tapOn: ".*Tigres – Rival.*"
+- extendedWaitUntil:
+    visible: "Juan, P1: X, titular"
+    timeout: 20000
+- assertVisible: "Juan, P1: X, titular"
+- assertVisible: "Ana, P1: X, titular"
+- assertVisible: "Bea, P1: X, titular"
+- assertVisible: "Luis, P1: X, titular"
+- assertVisible: "Eva, P1: X, titular"
+- assertVisible: "Fran, P1: X con círculo, entró de cambio"
+- assertVisible: "Juan, P2: X, titular"
+- assertVisible: "Ana, P2: X, titular"
+- assertVisible: "Bea, P2: casilla vacía"
+- assertNotVisible: ".*Lola.*"
+- assertVisible:
+    text: "0"
+    below: "Eva, P1: X, titular"
+    above: "Luis, P1: X, titular"
+- assertVisible:
+    text: "00"
+    below: "Luis, P1: X, titular"
+    above: "Ana, P1: X, titular"
+- assertVisible:
+    text: "3"
+    below: "Ana, P1: X, titular"
+    above: "Bea, P1: X, titular"
+- assertVisible:
+    text: "4"
+    below: "Bea, P1: X, titular"
+    above: "Fran, P1: X con círculo, entró de cambio"
+- assertVisible:
+    text: "6"
+    below: "Fran, P1: X con círculo, entró de cambio"
+    above: "Juan, P1: X, titular"
+- assertVisible:
+    text: "7"
+    below: "Juan, P1: X, titular"
+    above: "Deshacer"
+- swipe:
+    start: 90%, 50%
+    end: 30%, 50%
+- assertVisible: "PR1"
+- assertVisible: "Ana, PR1: X, titular"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Alevin A"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- assertNotVisible: "No se han podido abrir tus datos. No se ha borrado nada."
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Alevin A.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- assertVisible: "7, Juan"
+- assertVisible: "3, Lola"
+- assertNotVisible: "Ana|.*, Ana.*"
+- assertVisible: "4, Bea"
+- assertVisible: "00, Luis, Desactivado"
+- assertVisible: "0, Eva"
+- assertVisible: "6, Fran"
+- assertVisible: ".*Desactivado.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Tigres – Rival.*"
+- tapOn: ".*Tigres – Rival.*"
+- extendedWaitUntil:
+    visible: "Ana, P1: X, titular"
+    timeout: 20000
+- assertNotVisible: ".*Lola.*"
+- assertVisible:
+    text: "0"
+    below: "Eva, P1: X, titular"
+    above: "Luis, P1: X, titular"
+- assertVisible:
+    text: "00"
+    below: "Luis, P1: X, titular"
+    above: "Ana, P1: X, titular"
+- assertVisible:
+    text: "3"
+    below: "Ana, P1: X, titular"
+    above: "Bea, P1: X, titular"
+- assertVisible:
+    text: "4"
+    below: "Bea, P1: X, titular"
+    above: "Fran, P1: X con círculo, entró de cambio"
+- assertVisible:
+    text: "6"
+    below: "Fran, P1: X con círculo, entró de cambio"
+    above: "Juan, P1: X, titular"
+- assertVisible:
+    text: "7"
+    below: "Juan, P1: X, titular"
+    above: "Deshacer"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Alevin A"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Cadete B.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- tapOn: "Juan|.*, Juan.*"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 20000
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- eraseText
+- inputText: "Pablo"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Pablo|.*, Pablo.*"
+    timeout: 60000
+- assertVisible: "7, Pablo"
+- assertNotVisible: "Juan|.*, Juan.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Equipos"
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Alevin A.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- assertVisible: "7, Juan"
+- assertNotVisible: "Pablo|.*, Pablo.*"
+- tapOn: "Fran|.*, Fran.*"
+- extendedWaitUntil:
+    visible: "Editar"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Desactivar"
+- tapOn: "Desactivar"
+- extendedWaitUntil:
+    visible: "¿Desactivar a Fran?"
+    timeout: 60000
+- tapOn: "Desactivar"
+- extendedWaitUntil:
+    visible: ".*Desactivado.*"
+    timeout: 60000
+- assertVisible:
+    text: ".*Desactivado.*"
+    index: 1
+- assertVisible: "6, Fran, Desactivado"
+- tapOn: "Nuevo jugador"
+- tapOn:
+    text: "Nombre"
+    below: "Nombre"
+- inputText: "Gema"
+- pressKey: Enter
+- runFlow: subflows/close-keyboard.yaml
+- tapOn:
+    text: "Dorsal"
+    below: "Dorsal"
+- inputText: "9"
+- tapOn: "Dorsal"
+- runFlow: subflows/close-keyboard.yaml
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Gema|.*, Gema.*"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: "Gema|.*, Gema.*"
+- assertVisible: "9, Gema"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Nuevo equipo"
+    timeout: 60000
+- tapOn: "Alevin A.*"
+- extendedWaitUntil:
+    visible: "Nuevo jugador"
+    timeout: 60000
+- assertVisible:
+    text: ".*Desactivado.*"
+    index: 1
+- assertVisible: "00, Luis, Desactivado"
+- assertVisible: "6, Fran, Desactivado"
+- scrollUntilVisible:
+    element:
+      text: "Gema|.*, Gema.*"
+- assertVisible: "9, Gema"

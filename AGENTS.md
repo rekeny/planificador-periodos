@@ -169,18 +169,19 @@ Codex checks during the review that the explanations match what was really done.
 
 ## Commands
 
-| Command                                                 | What for                                                                                                                                               |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run ios` / `npm run android`                       | Build and install the app on the simulator or emulator, and start the dev server                                                                       |
-| `npm start`                                             | Only the dev server, with the app already installed                                                                                                    |
-| `npm test`                                              | Tests                                                                                                                                                  |
-| `npm run test:coverage`                                 | Tests with coverage                                                                                                                                    |
-| `npm run test:mutation`                                 | Mutation testing of `src/domain/`                                                                                                                      |
-| `npm run verify`                                        | Full verification                                                                                                                                      |
-| `npm run typecheck` / `npm run lint` / `npm run format` | Single checks and formatting                                                                                                                           |
-| `npm run db:generate`                                   | After changing `src/data/schema.ts`: generate the migration with drizzle-kit and bundle it for the app. Migrations are never written or edited by hand |
-| `FORCE_MUTATION=1 npm run verify`                       | Full verification with mutation testing even if `src/domain/` did not change, as when closing a spec                                                   |
-| `maestro test e2e/<flow>.yaml`                          | One end-to-end flow on a Release build (see `e2e/README.md`)                                                                                           |
+| Command                                                 | What for                                                                                                                                                                                      |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run ios` / `npm run android`                       | Build and install the app on the simulator or emulator, and start the dev server                                                                                                              |
+| `npm start`                                             | Only the dev server, with the app already installed                                                                                                                                           |
+| `npm test`                                              | Tests                                                                                                                                                                                         |
+| `npm run test:coverage`                                 | Tests with coverage                                                                                                                                                                           |
+| `npm run test:mutation`                                 | Mutation testing of `src/domain/`                                                                                                                                                             |
+| `npm run verify`                                        | Full verification                                                                                                                                                                             |
+| `npm run typecheck` / `npm run lint` / `npm run format` | Single checks and formatting                                                                                                                                                                  |
+| `npm run db:generate`                                   | After changing `src/data/schema.ts`: generate the migration with drizzle-kit and bundle it for the app. Migrations are never edited, and only a data migration (next row) is written by hand  |
+| `npm run db:generate:custom`                            | Create an empty data migration, for rows that must move between tables, which drizzle-kit cannot know; it holds only `INSERT` and `UPDATE` statements (`docs/architecture.md`, "Conventions") |
+| `FORCE_MUTATION=1 npm run verify`                       | Full verification with mutation testing even if `src/domain/` did not change, as when closing a spec                                                                                          |
+| `maestro test e2e/<flow>.yaml`                          | One end-to-end flow on a Release build (see `e2e/README.md`)                                                                                                                                  |
 
 ## Expo
 

@@ -44,6 +44,7 @@ The reference is the OWASP MASVS standard for mobile apps. Since the app works o
 - [ ] A text read by the camera reaches only `decodeTeamCode`; it is never logged, stored, shown or put in a route; a code that is not valid is refused whole, never fixed.
 - [ ] A team leaves the device only on the share screen, opened only by «Compartir equipo»; `redirectSystemPath` never opens the share screen or the import screen from a link.
 - [ ] An import writes only from «Importar» or «Crear», once, in one transaction; after a failure the reader does not read again by itself.
+- [ ] A migration never deletes data: foreign keys are off only while the migrations run, a data migration holds only `INSERT` and `UPDATE` statements, no committed migration is edited (the frozen list), a migration that rebuilds a table is tested on a database shaped like the real one, and deleting a team leaves no player who is in no team.
 - [ ] Workflows with minimal permissions and pinned versions.
 - [ ] `npm audit` (fails only at high severity or above), OSV-Scanner, gitleaks and Semgrep green.
 

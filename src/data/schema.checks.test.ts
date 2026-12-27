@@ -8,9 +8,11 @@ import {
   addEntry,
   addMatch,
   addPlayer,
+  addPlayerWithoutState,
   addTeam,
   counts,
   failureOf,
+  membershipOf,
   migrateAgain,
   openDatabase,
   userTables,
@@ -20,11 +22,12 @@ const FORTY = "Ñandú «Águila» \"x\" 'y' 🏀 ".padEnd(40, "é").slice(0, 40
 const FIVE_HUNDRED = "Notas: ñ á é 🏀 \"x\" 'y'; ".repeat(30).slice(0, 500);
 
 describe("schema, fresh database", () => {
-  it("RF-016 RF-017 RF-025: a fresh database migrates and has the five tables", () => {
+  it("RF-016 RF-017 RF-025: a fresh database migrates and has the six tables", () => {
     expect(userTables(openDatabase())).toEqual([
       "call_up_entries",
       "marks",
       "matches",
+      "memberships",
       "players",
       "teams",
     ]);
@@ -34,7 +37,7 @@ describe("schema, fresh database", () => {
     const db = openDatabase();
     addTeam(db, { name: "Kept" });
     migrateAgain(db);
-    expect(userTables(db)).toHaveLength(5);
+    expect(userTables(db)).toHaveLength(6);
     expect(db.select().from(teams).all()).toMatchObject([{ name: "Kept" }]);
   });
 
@@ -153,14 +156,19 @@ describe("schema, defaults and optional columns", () => {
 
   it("RF-016: is_active is true by default and a player is stored with it", () => {
     const db = openDatabase();
-    addPlayer(db, addTeam(db));
-    expect(db.select().from(players).get()?.isActive).toBe(true);
+    const teamId = addTeam(db);
+    const playerId = addPlayer(db, teamId);
+    expect(membershipOf(db, teamId, playerId)?.isActive).toBe(true);
+    // The column's own default in the migrated database, not only the one of the schema.
+    const bare = addPlayerWithoutState(db, teamId);
+    expect(membershipOf(db, teamId, bare)?.isActive).toBe(true);
   });
 
   it("RF-016: a player stored as inactive stays inactive", () => {
     const db = openDatabase();
-    addPlayer(db, addTeam(db), { isActive: false });
-    expect(db.select().from(players).get()?.isActive).toBe(false);
+    const teamId = addTeam(db);
+    const playerId = addPlayer(db, teamId, { isActive: false });
+    expect(membershipOf(db, teamId, playerId)?.isActive).toBe(false);
   });
 
   it("RF-016 RF-025: a team with a null category and a match with a null time are stored", () => {

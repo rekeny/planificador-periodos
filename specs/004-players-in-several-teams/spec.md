@@ -1,6 +1,6 @@
 # Spec 004 · Players in several teams
 
-- **Status:** Approved <!-- Draft | Clarified | Approved | In progress | Closed -->
+- **Status:** In progress <!-- Draft | Clarified | Approved | In progress | Closed -->
 - **Level:** Large
 - **Date:** 2026-12-26
 - **Approved by:** Fernando, 2026-12-26 (chat, «Apruebo todo»), together with the plan, `tasks.md` and ADR-011; it also covers ADR-004's counters (RF-148, E-128, D146), no backup copy before D1 with the review of D1 before his iPhone, the T018 exception (rule 14 of `tasks.md`) and the RF-114 sentence on the order of players in the QR code

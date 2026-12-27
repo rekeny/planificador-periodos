@@ -10,6 +10,7 @@ export interface TeamRecord {
   readonly defaultFormat: number;
 }
 
+/** A player as one team sees them: the player's own columns plus the team's state (memberships). */
 export interface PlayerRecord {
   readonly id: number;
   readonly teamId: number;

@@ -1,7 +1,9 @@
 /// <reference types="node" />
 // Tests of the SQL that drizzle-kit generates from src/data/schema.ts (T027, RF-011 and RF-082):
-// the five tables, every column, check, key, index and cascade of the plan's table, read from the
-// SQL text, and the SQL run on an in-memory database. The generated files are read at run time.
+// the six tables, every column, check, key, index and cascade of the plan's table, and the SQL
+// run on an in-memory database. The tables are read from `sqlite_master` of a database that every
+// migration has run on (T003), because once a migration rebuilds a table the SQL files stop
+// describing it; the two tests that are about the files themselves still read them.
 import Database from "better-sqlite3";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,12 +12,17 @@ import {
   TABLES,
   columnsOf,
   constraintsOf,
+  expectCascade,
+  expectColumn,
+  expectIndex,
+  readSchema,
   readSql,
   squash,
-  squashedTable,
 } from "./migration-sql";
 
-const SQL = readSql();
+const FILE_SQL = readSql();
+const SCHEMA = readSchema();
+const SQL = SCHEMA.sql;
 
 // [table, column, type, "required" | "optional", default ("" when the plan states none)]
 const COLUMNS: [string, string, string, "required" | "optional", string][] = [
@@ -24,10 +31,8 @@ const COLUMNS: [string, string, string, "required" | "optional", string][] = [
   ["teams", "category", "text", "optional", ""],
   ["teams", "default_format", "integer", "required", ""],
   ["players", "id", "integer", "required", ""],
-  ["players", "team_id", "integer", "required", ""],
   ["players", "name", "text", "required", ""],
   ["players", "number", "text", "required", ""],
-  ["players", "is_active", "integer", "required", "(true|1)"],
   ["matches", "id", "integer", "required", ""],
   ["matches", "team_id", "integer", "required", ""],
   ["matches", "format", "integer", "required", ""],
@@ -48,6 +53,9 @@ const COLUMNS: [string, string, string, "required" | "optional", string][] = [
   ["marks", "column_kind", "text", "required", ""],
   ["marks", "column_number", "integer", "required", ""],
   ["marks", "mark", "text", "required", ""],
+  ["memberships", "team_id", "integer", "required", ""],
+  ["memberships", "player_id", "integer", "required", ""],
+  ["memberships", "is_active", "integer", "required", "(true|1)"],
 ];
 
 const CHECKS: [string, string, RegExp][] = [
@@ -71,42 +79,34 @@ const CHECKS: [string, string, RegExp][] = [
 
 // [table, foreign key column, referenced table]
 const FOREIGN_KEYS: [string, string, string][] = [
-  ["players", "team_id", "teams"],
   ["matches", "team_id", "teams"],
   ["call_up_entries", "match_id", "matches"],
   ["call_up_entries", "player_id", "players"],
   ["marks", "call_up_entry_id", "call_up_entries"],
+  ["memberships", "team_id", "teams"],
+  ["memberships", "player_id", "players"],
 ];
 
-const TABLES_WITH_ID = TABLES.filter((table) => table !== "marks");
+const TABLES_WITH_ID = TABLES.filter(
+  (table) => table !== "marks" && table !== "memberships",
+);
 
 const INDEXES: [string, string][] = [
   ["matches", "team_id"],
   ["matches", "date,time"],
+  ["memberships", "player_id"],
 ];
 
 describe("generated migration SQL, tables and columns", () => {
-  it("RF-011 RF-082: at least one .sql migration is generated and it creates exactly the five tables", () => {
-    const created = [...SQL.matchAll(/CREATE TABLE [`"]?(\w+)[`"]?/gi)].map(
-      (match) => match[1],
-    );
-
-    expect(created.sort()).toEqual([...TABLES].sort());
+  it("RF-011 RF-082: at least one .sql migration is generated and it creates exactly the six tables", () => {
+    expect(FILE_SQL).not.toBe("");
+    expect([...SCHEMA.tables].sort()).toEqual([...TABLES].sort());
   });
 
   it.each(COLUMNS)(
     "RF-011 RF-082: column %s.%s is of the planned type and nullability",
     (table, column, type, nullability, defaultValue) => {
-      const definition = columnsOf(SQL, table).get(column);
-
-      expect(definition).toBeDefined();
-      expect(definition).toMatch(new RegExp(`^${type}\\b`));
-      if (nullability === "required")
-        expect(definition).toMatch(/not null|primary key/);
-      else expect(definition).not.toMatch(/not null|primary key/);
-      if (defaultValue) {
-        expect(definition).toMatch(new RegExp(`default ${defaultValue}\\b`));
-      }
+      expectColumn(SQL, table, column, type, nullability, defaultValue);
     },
   );
 
@@ -129,6 +129,33 @@ describe("generated migration SQL, tables and columns", () => {
       expect.stringMatching(
         /^primarykey\(call_up_entry_id,column_kind,column_number\)$/,
       ),
+    );
+  });
+});
+
+describe("generated migration SQL, the table players after the contraction (T009)", () => {
+  it("RF-145: players has exactly the columns id, name and number: its team and state live in memberships", () => {
+    expect([...columnsOf(SQL, "players").keys()].sort()).toEqual([
+      "id",
+      "name",
+      "number",
+    ]);
+    expect(constraintsOf(SQL, "players")).toEqual([]);
+  });
+});
+
+describe("generated migration SQL, the table memberships (T006)", () => {
+  it("RF-131 RF-145: memberships has exactly the columns team_id, player_id and is_active, and no id", () => {
+    expect([...columnsOf(SQL, "memberships").keys()].sort()).toEqual([
+      "is_active",
+      "player_id",
+      "team_id",
+    ]);
+  });
+
+  it("RF-131 RF-145: the key of memberships is the pair (team_id, player_id), so a player is at most once in a team", () => {
+    expect(constraintsOf(SQL, "memberships")).toContainEqual(
+      "primarykey(team_id,player_id)",
     );
   });
 });
@@ -170,36 +197,28 @@ describe("generated migration SQL, checks, keys, indexes and cascades", () => {
   it.each(INDEXES)(
     "RF-011 RF-082: there is an index on %s (%s)",
     (table, columns) => {
-      expect(squash(SQL)).toMatch(
-        new RegExp(`createindex[^;]*on${table}\\(${columns}\\)`),
-      );
+      expectIndex(SQL, table, columns);
     },
   );
 
   it.each(FOREIGN_KEYS)(
     "RF-011 RF-082: the foreign key %s.%s to %s deletes with its parent",
     (table, column, parent) => {
-      const body = squashedTable(SQL, table);
-
-      expect(body).toMatch(
-        new RegExp(
-          `(foreignkey\\(${column}\\)|${column}[^,]*?)references${parent}\\(id\\)[^,]*?ondeletecascade`,
-        ),
-      );
+      expectCascade(SQL, table, column, parent);
     },
   );
 
-  it("RF-011 RF-082: no foreign key lacks ON DELETE CASCADE, and there are exactly five", () => {
+  it("RF-011 RF-082: no foreign key lacks ON DELETE CASCADE, and there are exactly six", () => {
     const squashed = squash(SQL);
 
-    expect(squashed.match(/references/g)).toHaveLength(5);
-    expect(squashed.match(/ondeletecascade/g)).toHaveLength(5);
+    expect(squashed.match(/references/g)).toHaveLength(6);
+    expect(squashed.match(/ondeletecascade/g)).toHaveLength(6);
   });
 });
 
 describe("generated migration SQL, run on a database", () => {
-  it("RF-011 RF-082: every migration runs on an empty in-memory database and leaves the five tables", () => {
-    const statements = SQL.split("--> statement-breakpoint");
+  it("RF-011 RF-082: every migration runs on an empty in-memory database and leaves the six tables", () => {
+    const statements = FILE_SQL.split("--> statement-breakpoint");
     const database = new Database(":memory:");
 
     for (const statement of statements) database.exec(statement);
@@ -211,7 +230,7 @@ describe("generated migration SQL, run on a database", () => {
       .all()
       .map((row) => (row as { name: string }).name);
     database.close();
-    expect(SQL).not.toBe("");
+    expect(FILE_SQL).not.toBe("");
     expect(tables.sort()).toEqual([...TABLES].sort());
   });
 
@@ -222,8 +241,8 @@ describe("generated migration SQL, run on a database", () => {
 
     expect(journal.entries.length).toBeGreaterThan(0);
     expect(journal.entries.every((item) => item.breakpoints)).toBe(true);
-    expect(SQL.split("--> statement-breakpoint").length).toBeGreaterThanOrEqual(
-      TABLES.length,
-    );
+    expect(
+      FILE_SQL.split("--> statement-breakpoint").length,
+    ).toBeGreaterThanOrEqual(TABLES.length);
   });
 });

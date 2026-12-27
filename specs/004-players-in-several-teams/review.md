@@ -266,3 +266,233 @@ Recomputed from the checkbox lines of `tasks.md`: every RF-131–RF-147 and ever
 ### Verdict (second pass)
 
 No blocking finding. The spec and the plan are ready for Fernando's approval once the Planner makes the two important edits, both in `tasks.md` and small: N-01 (name the four tests and the shape of `rowsOfTeam().players`) and N-02 (the T018 rule). The minor findings N-03 to N-08 are one-line additions; none changes the design, and Fernando can accept them as pending. A third review of the changed lines is not needed beyond the orchestrator reading them. The approval request should say in one line each: no copy of the data and the review before the iPhone (N-08), the T018 exception (N-02), the RF-114 sentence about the order of a code, and that the approval covers ADR-004's counters. Approval is not recorded here.
+
+## Verification · D1 (T012, scenario S1)
+
+`FORCE_MUTATION=1 scripts/verify.sh` on 2026-12-27, commit `29e8a2f` (D1 with `origin/main` `72eab77` merged), cloud session with `NODE_USE_ENV_PROXY=1`: **green, exit 0**. `src/domain/` is the same as on `main`, and the mutation score is 96.02 with 27 survivors.
+
+The Security audit and this run were made before the Maestro flows of T011, at Fernando's request to review the new code first. The Codex review and the Maestro output are still pending, so T012 stays open.
+
+The output of the run, without the colour codes, the Node proxy warnings, the progress lines, the list of tests and the detail of each mutant, and the list of approved OSV exceptions:
+
+```text
+▶ Route types
+Using src/app as the root directory for Expo Router.
+Generating: tsconfig.json
+
+▶ Types
+
+▶ Lint
+
+▶ Format
+Checking formatting...
+All matched files use Prettier code style!
+
+▶ Focused or skipped tests
+
+▶ Tracked files under .claude/worktrees
+
+▶ Tests and coverage
+
+=============================== Coverage summary ===============================
+Statements   : 99% ( 2491/2516 )
+Branches     : 96.46% ( 1199/1243 )
+Functions    : 98.86% ( 786/795 )
+Lines        : 99.24% ( 2231/2248 )
+================================================================================
+
+Test Suites: 587 passed, 587 total
+Tests:       7674 passed, 7674 total
+Snapshots:   0 total
+Time:        457.461 s
+Ran all test suites.
+
+▶ Traceability
+Traceability OK (6 specs checked).
+
+▶ Database schema and migrations
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/user/planificador-periodos/drizzle.config.ts'
+Everything's fine 🐶🔥
+
+▶ Expo Doctor
+Running 20 checks on your project...
+20/20 checks passed. No issues detected!
+
+▶ Mutation testing
+04:46:20 (30754) INFO ProjectReader Found 32 of 1339 file(s) to be mutated.
+04:46:20 (30754) INFO Instrumenter Instrumented 32 source file(s) with 1082 mutant(s)
+04:46:22 (30754) INFO ConcurrencyTokenProvider Creating 2 checker process(es) and 2 test runner process(es).
+04:46:35 (30754) INFO BroadcastReporter Detected that current console does not support the "progress" reporter, downgrading to "progress-append-only" reporter
+04:46:36 (30754) INFO DryRunExecutor Starting initial test run (jest test runner with "perTest" coverage analysis). This may take a while.
+04:46:56 (30754) INFO DryRunExecutor Initial test run succeeded. Ran 1836 tests in 20 seconds (net 9273 ms, overhead 10677 ms).
+
+[… list of tests and detail of each mutant left out …]
+
+Ran 62.69 tests per mutant on average.
+-------------------------|------------------|----------|-----------|------------|----------|----------|
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  96.02 |   96.02 |      624 |        27 |         27 |        0 |      404 |
+ bounded-flow.ts         |  86.57 |   86.57 |       45 |        13 |          9 |        0 |       25 |
+ call-up-range.ts        | 100.00 |  100.00 |        9 |         0 |          0 |        0 |        2 |
+ call-up.ts              | 100.00 |  100.00 |       31 |         0 |          0 |        0 |       13 |
+ cell-menu.ts            | 100.00 |  100.00 |       24 |         1 |          0 |        0 |       22 |
+ clear-grid.ts           | 100.00 |  100.00 |        7 |         0 |          0 |        0 |        5 |
+ column.ts               |  94.74 |   94.74 |       17 |         1 |          1 |        0 |       16 |
+ counter.ts              | 100.00 |  100.00 |       17 |         0 |          0 |        0 |        7 |
+ duplicate-numbers.ts    | 100.00 |  100.00 |       11 |         0 |          0 |        0 |        4 |
+ format-change.ts        | 100.00 |  100.00 |        6 |         0 |          0 |        0 |        3 |
+ format.ts               | 100.00 |  100.00 |        1 |         0 |          0 |        0 |        8 |
+ grid.ts                 | 100.00 |  100.00 |       21 |         1 |          0 |        0 |       12 |
+ imported-team-name.ts   | 100.00 |  100.00 |       23 |         7 |          0 |        0 |       10 |
+ legend.ts               | 100.00 |  100.00 |       12 |         0 |          0 |        0 |        8 |
+ marking.ts              |  89.80 |   89.80 |       44 |         0 |          5 |        0 |       39 |
+ match-date.ts           | 100.00 |  100.00 |        5 |         0 |          0 |        0 |        5 |
+ match-input.ts          | 100.00 |  100.00 |       40 |         0 |          0 |        0 |       20 |
+ match-order.ts          | 100.00 |  100.00 |       14 |         0 |          0 |        0 |       10 |
+ overtime.ts             |  94.44 |   94.44 |       17 |         0 |          1 |        0 |       11 |
+ period-warnings.ts      | 100.00 |  100.00 |        6 |         0 |          0 |        0 |        3 |
+ player-order.ts         |  92.86 |   92.86 |       13 |         0 |          1 |        0 |        3 |
+ qr-capacity.ts          | 100.00 |  100.00 |        3 |         1 |          0 |        0 |        1 |
+ rule-feasibility.ts     |  92.86 |   92.86 |       26 |         0 |          2 |        0 |       11 |
+ rule-window.ts          | 100.00 |  100.00 |       35 |         0 |          0 |        0 |       14 |
+ squad-validation.ts     | 100.00 |  100.00 |       30 |         0 |          0 |        0 |       17 |
+ team-code-decode.ts     | 100.00 |  100.00 |       41 |         0 |          0 |        0 |       15 |
+ team-code-validation.ts | 100.00 |  100.00 |       51 |         0 |          0 |        0 |       66 |
+ team-code.ts            | 100.00 |  100.00 |        8 |         0 |          0 |        0 |        5 |
+ team-order.ts           |    n/a |     n/a |        0 |         0 |          0 |        0 |        2 |
+ text-bytes.ts           | 100.00 |  100.00 |        5 |         1 |          0 |        0 |        5 |
+ undo.ts                 |  88.73 |   88.73 |       61 |         2 |          8 |        0 |       37 |
+ warnings.ts             | 100.00 |  100.00 |        1 |         0 |          0 |        0 |        5 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+05:05:16 (30754) INFO MutationTestReportHelper Final mutation score of 96.02 is greater than or equal to break threshold 80
+05:05:16 (30754) INFO HtmlReporter Your report can be found at: file:///home/user/planificador-periodos/reports/mutation/index.html
+05:05:16 (30754) INFO MutationTestExecutor Done in 18 minutes and 56 seconds.
+
+▶ Dependencies
+npm audit: no unapproved high or critical advisories.
+Starting filesystem walk for root: /
+Scanned /home/user/planificador-periodos/package-lock.json file and found 1295 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 455.33757ms elapsed, 455.337719ms wall time
+Loaded filter from: /home/user/planificador-periodos/osv-scanner.toml
+Filtered 21 vulnerabilities from output
+
+No issues found
+
+▶ Secrets
+5:05AM INF 387 commits scanned.
+5:05AM INF scanned ~32491220 bytes (32.49 MB) in 1.23s
+5:05AM INF no leaks found
+
+▶ Static analysis
+
+✔ All checks passed
+```
+
+## Security · D1 (T012, phase 8, scenarios S4 and S5)
+
+Security audit, 2026-12-27, of commit `29e8a2f` on `claude/adoring-volta-h6xzoq` against `origin/main` (`72eab77`). The local `main` is 141 commits behind `origin/main` (SEC-004-01), so every "against `main`" below means against `origin/main`.
+
+**Verdict: no blocking and no important finding.** One minor finding, about the base of the review, not about the code.
+
+### D1 items of `plan.md`, "Security" (S4)
+
+| Item                                                                                                                                                                                                                              | Result                                                    | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every row of `teams`, `players` (name and number), `matches`, `call_up_entries` and `marks` of a real-shaped database is the same after the upgrade, `PRAGMA foreign_key_check` is empty, and foreign keys are on in the open app | Pass, on SQLite through `better-sqlite3`; not on a device | `migration-memberships*.test.ts` pass, on the test database and through `openAppDatabase` with two launches, with random data, a failure halfway and the negative control. An independent script of the audit (its own seed, drizzle's migrator, the real migration folder) gave the five tables equal, 30 memberships equal to the old team and state, an empty `foreign_key_check` and foreign keys on; with them on during the migration it lost all 15 call-up entries, all 15 marks and the memberships. |
+| A team deletion leaves no player without a membership, and never deletes a player who is in another team or their call-up entries in that team's matches                                                                          | Pass                                                      | `deleteTeam` reads the team's player IDs, deletes the team and deletes, among those IDs, the players with no membership left, all in one `db.transaction` with bound parameters. `team-repository.shared*.test.ts` and `team-repository.delete*.test.ts` pass, the random-data property included.                                                                                                                                                                                                             |
+| The frozen list and the data-migration test are green, and the data migration holds only its `INSERT … SELECT`                                                                                                                    | Pass                                                      | `migrations-frozen.test.ts`, `data-migrations.test.ts` and `migrations-files.test.ts` (`bundle.ts`, what the device runs, equals the `.sql` files) pass. `0002_abnormal_siren.sql` is the header, the marker and one `INSERT INTO … SELECT`. The four `sha256sum` values equal the frozen list, no line of the list was ever removed or changed, and no migration file was touched after the commit that added it.                                                                                            |
+
+### New item of `docs/security.md`, ADR-011 decision 4 (S5)
+
+"A migration never deletes data": **Pass**.
+
+- Foreign keys are off only while the migrations run. `openAppDatabase` runs `journal_mode = WAL`, `foreign_keys = OFF`, `migrate`, `foreign_keys = ON`, and publishes the database only after the last one. A throw at any step, the last pragma included, closes the connection (`database.foreign-keys.test.ts`). No other code in `src/` changes the pragma; the two `PRAGMA foreign_keys` lines inside `0003` do nothing inside the migrator's transaction (`BEGIN` … `COMMIT` or `ROLLBACK`, read in the installed `drizzle-orm` 0.45.4).
+- The data migration holds only its `INSERT`.
+- No committed migration is edited: `0000` is unchanged from `main` and the frozen list matches.
+- The migration that rebuilds a table (`0003`) is tested on a database shaped like the real one. It copies `id`, `name` and `number` before it drops the old table, and `0002` has copied `team_id` and `is_active` before that. The foreign keys of `call_up_entries` and `memberships` still point to `players`, with their cascades.
+- Deleting a team leaves no player who is in no team (above).
+
+### No new call, dependency, permission or log (S5)
+
+| Check                                                                               | Result                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Network calls                                                                       | None added. No `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or URL in the added lines of `src/`, or anywhere in non-test `src/`.                                                                                                                                                                                                   |
+| `console` and other logs                                                            | None in non-test `src/`, and no comment that disables a rule.                                                                                                                                                                                                                                                                               |
+| Dependencies                                                                        | None. `package-lock.json` is unchanged, and `package.json` differs by one script, `db:generate:custom` (drizzle-kit, already a development dependency, and the bundle script). The new tests import only packages already there and Node built-ins.                                                                                         |
+| Permissions and native configuration                                                | `git diff` of `app.json`, `app.config.js`, `plugins/` and `eas.json` is empty.                                                                                                                                                                                                                                                              |
+| Workflows, scripts, `osv-scanner.toml`, ESLint and Jest configuration               | Unchanged.                                                                                                                                                                                                                                                                                                                                  |
+| Routes, links, interface and domain (`src/app`, `src/ui`, `src/i18n`, `src/domain`) | Unchanged.                                                                                                                                                                                                                                                                                                                                  |
+| Database file (SEC-T026-3)                                                          | `openDatabaseSync("planificador.db", { useNewConnection: true })`, same name as on `main` and no `directory` argument, so it stays in `Documents/SQLite`; `with-backup-exclusion.js` and the version of `expo-sqlite` are unchanged. `database.test.ts` asserts the missing argument. No `ATTACH`, `VACUUM INTO` or other copy of the data. |
+| Children's data in the repository                                                   | The names in the new fixtures and Maestro flows are made up. `review.md` of this spec must get counts only, as T013 says.                                                                                                                                                                                                                   |
+
+### "Audit of each change", the other items
+
+- Met and touched by D1: queries only through Drizzle with bound parameters (no new `sql` template in non-test `src/`; `execSync` runs fixed pragmas only); `useNewConnection: true`; `better-sqlite3` imported only from `tests/`; an import still writes in one transaction, now one player and one membership at a time, with parameters.
+- Met, and D1 does not touch them (confirmed by the unchanged files): `android.allowBackup: false`, the backup-exclusion plugin listed once, the six blocked permissions, the plain `app.config.js`, the camera configuration and its plugins, the camera and QR import rules, route parameters and links, deletions only from a confirm button, no `zustand/middleware`, workflow permissions and pinned versions.
+- Not checked again: the items that need a prebuild or a Gradle build (the Android manifest and its backup XML, `AppDelegate.swift`, `Info.plist`, the APK). Their inputs (`app.json`, `app.config.js`, `plugins/`, `package-lock.json`) are the same as on `main`.
+
+### Scanners
+
+Run on 2026-12-27, as `scripts/verify.sh` calls them: `npm audit --omit=dev` with `check-npm-audit.mjs`, no unapproved high or critical advisory; `osv-scanner`, "No issues found" (21 filtered by the approved exceptions, none added); `gitleaks git`, 387 commits, no leaks; `semgrep` (`p/typescript`, `p/react`, `p/secrets` on `src` and `scripts`), exit 0 with no finding.
+
+Tests run by the audit: 27 suites, 239 tests, all passed (`npx jest … --runInBand --coverage=false` on the migration, database, schema and team-deletion files). `scripts/verify.sh` and the whole suite were not run by this role.
+
+### Findings
+
+| ID         | Severity | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Status |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| SEC-004-01 | Minor    | The local `main` (`03ffeea`) is 141 commits behind `origin/main` (`72eab77`). `scripts/review.sh` takes `main` as its base by default, and T012 (S5, S7) checks with `git diff main`: against the old ref the diff also holds spec 003 and later small changes, so `app.json` and `plugins/` do not show as unchanged, Codex may review far more than D1 and the list of changed tests of S7 comes out wrong. Update the local `main`, or pass `origin/main` as the base, and check which base `codex-review.md` records. No code change. Fixed on 2026-12-27: the local `main` was updated to `72eab77`, and the Codex review takes `origin/main` as its base. | Fixed  |
+
+### Not verified
+
+- Nothing ran on a device, a simulator or an emulator. The migration and the pragmas were exercised with `better-sqlite3`, not with the SQLite of `expo-sqlite`. That is what T011 and T013 show.
+- T011 is not ticked and this file has no Maestro output of it (its commit says "not yet run"). The plan counts on that upgrade over the build of `main` before the install on the iPhone, and S2 of T012 asks for it.
+
+## Codex review · D1 (T012, phase 8, scenario S3)
+
+Run on 2026-12-27 06:22 with `scripts/review.sh specs/004-players-in-several-teams origin/main`, on commit `c246eaf` of `claude/adoring-volta-h6xzoq`. The full output is in [codex-review.md](codex-review.md), which records `origin/main` as its base (SEC-004-01).
+
+**Verdict: no blocking finding.** One important and one minor finding, both about tests, not about the app's code. Both were fixed on 2026-12-27, approved by Fernando (below).
+
+| ID       | Severity  | Finding                                                                                                                                                                                                                                                                                                              | Proposed fix                                                                                                                                                                    | Status |
+| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| F-004-01 | Important | The upgrade check can miss corrupted player data (`e2e/004-upgrade-check.yaml:42`). `"5\|.*5, Carla.*"` accepts the lone Android text `5`, so Carla's name is never checked. Bea's and Fran's assertions check the name and not the number. This falls short of T011 S2, "each team's players with number and name". | Assert each seeded player's name and number together, in their row, on both platforms; update `upgrade-flow.ts`; add negative controls for a changed name and a changed number. | Fixed  |
+| F-004-02 | Minor     | `RF-016: is_active is true by default` (`src/data/schema.checks.test.ts:156`) now passes whatever the schema's default is, because the fixture `addPlayer` always supplies `isActive` (`tests/data/schema-fixtures.ts:85`). Other schema checks still cover the default.                                             | Leave `isActive` out of the fixture's insert when the caller does not give it, or insert the membership without that column in this test.                                       | Fixed  |
+
+| Category of the review                         | Result                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| Requirements, examples and scope               | No other finding. The requirements of D2 are still pending, as planned. |
+| Constitution, layers, conventions and glossary | No finding                                                              |
+| Tests kept and effective                       | F-004-01 and F-004-02. No deleted or skipped test.                      |
+| Security                                       | No finding                                                              |
+| Explanations and reports                       | No finding in the reports there are. `summary.md` is T014's.            |
+| Simplicity, clarity and efficiency             | No finding                                                              |
+
+Codex's sandbox is read-only, so Jest did not run in this review; the test run is in "Verification · D1".
+
+**The explanations of `plan.md` against what was done.** They match for D1 in behaviour and in production code: three migrations (two generated, one data migration), the files of `src/` and `package.json` that "Files of D1" names, `call-up-repository.ts` unchanged, and nothing changed in `src/app`, `src/ui`, `src/i18n` or `src/domain`. The list of test files in "Files of D1" is incomplete: the branch has more test files and helpers than it names. Most are named in `tasks.md`; these five are in neither: `src/data/database.source.test.ts`, `src/state/squad-store.squad.failures.test.ts`, `tests/data/memberships-upgrade.ts`, `tests/data/migration-memberships.boundaries.test.ts` and `tests/data/migration-memberships.files.test.ts`. The upgrade on the simulator and the emulator that "To check it" describes (T011) has not run yet.
+
+**Fixes (2026-12-27, approved by Fernando: «Corrige los dos»).** Tests only, no production code. Written by the Test designer role.
+
+- **F-004-01:** the check asserts each seeded player's number and name together, on the team screen by the row's exact label and in the grid by position under the player's P1 cell. `tests/e2e/004-upgrade.rows.test.ts` holds the negative controls (changed number, changed name, the old pattern). The same commit changes one iOS step: the player's screen is a sheet without a Back button, so the flow now swipes it down.
+- **F-004-02:** `addPlayer` no longer supplies `isActive`, and the test also inserts a membership without the column.
+- **Verification:** `scripts/verify.sh` green on the fixed code: 588 suites and 7684 tests passed, Expo Doctor 20/20, no new advisory, leak or static-analysis finding. Mutation testing skipped (no domain change).
+- **Maestro, partial:** the Test designer reports that the seed and the check passed on an iPhone 17 simulator and an API 37 emulator, with Release apps already installed there, of an unrecorded commit. This is not T011: nothing was installed over the build of `main`. The Android run was before the iOS swipe edit, which touches no Android step.
+- **Not reviewed:** Codex has not reviewed these two commits.
+
+### Second run, on the fixes
+
+Run on 2026-12-27 08:36 on commit `b0fc0da`, against `origin/main`, asked for by Fernando («lanza otra vez la revision»). [codex-review.md](codex-review.md) now holds this run; the first one is in commit `443c029`.
+
+**Verdict: no blocking and no important finding.** F-004-01 and F-004-02 are addressed. This replaces "Codex has not reviewed these two commits" above.
+
+| ID       | Severity | Finding                                                                                                                                                                                                                      | Proposed fix                                                                                                                                    | Status |
+| -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| F-004-03 | Minor    | The list of changed tests is incomplete (`specs/004-players-in-several-teams/plan.md:19`): `src/state/squad-store.squad.failures.test.ts`, whose injected failure moved from `players` to `memberships`, is in neither list. | Name the file and its two tests in T009's report in `tasks.md`, with the reason for the change, and add the other omitted helpers listed above. | Fixed  |
+
+No other finding in any category. Jest did not run (read-only sandbox). The upgrade of T011 and the device check of T013 are still pending.
+
+**Fix of F-004-03 (2026-12-27, approved by Fernando: «Corrige F-004-03»).** Documentation only: the five files are named in the entries of T002, T006 and T009 in `tasks.md`. `plan.md` is left as approved.

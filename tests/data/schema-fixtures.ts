@@ -4,10 +4,17 @@
 // breaking `tsc`. Expected API of that helper:
 //   createTestDatabase(): AppDatabase   a new in-memory database, migrated, foreign keys on
 //   migrateTestDatabase(db): void       runs the migrations again on an already migrated database
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type * as schema from "@/data/schema";
-import { callUpEntries, marks, matches, players, teams } from "@/data/schema";
+import {
+  callUpEntries,
+  marks,
+  matches,
+  memberships,
+  players,
+  teams,
+} from "@/data/schema";
 
 // The same type as `AppDatabase` of src/data/database-types.ts (that file is T028's too).
 export type Db = BaseSQLiteDatabase<"sync", unknown, typeof schema>;
@@ -66,16 +73,39 @@ export function addTeam(
     .get().id;
 }
 
+/**
+ * A player and their membership in the team, in one transaction. Since T009 `players` holds only the
+ * ID, name and number; the team and the state live in the membership (RF-131, RF-133).
+ */
 export function addPlayer(
   db: Db,
   teamId: number,
-  values: Partial<typeof players.$inferInsert> = {},
+  values: { name?: string; number?: string; isActive?: boolean } = {},
 ): number {
-  return db
+  // No default here: without `isActive` the insert takes the one of the schema.
+  const { isActive, name = "Juan", number = "7" } = values;
+  return db.transaction((tx) => {
+    const { id } = tx
+      .insert(players)
+      .values({ name, number })
+      .returning({ id: players.id })
+      .get();
+    tx.insert(memberships).values({ teamId, playerId: id, isActive }).run();
+    return id;
+  });
+}
+
+/** A player whose membership is written without naming `is_active`: the database's default sets it. */
+export function addPlayerWithoutState(db: Db, teamId: number): number {
+  const { id } = db
     .insert(players)
-    .values({ teamId, name: "Juan", number: "7", ...values })
+    .values({ name: "Ana", number: "8" })
     .returning({ id: players.id })
-    .get().id;
+    .get();
+  db.run(
+    sql`insert into memberships (team_id, player_id) values (${teamId}, ${id})`,
+  );
+  return id;
 }
 
 export function addMatch(
@@ -142,6 +172,32 @@ export function counts(db: Db): Record<(typeof TABLE_NAMES)[number], number> {
     call_up_entries: db.select().from(callUpEntries).all().length,
     marks: db.select().from(marks).all().length,
   };
+}
+
+/**
+ * The number of rows of `memberships` (T006, RF-131). Read with raw SQL, so `counts` keeps its five
+ * tables and the literal counts of spec 001 keep their meaning.
+ */
+export function membershipCount(db: Db): number {
+  return (
+    db.all<{ n: number }>(sql`select count(*) as n from memberships`)[0]?.n ??
+    -1
+  );
+}
+
+/** The membership of a player in a team, picked by both IDs, or `undefined` (RF-131, RF-133). */
+export function membershipOf(
+  db: Db,
+  teamId: number,
+  playerId: number,
+): typeof memberships.$inferSelect | undefined {
+  return db
+    .select()
+    .from(memberships)
+    .where(
+      and(eq(memberships.teamId, teamId), eq(memberships.playerId, playerId)),
+    )
+    .get();
 }
 
 export function userTables(db: Db): string[] {

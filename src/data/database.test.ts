@@ -6,9 +6,11 @@ import { sql } from "drizzle-orm";
 import { teams } from "@/data/schema";
 import {
   BUNDLE_WITH_ONE_MORE,
+  REAL_MIGRATION_COUNT,
   launchApp,
 } from "../../tests/data/database-fixtures";
 import { sqliteDouble } from "../../tests/data/expo-sqlite-double";
+import { pragmaOrderProblems } from "../../tests/data/pragma-order";
 import {
   FOREIGN_KEY_FAILED,
   addPlayer,
@@ -22,7 +24,14 @@ jest.mock("expo-sqlite", () =>
   jest.requireActual("../../tests/data/expo-sqlite-double"),
 );
 
-const FIVE_TABLES = ["call_up_entries", "marks", "matches", "players", "teams"];
+const SIX_TABLES = [
+  "call_up_entries",
+  "marks",
+  "matches",
+  "memberships",
+  "players",
+  "teams",
+];
 
 beforeEach(() => sqliteDouble.reset());
 
@@ -38,13 +47,13 @@ describe("database, opening", () => {
     expect(sqliteDouble.openCalls()).toHaveLength(0);
   });
 
-  it("RF-011 RF-082: the first launch opens one file and creates the five tables", async () => {
+  it("RF-011 RF-082: the first launch opens one file and creates the six tables", async () => {
     const { data } = launchApp();
     await data.openAppDatabase();
     expect(sqliteDouble.openCalls()).toHaveLength(1);
-    expect(userTables(data.getDatabase())).toEqual(FIVE_TABLES);
-    expect(sqliteDouble.tablesOnDisk()).toEqual(FIVE_TABLES);
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(userTables(data.getDatabase())).toEqual(SIX_TABLES);
+    expect(sqliteDouble.tablesOnDisk()).toEqual(SIX_TABLES);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
   });
 
   it("RF-011 RF-082: the database it gives reads and writes", async () => {
@@ -84,13 +93,34 @@ describe("database, how the file is opened", () => {
     await data.openAppDatabase();
     const db = data.getDatabase();
     expect(db.all(sql`pragma foreign_keys`)).toEqual([{ foreign_keys: 1 }]);
+    db.run(
+      sql`insert into teams (id, name, default_format) values (1, 'A', 6)`,
+    );
+    db.run(sql`insert into players (id, name, number) values (1, 'Ana', '7')`);
+    // A valid membership is accepted first, so the two refusals below are not typos.
+    db.run(
+      sql`insert into memberships (team_id, player_id, is_active) values (1, 1, 1)`,
+    );
+    db.run(
+      sql`insert into teams (id, name, default_format) values (2, 'B', 6)`,
+    );
     expect(
       failureOf(() =>
         db.run(
-          sql`insert into players (team_id, name, number) values (99, 'Ana', '7')`,
+          sql`insert into memberships (team_id, player_id, is_active) values (99, 1, 1)`,
         ),
       ),
     ).toMatch(FOREIGN_KEY_FAILED);
+    expect(
+      failureOf(() =>
+        db.run(
+          sql`insert into memberships (team_id, player_id, is_active) values (2, 99, 1)`,
+        ),
+      ),
+    ).toMatch(FOREIGN_KEY_FAILED);
+    expect(
+      db.all(sql`select team_id, player_id from memberships order by team_id`),
+    ).toEqual([{ team_id: 1, player_id: 1 }]);
   });
 
   it("RF-011 RF-082: the journal mode is WAL", async () => {
@@ -101,25 +131,15 @@ describe("database, how the file is opened", () => {
     ]);
   });
 
+  // T002 (rule 4): the name and IDs are kept. The old test required `foreign_keys = on` before the
+  // first `create table`, which ADR-011 decision 3 inverts: the migrations run with foreign keys
+  // off. It now checks four orders on the recorded statements (WAL before the first CREATE; OFF
+  // before BEGIN and before the first CREATE; ON after COMMIT; ON the last foreign keys statement),
+  // by one function whose own tests are in database.foreign-keys.test.ts (S4).
   it("RF-011 RF-082: both pragmas are set before the migrations run", async () => {
     const { data } = launchApp();
     await data.openAppDatabase();
-    const statements = sqliteDouble
-      .statements()
-      .map((text) => text.toLowerCase());
-    const firstCreate = statements.findIndex((text) =>
-      text.includes("create table"),
-    );
-    const foreignKeys = statements.findIndex((text) =>
-      /pragma\s+foreign_keys\s*=\s*on/.test(text),
-    );
-    const wal = statements.findIndex((text) =>
-      /pragma\s+journal_mode\s*=\s*wal/.test(text),
-    );
-    expect(foreignKeys).toBeGreaterThanOrEqual(0);
-    expect(wal).toBeGreaterThanOrEqual(0);
-    expect(foreignKeys).toBeLessThan(firstCreate);
-    expect(wal).toBeLessThan(firstCreate);
+    expect(pragmaOrderProblems(sqliteDouble.statements())).toEqual([]);
   });
 });
 
@@ -134,7 +154,7 @@ describe("database, second launch", () => {
     await second.data.openAppDatabase();
     const later = sqliteDouble.statements().slice(before).join("\n");
     expect(sqliteDouble.openCalls()).toHaveLength(2);
-    expect(sqliteDouble.appliedMigrations()).toBe(1);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT);
     expect(later).not.toMatch(/create table `?teams/i);
     expect(later).not.toMatch(/insert into "__drizzle_migrations"/i);
     expect(counts(second.data.getDatabase()).teams).toBe(1);
@@ -147,9 +167,9 @@ describe("database, second launch", () => {
 
     const second = launchApp(BUNDLE_WITH_ONE_MORE);
     await second.data.openAppDatabase();
-    expect(sqliteDouble.appliedMigrations()).toBe(2);
+    expect(sqliteDouble.appliedMigrations()).toBe(REAL_MIGRATION_COUNT + 1);
     expect(sqliteDouble.tablesOnDisk()).toEqual(
-      [...FIVE_TABLES, "extra_notes"].sort(),
+      [...SIX_TABLES, "extra_notes"].sort(),
     );
     expect(counts(second.data.getDatabase())).toMatchObject({
       teams: 1,
