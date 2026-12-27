@@ -1,6 +1,7 @@
 /// <reference types="node" />
-// T007 (S20): the three repositories that write a player write their membership with Drizzle and
-// parameters only, inside `db.transaction`, and log nothing. They are read as text, with the
+// T007 (S20), kept true by T009 (`setPlayerActive` no longer writes `players`): the three
+// repositories that write a player write their membership with Drizzle and parameters only, inside
+// `db.transaction`, and log nothing. They are read as text, with the
 // comments taken out.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,11 +40,11 @@ describe("repositories that write a player, their source", () => {
     },
   );
 
-  it("RF-082 RF-133: setPlayerActive writes memberships as well as players, in one db.transaction", () => {
+  it("RF-082 RF-133: setPlayerActive writes the membership only, and not players, in one db.transaction", () => {
     const source = read("player-repository.ts");
     const body = source.slice(source.indexOf("function setPlayerActive"));
     expect(body).toMatch(/\.transaction\(/);
     expect(body).toMatch(/\.update\(memberships\)/);
-    expect(body).toMatch(/\.update\(players\)/);
+    expect(body).not.toMatch(/\.update\(players\)/);
   });
 });

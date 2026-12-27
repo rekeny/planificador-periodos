@@ -1,7 +1,7 @@
-// T008, S10: the reads moved. `players.team_id` and `players.is_active` still exist until T009, so
-// a read that still looked at them would pass every other test. Here they are made to lie: each
-// player's `team_id` moves to the other team and their `is_active` flips, with the memberships
-// untouched, and every read and write must still answer from the memberships (RF-131, RF-133).
+// T008, S10, kept true by T009: the reads come from the memberships. Until T009 the old columns
+// `players.team_id` and `players.is_active` could be made to lie, to show that no read looked at
+// them; T009 drops them, so what is left to show is that they are gone and that every read and write
+// still answers from the memberships (RF-131, RF-133). The file keeps its name for the history.
 import { sql } from "drizzle-orm";
 import {
   createPlayer,
@@ -10,33 +10,48 @@ import {
   updatePlayer,
 } from "@/data/player-repository";
 import { countTeamContents } from "@/data/team-repository";
-import {
-  poisonOldColumns,
-  shareWith,
-  twoTeams,
-} from "../../tests/data/membership-fixtures";
+import { shareWith, twoTeams } from "../../tests/data/membership-fixtures";
 import { membershipTriples } from "../../tests/data/membership-mirror";
 import { counts } from "../../tests/data/schema-fixtures";
 import { openWithTwoTeams } from "../../tests/data/team-delete-fixtures";
 
-describe("repositories read the memberships and not the old columns of players", () => {
-  it("RF-131 RF-133: listPlayers and countTeamContents give the same answers after the old columns are made to lie", () => {
+function columnsOfPlayers(db: ReturnType<typeof twoTeams>["db"]): string[] {
+  return db
+    .all<{ name: string }>(
+      sql`select name from pragma_table_info('players') order by cid`,
+    )
+    .map((row) => row.name);
+}
+
+describe("repositories read the memberships, the only place of a player's team and state", () => {
+  it("RF-131 RF-133: players has no team and no state, and listPlayers and countTeamContents answer from the memberships", () => {
     const { db, first, second } = openWithTwoTeams();
-    const ids = [first, second].map((t) => t.teamId);
-    const listed = ids.map((team) => listPlayers(db, team));
-    const counted = ids.map((team) => countTeamContents(db, team));
-    expect(listed[0]?.map((p) => p.isActive)).toEqual([true, true, false]);
-    poisonOldColumns(db, first.teamId, second.teamId);
+    expect(columnsOfPlayers(db)).toEqual(["id", "name", "number"]);
     expect(
-      db.all(
-        sql`select team_id, is_active from players where id = ${first.playerIds[0]}`,
+      [first, second].map((t) =>
+        listPlayers(db, t.teamId).map((p) => [p.id, p.teamId, p.isActive]),
       ),
-    ).toEqual([{ team_id: second.teamId, is_active: 0 }]);
-    expect(ids.map((team) => listPlayers(db, team))).toEqual(listed);
-    expect(ids.map((team) => countTeamContents(db, team))).toEqual(counted);
+    ).toEqual([
+      [
+        [first.playerIds[0], first.teamId, true],
+        [first.playerIds[1], first.teamId, true],
+        [first.playerIds[2], first.teamId, false],
+      ],
+      [
+        [second.playerIds[0], second.teamId, true],
+        [second.playerIds[1], second.teamId, true],
+        [second.playerIds[2], second.teamId, false],
+      ],
+    ]);
+    expect([first, second].map((t) => countTeamContents(db, t.teamId))).toEqual(
+      [
+        { players: 3, matches: 2 },
+        { players: 3, matches: 2 },
+      ],
+    );
   });
 
-  it("RF-131 RF-133: a shared player keeps both teams' states when players.is_active says the opposite", () => {
+  it("RF-131 RF-133: a shared player keeps both teams' states, each in its own membership", () => {
     const { db, alevin, infantil } = twoTeams();
     const juan = createPlayer(db, {
       teamId: alevin,
@@ -44,17 +59,15 @@ describe("repositories read the memberships and not the old columns of players",
       number: "7",
     });
     shareWith(db, infantil, juan.id, false);
-    poisonOldColumns(db, alevin, infantil);
     expect(listPlayers(db, alevin)).toEqual([juan]);
     expect(listPlayers(db, infantil)).toEqual([
       { ...juan, teamId: infantil, isActive: false },
     ]);
   });
 
-  it("RF-132 RF-133: updatePlayer and setPlayerActive go by the memberships too: the team the old column names is not a team the player is in", () => {
+  it("RF-132 RF-133: updatePlayer and setPlayerActive go by the memberships: a team the player is not in changes nothing", () => {
     const { db, first, second } = openWithTwoTeams();
     const juan = first.playerIds[0] as number;
-    poisonOldColumns(db, first.teamId, second.teamId);
     expect(
       updatePlayer(db, second.teamId, juan, { name: "Otro", number: "99" }),
     ).toBeUndefined();
@@ -86,9 +99,7 @@ describe("repositories read the memberships and not the old columns of players",
       list: listPlayers(db, t.teamId),
       count: countTeamContents(db, t.teamId),
     }));
-    db.run(
-      sql`insert into players (team_id, name, number, is_active) values (${first.teamId}, 'Huérfano', '1', 1)`,
-    );
+    db.run(sql`insert into players (name, number) values ('Huérfano', '1')`);
     expect(counts(db).players).toBe(7);
     expect(
       [first, second].map((t) => ({

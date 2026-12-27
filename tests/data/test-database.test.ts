@@ -68,13 +68,34 @@ describe("test database", () => {
 
   it("RF-016 RF-025: the database it gives enforces foreign keys, so a stray insert fails", () => {
     const db = openDatabase();
+    db.run(
+      sql`insert into teams (id, name, default_format) values (1, 'A', 6)`,
+    );
+    db.run(
+      sql`insert into teams (id, name, default_format) values (2, 'B', 6)`,
+    );
+    db.run(sql`insert into players (id, name, number) values (1, 'Ana', '7')`);
+    // A valid membership is accepted first, so the two refusals below are not typos.
+    db.run(
+      sql`insert into memberships (team_id, player_id, is_active) values (1, 1, 1)`,
+    );
     expect(
       failureOf(() =>
         db.run(
-          sql`insert into players (team_id, name, number) values (1, 'Ana', '7')`,
+          sql`insert into memberships (team_id, player_id, is_active) values (99, 1, 1)`,
         ),
       ),
     ).toMatch(FOREIGN_KEY_FAILED);
+    expect(
+      failureOf(() =>
+        db.run(
+          sql`insert into memberships (team_id, player_id, is_active) values (2, 99, 1)`,
+        ),
+      ),
+    ).toMatch(FOREIGN_KEY_FAILED);
+    expect(
+      db.all(sql`select team_id, player_id from memberships order by team_id`),
+    ).toEqual([{ team_id: 1, player_id: 1 }]);
   });
 });
 

@@ -1,6 +1,7 @@
-// T007: every write of a player also writes their membership (RF-131, RF-133, RF-140). While
-// `players.team_id` and `players.is_active` exist, the memberships mirror them after each write
-// (`expectMirror`). Sequences and failures are in player-repository.memberships.failures.test.ts.
+// T007: every write of a player also writes their membership (RF-131, RF-133, RF-140). Since T009
+// the memberships are the only place of a player's team and state; `expectMirror` asks that every
+// player row has its one membership after each write. Sequences and failures are in
+// player-repository.memberships.failures.test.ts.
 import { sql } from "drizzle-orm";
 import { createPlayer } from "@/data/player-repository";
 import {
@@ -32,7 +33,7 @@ describe("player repository, a player is written with their membership", () => {
   });
 
   // S4
-  it("RF-133: setPlayerActive false and then true changes players.is_active and memberships.is_active together and returns the record in that state", () => {
+  it("RF-133: setPlayerActive false and then true changes the membership's state and returns the record in that state", () => {
     const { db, alevin } = twoTeams();
     const juan = createPlayer(db, {
       teamId: alevin,
@@ -55,7 +56,7 @@ describe("player repository, a player is written with their membership", () => {
   });
 
   // S5
-  it("RF-132: updatePlayer changes the name and number and nothing in memberships, and the mirror still holds", () => {
+  it("RF-132: updatePlayer changes the name and number and nothing in memberships, and each player still has their membership", () => {
     const { db, alevin, infantil } = twoTeams();
     const juan = createPlayer(db, {
       teamId: alevin,

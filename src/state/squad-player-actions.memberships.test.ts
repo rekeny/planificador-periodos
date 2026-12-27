@@ -2,15 +2,12 @@
 // and `setPlayerActive`, so a player who is in two teams changes in the team that is open and in
 // that one only (RF-131, RF-132, RF-133). The tests of specs 001–003 are of one team, so they pass
 // whichever team's ID the action sends. The membership of the second team is a raw insert
-// (`addMemberships` arrives in D2); Juan is created in «Alevín A», so `players.team_id` names it
-// and a store open on «Infantil B» can only see him through his membership.
+// (`addMemberships` arrives in D2); a store open on «Infantil B» can only see Juan through his
+// membership there.
 import { createPlayer, listPlayers } from "@/data/player-repository";
 import { createTeam } from "@/data/team-repository";
 import { createSquadStore } from "@/state/squad-store";
-import {
-  poisonOldColumns,
-  shareWith,
-} from "../../tests/data/membership-fixtures";
+import { shareWith } from "../../tests/data/membership-fixtures";
 import { membershipTriples } from "../../tests/data/membership-mirror";
 import { ALEVIN, CADETE, newSquad } from "../../tests/support/squad-fixtures";
 
@@ -103,7 +100,7 @@ describe("squad store, a player who is in two teams", () => {
     });
   });
 
-  it("RF-131 RF-133 (the reads moved): with the old columns made to lie, openTeam and teamContents still give the memberships' team and state", () => {
+  it("RF-131 RF-133 (the reads moved): openTeam and teamContents give the memberships' team and state, as players has no columns for them", () => {
     const { db, alevin, infantil, juan } = twoOpenStores();
     const luis = createPlayer(db, {
       teamId: infantil,
@@ -117,9 +114,6 @@ describe("squad store, a player who is in two teams", () => {
         luis: seenFrom(db, team, luis.id),
         contents: createSquadStore(db).getState().teamContents(team),
       }));
-    const before = look();
-    poisonOldColumns(db, alevin, infantil);
-    expect(look()).toEqual(before);
     expect(look()).toEqual([
       {
         juan: { ...juan, teamId: alevin },

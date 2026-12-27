@@ -29,12 +29,8 @@ export const teams = sqliteTable(
 
 export const players = sqliteTable("players", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  teamId: integer("team_id")
-    .notNull()
-    .references(() => teams.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   number: text("number").notNull(),
-  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
 });
 
 export const matches = sqliteTable(

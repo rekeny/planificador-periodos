@@ -119,7 +119,8 @@ export function rowsOfTeam(db: AppDatabase, teamId: number) {
   };
 }
 
-type Table = "teams" | "players" | "matches" | "call_up_entries" | "marks";
+type Table =
+  "teams" | "players" | "matches" | "call_up_entries" | "marks" | "memberships";
 
 /** Every delete from that table fails, also the ones the cascades make, as a full device would. */
 export function failDeletesOf(db: AppDatabase, table: Table): void {
@@ -140,6 +141,16 @@ export function failPlayerUpdates(db: AppDatabase): void {
   db.run(
     sql.raw(
       `CREATE TRIGGER fail_update_players BEFORE UPDATE ON players ` +
+        `BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
+    ),
+  );
+}
+
+/** Every update of memberships fails: the state of a player in a team is written there (RF-133). */
+export function failMembershipUpdates(db: AppDatabase): void {
+  db.run(
+    sql.raw(
+      `CREATE TRIGGER fail_update_memberships BEFORE UPDATE ON memberships ` +
         `BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
     ),
   );

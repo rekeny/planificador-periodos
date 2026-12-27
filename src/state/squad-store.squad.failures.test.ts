@@ -26,15 +26,22 @@ import {
 
 type Action = (store: SquadStore, playerId: number) => SaveResult;
 
-const ACTIONS: readonly (readonly [string, Action])[] = [
+// The table each action writes: setPlayerActive writes only the membership since T009.
+const ACTIONS: readonly (readonly [
+  string,
+  Action,
+  "players" | "memberships",
+])[] = [
   [
     "updatePlayer",
     (store, id) =>
       store.getState().updatePlayer(id, { name: "Juan Pérez", number: "9" }),
+    "players",
   ],
   [
     "setPlayerActive",
     (store, id) => store.getState().setPlayerActive(id, false),
+    "memberships",
   ],
 ];
 
@@ -53,12 +60,12 @@ function everything(db: AppDatabase) {
 describe("squad store, a player action whose write fails", () => {
   it.each(ACTIONS)(
     "RF-018 RF-022 RF-085: when the write of %s throws it answers saveFailed and changes nothing, in the database or in what is published",
-    (_name, act) => {
+    (_name, act, table) => {
       const { db, first } = openWithTwoTeams();
       const store = openedOn(db, first.teamId);
       const rows = everything(db);
       const before = store.getState();
-      failWrites(db, "players", "UPDATE");
+      failWrites(db, table, "UPDATE");
       expect(act(store, first.playerIds[0] ?? 0)).toEqual({
         kind: "saveFailed",
       });
@@ -69,13 +76,13 @@ describe("squad store, a player action whose write fails", () => {
 
   it.each(ACTIONS)(
     "RF-018 RF-022 RF-085: after a failed write of %s the next try, with space again, saves and publishes once",
-    (_name, act) => {
+    (_name, act, table) => {
       const { db, first } = openWithTwoTeams();
       const store = openedOn(db, first.teamId);
       const juan = first.playerIds[0] ?? 0;
-      failWrites(db, "players", "UPDATE");
+      failWrites(db, table, "UPDATE");
       act(store, juan);
-      allowWrites(db, "players", "UPDATE");
+      allowWrites(db, table, "UPDATE");
       expect(act(store, juan)).toEqual({ kind: "saved" });
       const saved = listPlayers(db, first.teamId).find((p) => p.id === juan);
       expect(store.getState().players.find((p) => p.id === juan)).toEqual(

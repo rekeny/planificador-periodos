@@ -1,8 +1,9 @@
-// T007 (S13): the test helpers that write a player leave the memberships mirroring `players`, as
-// the repositories do (RF-131, RF-133, RF-140, RF-147). A helper that wrote only the player would
-// leave a team with players and no membership, and every later test would read a false picture.
-// Rows are made with raw SQL where the test is about a deactivation, so the file does not depend on
-// the repositories it sits beside.
+// T007 (S13), kept true by T009: the test helpers that write a player leave each player with their
+// membership, as the repositories do (RF-131, RF-133, RF-140, RF-147). A helper that wrote only the
+// player would leave a team with players and no membership, and every later test would read a false
+// picture. Since T009 a deactivation writes the membership only, as `players` has no state. Rows are
+// made with raw SQL where the test is about a deactivation, so the file does not depend on the
+// repositories it sits beside.
 import { sql } from "drizzle-orm";
 import type { AppDatabase } from "@/data/database-types";
 import { deactivatePlayer } from "../support/match-session-call-up";
@@ -24,7 +25,7 @@ function rawTeam(): {
   db.run(sql`insert into teams (name, default_format) values ('Alevín A', 6)`);
   const team = 1;
   db.run(
-    sql`insert into players (team_id, name, number, is_active) values (1, 'Juan', '7', 1), (1, 'Ana', '4', 1)`,
+    sql`insert into players (name, number) values ('Juan', '7'), ('Ana', '4')`,
   );
   db.run(
     sql`insert into memberships (team_id, player_id, is_active) values (1, 1, 1), (1, 2, 1)`,
@@ -86,10 +87,14 @@ describe("test helpers, the raw writes of the support files", () => {
     ["deactivate of new-match-fixtures", deactivate],
     ["deactivateDirectly of player-screen", deactivateDirectly],
   ])(
-    "RF-133: %s deactivates the player in players and in their membership, and only that player",
+    "RF-133: %s deactivates the player in their membership, and only that player, and writes nothing in players",
     (_name, helper) => {
       const { db, juan, ana, team } = rawTeam();
+      const playersBefore = db.all(sql`select * from players order by id`);
       helper(db, juan);
+      expect(db.all(sql`select * from players order by id`)).toEqual(
+        playersBefore,
+      );
       expect(membershipTriples(db)).toEqual([
         { team_id: team, player_id: juan, is_active: 0 },
         { team_id: team, player_id: ana, is_active: 1 },

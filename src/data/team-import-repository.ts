@@ -29,7 +29,7 @@ export function createTeamWithPlayers(
     for (const { name, number, isActive } of values.players) {
       const player = tx
         .insert(players)
-        .values({ teamId: team.id, name, number, isActive })
+        .values({ name, number })
         .returning({ id: players.id })
         .get();
       tx.insert(memberships)

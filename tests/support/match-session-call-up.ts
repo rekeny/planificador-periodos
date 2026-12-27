@@ -58,7 +58,6 @@ export function savedTeam(db: AppDatabase, teamId: number): string[] {
 
 /** Marks a team player as deactivated (RF-017). */
 export function deactivatePlayer(db: AppDatabase, playerId: number): void {
-  db.run(sql`UPDATE players SET is_active = 0 WHERE id = ${playerId}`);
   db.run(
     sql`UPDATE memberships SET is_active = 0 WHERE player_id = ${playerId}`,
   );

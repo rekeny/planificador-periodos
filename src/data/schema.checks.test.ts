@@ -11,6 +11,7 @@ import {
   addTeam,
   counts,
   failureOf,
+  membershipOf,
   migrateAgain,
   openDatabase,
   userTables,
@@ -154,14 +155,16 @@ describe("schema, defaults and optional columns", () => {
 
   it("RF-016: is_active is true by default and a player is stored with it", () => {
     const db = openDatabase();
-    addPlayer(db, addTeam(db));
-    expect(db.select().from(players).get()?.isActive).toBe(true);
+    const teamId = addTeam(db);
+    const playerId = addPlayer(db, teamId);
+    expect(membershipOf(db, teamId, playerId)?.isActive).toBe(true);
   });
 
   it("RF-016: a player stored as inactive stays inactive", () => {
     const db = openDatabase();
-    addPlayer(db, addTeam(db), { isActive: false });
-    expect(db.select().from(players).get()?.isActive).toBe(false);
+    const teamId = addTeam(db);
+    const playerId = addPlayer(db, teamId, { isActive: false });
+    expect(membershipOf(db, teamId, playerId)?.isActive).toBe(false);
   });
 
   it("RF-016 RF-025: a team with a null category and a match with a null time are stored", () => {

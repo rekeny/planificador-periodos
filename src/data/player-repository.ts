@@ -20,15 +20,21 @@ export function createPlayer(
   values: NewPlayerValues,
 ): PlayerRecord {
   return db.transaction((tx) => {
-    const player = tx.insert(players).values(values).returning().get();
+    const player = tx
+      .insert(players)
+      .values({ name: values.name, number: values.number })
+      .returning({ id: players.id })
+      .get();
     tx.insert(memberships)
-      .values({
-        teamId: player.teamId,
-        playerId: player.id,
-        isActive: player.isActive,
-      })
+      .values({ teamId: values.teamId, playerId: player.id, isActive: true })
       .run();
-    return player;
+    return {
+      id: player.id,
+      teamId: values.teamId,
+      name: values.name,
+      number: values.number,
+      isActive: true,
+    };
   });
 }
 
@@ -112,8 +118,6 @@ export function setPlayerActive(
 ): PlayerRecord | undefined {
   return db.transaction((tx) => {
     if (readTeamPlayer(tx, teamId, playerId) === undefined) return undefined;
-    // `players.is_active` is still mirrored until T009; no read looks at it.
-    tx.update(players).set({ isActive }).where(eq(players.id, playerId)).run();
     tx.update(memberships)
       .set({ isActive })
       .where(

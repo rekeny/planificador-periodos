@@ -161,7 +161,9 @@ describe("a failure while opening", () => {
     ]);
   });
 
-  // S19
+  // S19. T009 (rule 4): the app writes its pragma as `PRAGMA foreign_keys = ON`, with spaces, and
+  // drizzle-kit writes the one inside the rebuild of `players` (migration 0003) as `foreign_keys=ON`,
+  // which the old pattern also matched: the failure would have been the migration's, not the app's.
   it.each([
     ["PRAGMA journal_mode", /pragma\s+journal_mode/i, REAL_BUNDLE],
     [
@@ -172,7 +174,7 @@ describe("a failure while opening", () => {
     ["the migration", null, BUNDLE_THAT_FAILS],
     [
       "the last PRAGMA foreign_keys = ON",
-      /pragma\s+foreign_keys\s*=\s*on/i,
+      /pragma foreign_keys = on/i,
       REAL_BUNDLE,
     ],
   ])(
@@ -197,7 +199,7 @@ describe("a failure while opening", () => {
 
   // S20
   it("RF-145: when only the last PRAGMA foreign_keys = ON throws, the migrations had committed: the file has every table and the next launch migrates nothing", async () => {
-    mockPlan.failOn = /pragma\s+foreign_keys\s*=\s*on/i;
+    mockPlan.failOn = /pragma foreign_keys = on/i;
     const failed = launchApp();
     await expect(failed.data.openAppDatabase()).rejects.toThrow(
       "planned failure",

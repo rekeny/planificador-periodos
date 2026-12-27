@@ -31,10 +31,8 @@ const COLUMNS: [string, string, string, "required" | "optional", string][] = [
   ["teams", "category", "text", "optional", ""],
   ["teams", "default_format", "integer", "required", ""],
   ["players", "id", "integer", "required", ""],
-  ["players", "team_id", "integer", "required", ""],
   ["players", "name", "text", "required", ""],
   ["players", "number", "text", "required", ""],
-  ["players", "is_active", "integer", "required", "(true|1)"],
   ["matches", "id", "integer", "required", ""],
   ["matches", "team_id", "integer", "required", ""],
   ["matches", "format", "integer", "required", ""],
@@ -81,7 +79,6 @@ const CHECKS: [string, string, RegExp][] = [
 
 // [table, foreign key column, referenced table]
 const FOREIGN_KEYS: [string, string, string][] = [
-  ["players", "team_id", "teams"],
   ["matches", "team_id", "teams"],
   ["call_up_entries", "match_id", "matches"],
   ["call_up_entries", "player_id", "players"],
@@ -133,6 +130,17 @@ describe("generated migration SQL, tables and columns", () => {
         /^primarykey\(call_up_entry_id,column_kind,column_number\)$/,
       ),
     );
+  });
+});
+
+describe("generated migration SQL, the table players after the contraction (T009)", () => {
+  it("RF-145: players has exactly the columns id, name and number: its team and state live in memberships", () => {
+    expect([...columnsOf(SQL, "players").keys()].sort()).toEqual([
+      "id",
+      "name",
+      "number",
+    ]);
+    expect(constraintsOf(SQL, "players")).toEqual([]);
   });
 });
 
@@ -200,11 +208,11 @@ describe("generated migration SQL, checks, keys, indexes and cascades", () => {
     },
   );
 
-  it("RF-011 RF-082: no foreign key lacks ON DELETE CASCADE, and there are exactly seven", () => {
+  it("RF-011 RF-082: no foreign key lacks ON DELETE CASCADE, and there are exactly six", () => {
     const squashed = squash(SQL);
 
-    expect(squashed.match(/references/g)).toHaveLength(7);
-    expect(squashed.match(/ondeletecascade/g)).toHaveLength(7);
+    expect(squashed.match(/references/g)).toHaveLength(6);
+    expect(squashed.match(/ondeletecascade/g)).toHaveLength(6);
   });
 });
 

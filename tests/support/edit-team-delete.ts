@@ -203,10 +203,7 @@ export function teamIds(db: AppDatabase): number[] {
 
 /** Adds a player behind the app's back, as a store on another run would. */
 export function addPlayerDirectly(db: AppDatabase, teamId: number): void {
-  db.run(
-    sql`INSERT INTO players (team_id, name, number, is_active)
-        VALUES (${teamId}, 'Nuevo', '99', 1)`,
-  );
+  db.run(sql`INSERT INTO players (name, number) VALUES ('Nuevo', '99')`);
   db.run(
     sql`INSERT INTO memberships (team_id, player_id, is_active)
         VALUES (${teamId}, last_insert_rowid(), 1)`,

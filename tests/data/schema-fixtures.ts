@@ -4,7 +4,7 @@
 // breaking `tsc`. Expected API of that helper:
 //   createTestDatabase(): AppDatabase   a new in-memory database, migrated, foreign keys on
 //   migrateTestDatabase(db): void       runs the migrations again on an already migrated database
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type * as schema from "@/data/schema";
 import {
@@ -73,16 +73,21 @@ export function addTeam(
     .get().id;
 }
 
+/**
+ * A player and their membership in the team, in one transaction. Since T009 `players` holds only the
+ * ID, name and number; the team and the state live in the membership (RF-131, RF-133).
+ */
 export function addPlayer(
   db: Db,
   teamId: number,
   values: { name?: string; number?: string; isActive?: boolean } = {},
 ): number {
+  const { isActive = true, name = "Juan", number = "7" } = values;
   return db.transaction((tx) => {
-    const { id, isActive } = tx
+    const { id } = tx
       .insert(players)
-      .values({ teamId, name: "Juan", number: "7", ...values })
-      .returning({ id: players.id, isActive: players.isActive })
+      .values({ name, number })
+      .returning({ id: players.id })
       .get();
     tx.insert(memberships).values({ teamId, playerId: id, isActive }).run();
     return id;
@@ -164,6 +169,21 @@ export function membershipCount(db: Db): number {
     db.all<{ n: number }>(sql`select count(*) as n from memberships`)[0]?.n ??
     -1
   );
+}
+
+/** The membership of a player in a team, picked by both IDs, or `undefined` (RF-131, RF-133). */
+export function membershipOf(
+  db: Db,
+  teamId: number,
+  playerId: number,
+): typeof memberships.$inferSelect | undefined {
+  return db
+    .select()
+    .from(memberships)
+    .where(
+      and(eq(memberships.teamId, teamId), eq(memberships.playerId, playerId)),
+    )
+    .get();
 }
 
 export function userTables(db: Db): string[] {

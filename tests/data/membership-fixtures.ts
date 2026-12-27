@@ -64,7 +64,7 @@ export function shareWith(
   );
 }
 
-/** Sets the state of one membership only, and leaves `players.is_active` as it is. */
+/** Sets the state of one membership only: the only place the state of a player in a team lives. */
 export function setMembershipActive(
   db: AppDatabase,
   teamId: number,
@@ -73,17 +73,6 @@ export function setMembershipActive(
 ): void {
   db.run(
     sql`update memberships set is_active = ${isActive ? 1 : 0} where team_id = ${teamId} and player_id = ${playerId}`,
-  );
-}
-
-/**
- * Makes the old columns lie: every player's `team_id` moves to the other of the two teams and
- * their `is_active` becomes the opposite of what it was. A read that still looks at them shows it
- * (T008, S10); memberships are not touched.
- */
-export function poisonOldColumns(db: AppDatabase, a: number, b: number): void {
-  db.run(
-    sql`update players set team_id = case team_id when ${a} then ${b} else ${a} end, is_active = 1 - is_active`,
   );
 }
 

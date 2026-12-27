@@ -26,4 +26,9 @@ export const FROZEN_MIGRATIONS: readonly FrozenMigration[] = [
     when: 1798324957229,
     sha256: "1b9328be5d93ed6603bbb4b87624a8749c3843d85c8fb9a0cea9a194f60d04db",
   },
+  {
+    tag: "0003_slippery_puck",
+    when: 1798332297481,
+    sha256: "0b0883d45659dec2570778e83a159583d8fac7d529c07e09354e26036d51610b",
+  },
 ];

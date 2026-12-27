@@ -1,7 +1,7 @@
 // T006 (RF-131): what the schema of `memberships` does at run time, on the migrated in-memory
 // database. The key refuses the same player twice in a team, the foreign keys refuse a missing team
 // and a missing player, and deleting a player or a team deletes their memberships. Rows are written
-// with raw SQL, so the file does not depend on the columns of `players`; T009 extends it.
+// with raw SQL, so the file does not depend on the columns of `players`; T009 changed its last test, since a raw delete of a team no longer deletes its players.
 import { sql } from "drizzle-orm";
 import {
   FOREIGN_KEY_FAILED,
@@ -167,8 +167,8 @@ describe("memberships, deleting a player or a team", () => {
     expect(membershipCount(db)).toBe(1);
   });
 
-  // S13
-  it("RF-131: until T009, deleting a team also deletes the players of its players.team_id, and with them their memberships", () => {
+  // S13 (T009: the cascade from players.team_id is gone with the column)
+  it("RF-131: a raw delete of a team removes its memberships and leaves the player rows, which are then in no team", () => {
     const db = openDatabase();
     const team = addTeam(db);
     const player = addPlayer(db, team);
@@ -176,7 +176,7 @@ describe("memberships, deleting a player or a team", () => {
 
     db.run(sql`delete from teams where id = ${team}`);
 
-    expect(counts(db).players).toBe(0);
+    expect(counts(db).players).toBe(1);
     expect(membershipCount(db)).toBe(0);
   });
 });

@@ -40,7 +40,7 @@ export function newSquad(): { db: AppDatabase; store: SquadStore } {
 /** Every write of that kind on that table fails, as a full device would make it fail (RF-085). */
 export function failWrites(
   db: AppDatabase,
-  table: "teams" | "players",
+  table: "teams" | "players" | "memberships",
   operation: "INSERT" | "UPDATE",
 ): void {
   db.run(
@@ -53,7 +53,7 @@ export function failWrites(
 
 export function allowWrites(
   db: AppDatabase,
-  table: "teams" | "players",
+  table: "teams" | "players" | "memberships",
   operation: "INSERT" | "UPDATE",
 ): void {
   db.run(sql.raw(`DROP TRIGGER fail_${operation}_${table}`));

@@ -10,13 +10,14 @@ import {
 import {
   expectMirror,
   membershipTriples,
+  playerIds,
 } from "../../tests/data/membership-mirror";
 import { counts, failureOf } from "../../tests/data/schema-fixtures";
 import { dumpOf } from "../../tests/support/team-share-fixtures";
 
 describe("player repository, sequences of state", () => {
   // S11
-  it("RF-133: deactivate, reactivate, deactivate: the mirror holds after each step and each step returns its own state", () => {
+  it("RF-133: deactivate, reactivate, deactivate: the membership holds after each step and each step returns its own state", () => {
     const { db, alevin } = twoTeams();
     const juan = createPlayer(db, {
       teamId: alevin,
@@ -49,9 +50,13 @@ describe("player repository, sequences of state", () => {
   });
 
   // S12
-  it("RF-131: after createPlayer, a raw delete of the team leaves no membership and an empty foreign_key_check; the other team keeps its own", () => {
+  it("RF-131: after createPlayer, a raw delete of the team leaves no membership of it and an empty foreign_key_check; the other team keeps its own, and the player rows stay (deleting them is deleteTeam's)", () => {
     const { db, alevin, infantil } = twoTeams();
-    createPlayer(db, { teamId: alevin, name: "Juan", number: "7" });
+    const juan = createPlayer(db, {
+      teamId: alevin,
+      name: "Juan",
+      number: "7",
+    });
     const ana = createPlayer(db, {
       teamId: infantil,
       name: "Ana",
@@ -62,7 +67,7 @@ describe("player repository, sequences of state", () => {
     expect(membershipTriples(db)).toEqual([
       { team_id: infantil, player_id: ana.id, is_active: 1 },
     ]);
-    expectMirror(db, 1);
+    expect(playerIds(db)).toEqual([juan.id, ana.id]);
     expect(db.all(sql`pragma foreign_key_check`)).toEqual([]);
   });
 });
@@ -119,7 +124,7 @@ describe("player repository, a write that fails leaves neither row", () => {
   });
 
   // S17
-  it("RF-082 RF-133: a failing update of the membership makes setPlayerActive throw and leaves players.is_active as it was", () => {
+  it("RF-082 RF-133: a failing update of the membership makes setPlayerActive throw and leaves the membership as it was", () => {
     const { db, alevin } = twoTeams();
     const juan = createPlayer(db, {
       teamId: alevin,
@@ -138,7 +143,7 @@ describe("player repository, a write that fails leaves neither row", () => {
   });
 
   // S17
-  it("RF-082 RF-133: a failing update of players makes setPlayerActive throw and leaves the membership as it was", () => {
+  it("RF-082 RF-133: setPlayerActive writes the membership only: a failing update of players does not stop it, and the player row is not touched", () => {
     const { db, alevin } = twoTeams();
     const juan = createPlayer(db, {
       teamId: alevin,
@@ -146,14 +151,13 @@ describe("player repository, a write that fails leaves neither row", () => {
       number: "7",
     });
     expectMirror(db, 1);
-    const before = dumpOf(db);
+    const playersBefore = db.all(sql`select * from players`);
     refuse(db, "update", "players");
-    expect(failureOf(() => activeTo(db, alevin, juan.id, false))).toMatch(
-      /disk full/,
-    );
-    expect(dumpOf(db)).toEqual(before);
-    db.run(sql`drop trigger refuse_update_players`);
     expect(activeTo(db, alevin, juan.id, false)?.isActive).toBe(false);
+    expect(membershipTriples(db)).toEqual([
+      { team_id: alevin, player_id: juan.id, is_active: 0 },
+    ]);
+    expect(db.all(sql`select * from players`)).toEqual(playersBefore);
     expectMirror(db, 1);
   });
 

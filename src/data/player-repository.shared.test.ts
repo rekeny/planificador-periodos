@@ -2,7 +2,7 @@
 // is one player with two states (RF-131, RF-132, RF-133, RF-146, E-103, E-105, E-106, E-122).
 // The membership rows of a shared player are made with a raw insert (`shareWith`): the repository
 // function that adds them, `addMemberships`, arrives in D2. The old columns of `players` are
-// poisoned in memberships-read.poisoned.test.ts.
+// tested in memberships-read.poisoned.test.ts.
 import { sql } from "drizzle-orm";
 import { createPlayer, listPlayers } from "@/data/player-repository";
 import {
@@ -53,15 +53,16 @@ describe("player repository, a player in two teams", () => {
 
   // S2
   it.each(["alevin", "infantil"] as const)(
-    "RF-133: a membership set inactive in %s while players.is_active stays true shows the player deactivated there and active in the other team",
+    "RF-133: a membership set inactive in %s, with the player row untouched, shows the player deactivated there and active in the other team",
     (which) => {
       const { db, alevin, infantil, juan } = sharedJuan();
       const off = which === "alevin" ? alevin : infantil;
       const on = which === "alevin" ? infantil : alevin;
+      const row = db.all(sql`select * from players where id = ${juan.id}`);
       setMembershipActive(db, off, juan.id, false);
-      expect(
-        db.all(sql`select is_active from players where id = ${juan.id}`),
-      ).toEqual([{ is_active: 1 }]);
+      expect(db.all(sql`select * from players where id = ${juan.id}`)).toEqual(
+        row,
+      );
       expect(listPlayers(db, off)).toEqual([
         { ...juan, teamId: off, isActive: false },
       ]);

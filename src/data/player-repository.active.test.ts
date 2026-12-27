@@ -11,7 +11,7 @@ import {
 import * as teamRepository from "@/data/team-repository";
 import { counts, failureOf } from "../../tests/data/schema-fixtures";
 import {
-  failPlayerUpdates,
+  failMembershipUpdates,
   openWithJuan,
   openWithTwoTeams,
   rowsOfTeam,
@@ -107,11 +107,13 @@ describe("player repository, deactivating and reactivating", () => {
 
   it("RF-022 RF-082: a write that fails throws and leaves the flag as it was", () => {
     const { db, teamId, juan } = openWithJuan();
-    failPlayerUpdates(db);
+    const before = rowsOfTeam(db, teamId);
+    failMembershipUpdates(db);
     expect(
       failureOf(() => setPlayerActive(db, teamId, juan.id, false)),
     ).toMatch(/disk full/);
     expect(listPlayers(db, teamId)).toEqual([juan]);
+    expect(rowsOfTeam(db, teamId)).toEqual(before);
   });
 });
 
