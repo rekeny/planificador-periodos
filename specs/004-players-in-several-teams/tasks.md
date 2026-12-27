@@ -436,7 +436,33 @@ Branch `004-players-in-several-teams-d1`. The database changes shape under the a
       - **S10** · static · RF-145 E-122: `tests/e2e/004-upgrade.test.ts`: each flow's `name` starts with IDs of spec 004 and of T011, together every ID of the title, and the IDs appear only in the `name` (rule 12); the app id is that of `app.json`; file names start with `004-`; the check has no `clearState` and the seed has it only at its first launch; every `launchApp` is followed by a wait for the list of teams; every text is in `es.json` or typed by the flow; the steps follow the order of S1–S6; the generic tests of `tests/e2e/flows.test.ts` still pass with the two new files.
       - **S11** · maestro · RF-145: both flows pass on the iPhone 17 simulator and on the Android phone emulator, Release builds, the seed on `main` and the check on the branch over it, with both commits and the build type in `review.md`; a problem of the app found by a run gets an `F-004-NN` and is fixed on the branch before the task is ticked, and a fix to `src/` or a migration after this task repeats it (rule 13).
       - **S12** · check · none: `verify.sh` is green (the flows run only through their static test, and Maestro is not in CI).
-  - Pending:
+  - Pending (Test designer, phase 6, 2026-12-27): the static test `tests/e2e/004-upgrade.test.ts` (17 tests, with the journeys in `tests/support/upgrade-flow.ts`, a helper added to «Layer and files»), the flows `e2e/004-upgrade-seed.yaml` and `e2e/004-upgrade-check.yaml` and the two rows and the install-over steps in `e2e/README.md` are written and not committed. The test was red first (17 of 17, no flow and no README rows), now green with `tests/e2e/flows.test.ts` (26 of 26), and turns red when a step of the check or the first `clearState` of the seed is removed. The flows were written without running them (this session has no simulator or emulator): the first runs may need adjustments, as in spec 003. S6 is done inside the check (stop, launch again, assert again) because the check changes data at its end and cannot run twice on the same data; S9 is the negative control below. S7's «a text or element that exists in the seed» is checked by the static test. Fernando runs the flows on his Mac, after the commit of T011 is pushed, in this order. In every command `<branch>` is the branch of D1 (today `claude/adoring-volta-h6xzoq`); note `git rev-parse HEAD` of `main` and of the branch before each build, and say that both are Release builds. The output of every `maestro test` and any failure go in `review.md`, section «Maestro (phase 9)», with both commits, the build type and the device; a problem of the app gets an `F-004-NN` (rule 12). Do not uninstall between the seed and the check: it erases what the test proves.
+    - **iOS** (iPhone 17 simulator booted, one `main` build and one branch build):
+      1. `mkdir -p ~/planificador-builds`
+      2. `git switch main && npm ci`
+      3. `npx expo run:ios --configuration Release --no-bundler --device "iPhone 17"`
+      4. `rm -rf ~/planificador-builds/main.app && cp -R "$(find ~/Library/Developer/Xcode/DerivedData -maxdepth 6 -type d -ipath '*planificador*/Build/Products/Release-iphonesimulator/*.app' | head -1)" ~/planificador-builds/main.app`
+      5. `git switch <branch> && npm ci`
+      6. `npx expo run:ios --configuration Release --no-bundler --device "iPhone 17"`
+      7. `rm -rf ~/planificador-builds/branch.app && cp -R "$(find ~/Library/Developer/Xcode/DerivedData -maxdepth 6 -type d -ipath '*planificador*/Build/Products/Release-iphonesimulator/*.app' | head -1)" ~/planificador-builds/branch.app`
+      8. Negative control (S9), which must fail at its first assertion: `xcrun simctl uninstall booted com.fernando.planificadorperiodos && xcrun simctl install booted ~/planificador-builds/branch.app && maestro test e2e/004-upgrade-check.yaml`
+      9. `xcrun simctl uninstall booted com.fernando.planificadorperiodos && xcrun simctl install booted ~/planificador-builds/main.app`
+      10. `maestro test e2e/004-upgrade-seed.yaml` (must pass)
+      11. `xcrun simctl install booted ~/planificador-builds/branch.app` (over the first one, no uninstall)
+      12. `maestro test e2e/004-upgrade-check.yaml` (must pass)
+    - **Android** (phone emulator started; do not delete `android/` between the two builds):
+      1. `mkdir -p ~/planificador-builds`
+      2. `git switch main && npm ci`
+      3. `npx expo run:android --variant release`
+      4. `cp android/app/build/outputs/apk/release/app-release.apk ~/planificador-builds/main.apk`
+      5. `git switch <branch> && npm ci`
+      6. `npx expo run:android --variant release`
+      7. `cp android/app/build/outputs/apk/release/app-release.apk ~/planificador-builds/branch.apk`
+      8. Negative control (S9), which must fail at its first assertion: `adb uninstall com.fernando.planificadorperiodos; adb install ~/planificador-builds/branch.apk && maestro test e2e/004-upgrade-check.yaml`
+      9. `adb uninstall com.fernando.planificadorperiodos; adb install ~/planificador-builds/main.apk`
+      10. `maestro test e2e/004-upgrade-seed.yaml` (must pass)
+      11. `adb install -r ~/planificador-builds/branch.apk` (over the first one, no uninstall; if it says `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, stop and report, do not uninstall)
+      12. `maestro test e2e/004-upgrade-check.yaml` (must pass)
 
 - [ ] **T012** · D1 verification and review: full verification, Codex and Security, before any real device
   - Layer and files: docs · `review.md` (the output of `FORCE_MUTATION=1 npm run verify`, the Maestro output of T011, the Security audit with the D1 items of `plan.md`, "Security"), `codex-review.md` (`scripts/review.sh specs/004-players-in-several-teams`, launched with a long timeout or in the background). A blocking finding goes back to phase 6 on the branch and through this task again.

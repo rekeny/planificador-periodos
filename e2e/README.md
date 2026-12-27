@@ -44,8 +44,72 @@ Each flow carries the RF and E IDs it covers in its `name`, because `scripts/che
 | `003-share.yaml`              | Spec 003: a team shared by its QR code, closed, shared again, and the app closed with the code shown | Phone                         |
 | `003-share-largest.yaml`      | Spec 003, iOS only: the largest team fits in one code; with four more players it is too large        | Phone                         |
 | `003-import.yaml`             | Spec 003: the import screen: camera denied, the reader, leaving it, closing the app with it open     | Phone                         |
+| `004-upgrade-seed.yaml`       | Spec 004, the seed, on a build of `main`: two teams, players, «00», two Juan 7, a match with marks   | Phone                         |
+| `004-upgrade-check.yaml`      | Spec 004, the check, on the branch's build installed over it: all as before, then edits              | Phone                         |
 
 `subflows/` holds steps the flows share, such as closing the keyboard. They are not run on their own.
+
+## The upgrade test of spec 004: one build over the other
+
+`004-upgrade-seed.yaml` and `004-upgrade-check.yaml` prove that updating the app keeps every team, player and match. They only make sense together and in this order, on one simulator or emulator, with two Release builds:
+
+1. The seed runs on a build of `main`, the app of specs 001 to 003. It clears the state, fills the app and stops it.
+2. The branch's build is installed over the first one **without uninstalling**, so the data stays on the device. Uninstalling would erase what the test is about.
+3. The check runs on the branch's build, with the app closed: its first start is the one that migrates. It asserts what the seed made, starts the app a second time, and only then changes data (it renames one Juan, creates a player and deactivates another). It cannot be repeated on the same data: run the seed again first.
+
+Build `main` and the branch one after the other and keep a copy of each, because `expo run:ios` and `expo run:android` launch the app they build, and that first start would migrate the data before the check. Note the commit of each build (`git rev-parse HEAD`) and the build type for `review.md`.
+
+**iOS** (the iPhone 17 simulator, booted):
+
+```bash
+mkdir -p ~/planificador-builds
+git switch main && npm ci
+npx expo run:ios --configuration Release --no-bundler --device "iPhone 17"
+rm -rf ~/planificador-builds/main.app
+cp -R "$(find ~/Library/Developer/Xcode/DerivedData -maxdepth 6 -type d -ipath '*planificador*/Build/Products/Release-iphonesimulator/*.app' | head -1)" ~/planificador-builds/main.app
+git switch <branch> && npm ci
+npx expo run:ios --configuration Release --no-bundler --device "iPhone 17"
+rm -rf ~/planificador-builds/branch.app
+cp -R "$(find ~/Library/Developer/Xcode/DerivedData -maxdepth 6 -type d -ipath '*planificador*/Build/Products/Release-iphonesimulator/*.app' | head -1)" ~/planificador-builds/branch.app
+
+# Negative control: on a clean install of the branch's build the check must fail at its first assertion.
+xcrun simctl uninstall booted com.fernando.planificadorperiodos
+xcrun simctl install booted ~/planificador-builds/branch.app
+maestro test e2e/004-upgrade-check.yaml
+
+# The real run: the seed on `main`, then the branch's build over it, with no uninstall.
+xcrun simctl uninstall booted com.fernando.planificadorperiodos
+xcrun simctl install booted ~/planificador-builds/main.app
+maestro test e2e/004-upgrade-seed.yaml
+xcrun simctl install booted ~/planificador-builds/branch.app
+maestro test e2e/004-upgrade-check.yaml
+```
+
+**Android** (the phone emulator, started):
+
+```bash
+mkdir -p ~/planificador-builds
+git switch main && npm ci
+npx expo run:android --variant release
+cp android/app/build/outputs/apk/release/app-release.apk ~/planificador-builds/main.apk
+git switch <branch> && npm ci
+npx expo run:android --variant release
+cp android/app/build/outputs/apk/release/app-release.apk ~/planificador-builds/branch.apk
+
+# Negative control: on a clean install of the branch's build the check must fail at its first assertion.
+adb uninstall com.fernando.planificadorperiodos
+adb install ~/planificador-builds/branch.apk
+maestro test e2e/004-upgrade-check.yaml
+
+# The real run: the seed on `main`, then the branch's build over it, with no uninstall.
+adb uninstall com.fernando.planificadorperiodos
+adb install ~/planificador-builds/main.apk
+maestro test e2e/004-upgrade-seed.yaml
+adb install -r ~/planificador-builds/branch.apk
+maestro test e2e/004-upgrade-check.yaml
+```
+
+Do not delete `android/` between the two Android builds, so both APKs carry the same debug signature. If `adb install -r` says `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, do not uninstall: that erases the data. Report it.
 
 ## Tips from the runs of spec 001
 
