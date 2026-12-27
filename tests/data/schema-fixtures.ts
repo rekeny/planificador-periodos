@@ -82,7 +82,8 @@ export function addPlayer(
   teamId: number,
   values: { name?: string; number?: string; isActive?: boolean } = {},
 ): number {
-  const { isActive = true, name = "Juan", number = "7" } = values;
+  // No default here: without `isActive` the insert takes the one of the schema.
+  const { isActive, name = "Juan", number = "7" } = values;
   return db.transaction((tx) => {
     const { id } = tx
       .insert(players)
@@ -92,6 +93,19 @@ export function addPlayer(
     tx.insert(memberships).values({ teamId, playerId: id, isActive }).run();
     return id;
   });
+}
+
+/** A player whose membership is written without naming `is_active`: the database's default sets it. */
+export function addPlayerWithoutState(db: Db, teamId: number): number {
+  const { id } = db
+    .insert(players)
+    .values({ name: "Ana", number: "8" })
+    .returning({ id: players.id })
+    .get();
+  db.run(
+    sql`insert into memberships (team_id, player_id) values (${teamId}, ${id})`,
+  );
+  return id;
 }
 
 export function addMatch(

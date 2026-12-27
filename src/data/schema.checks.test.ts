@@ -8,6 +8,7 @@ import {
   addEntry,
   addMatch,
   addPlayer,
+  addPlayerWithoutState,
   addTeam,
   counts,
   failureOf,
@@ -158,6 +159,9 @@ describe("schema, defaults and optional columns", () => {
     const teamId = addTeam(db);
     const playerId = addPlayer(db, teamId);
     expect(membershipOf(db, teamId, playerId)?.isActive).toBe(true);
+    // The column's own default in the migrated database, not only the one of the schema.
+    const bare = addPlayerWithoutState(db, teamId);
+    expect(membershipOf(db, teamId, bare)?.isActive).toBe(true);
   });
 
   it("RF-016: a player stored as inactive stays inactive", () => {
