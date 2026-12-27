@@ -1,6 +1,7 @@
 // The steps of the two Maestro flows of T011 (spec 004, D1: the upgrade test), written once from the
 // scenarios S1 to S6 and S8, for the static test `tests/e2e/004-upgrade.test.ts`. This file holds no test calls.
 import es from "@/i18n/es.json";
+import { gridNumber, teamRow } from "./upgrade-rows";
 import * as flows from "./us6-flow";
 import { BACK, notSee, see, tap, type } from "./us6-flow";
 
@@ -31,8 +32,6 @@ export const team = (name: string): RegExp =>
   new RegExp(`^- tapOn(?::|:; text:) "${name}\\.\\*"$`);
 /** The pattern of a player's row: the name alone (Android) or inside the label «7, Juan» (iOS). */
 export const row = (name: string): string => `${name}|.*, ${name}.*`;
-export const numbered = (number: string, name: string): string =>
-  `${number}|.*${number}, ${name}.*`;
 export const cell = (
   name: string,
   period: string,
@@ -62,6 +61,10 @@ export const toList = (platform: flows.Platform): string =>
 /** Back to a team's screen from a match or a player: iOS names its button after the team. */
 export const toTeam = (platform: flows.Platform, name: string): string =>
   platform === "Android" ? BACK : tap(name);
+
+/** Out of the player's screen, which on iOS is a sheet without a Back button: it is swiped down. */
+const closeSheet = (platform: flows.Platform): string =>
+  platform === "Android" ? BACK : "- swipe:; start: 50%, 12%; end: 50%, 90%";
 
 /** The steps of S1, on one platform: what the seed creates on the build of `main`, and asserts. */
 export function seedJourney(platform: flows.Platform): flows.Step[] {
@@ -134,18 +137,33 @@ export function seedJourney(platform: flows.Platform): flows.Step[] {
   ];
 }
 
+/** The call-up as the grid draws it, by number: each row with the state of its P1 cell. */
+export function gridRows(): flows.Step[] {
+  const rows = [
+    ["0", "Eva", "starter"],
+    ["00", "Luis", "starter"],
+    ["3", "Ana", "starter"],
+    ["4", "Bea", "starter"],
+    ["6", "Fran", "sub"],
+    ["7", "Juan", "starter"],
+  ] as const;
+  const cells = rows.map(([, name, state]) => cell(name, "P1", state));
+  // Under the last row there is only the toolbar.
+  return rows.map(([number], index) =>
+    gridNumber(number, cells[index] ?? "", cells[index + 1] ?? es.grid.undo),
+  );
+}
+
 /** The steps of S2, S4 and the players of S1 in one team's screen, after the update. */
 export function alevinAsserted(): flows.Step[] {
   return [
-    see(numbered("7", "Juan")),
-    see(row("Lola")),
-    see(numbered("3", "Lola")),
+    see(teamRow("7", "Juan")),
+    see(teamRow("3", "Lola")),
     notSee(row("Ana")),
-    see(row("Bea")),
-    see(row("Eva")),
-    see(row("Fran")),
-    see(numbered("00", "Luis")),
-    see(numbered("0", "Eva")),
+    see(teamRow("4", "Bea")),
+    see(teamRow("00", "Luis", true)),
+    see(teamRow("0", "Eva")),
+    see(teamRow("6", "Fran")),
     see(`.*${es.player.deactivated}.*`),
   ];
 }
@@ -159,7 +177,7 @@ export function checkJourney(platform: flows.Platform): flows.Step[] {
     see(cell("Ana", "P2", "starter")),
     see(cell("Bea", "P2", "empty")),
     notSee(".*Lola.*"),
-    see(numbered("00", "Luis")),
+    ...gridRows(),
     see(es.grid.header.overtime.replace("{{number}}", "1")),
     see(cell("Ana", "PR1", "starter")),
   ];
@@ -179,8 +197,8 @@ export function checkJourney(platform: flows.Platform): flows.Step[] {
     toList(platform),
     // «Cadete B»: its own two players, none of «Alevin A», and no match.
     team(CADETE),
-    see(numbered("7", "Juan")),
-    see(numbered("5", "Carla")),
+    see(teamRow("7", "Juan")),
+    see(teamRow("5", "Carla")),
     notSee(row("Ana")),
     notSee(row("Lola")),
     notSee(row("Luis")),
@@ -192,7 +210,7 @@ export function checkJourney(platform: flows.Platform): flows.Step[] {
     ...alevinAsserted(),
     tap(row("Luis")),
     see(es.player.reactivate),
-    toTeam(platform, ALEVIN),
+    closeSheet(platform),
     // The match in «Partidos», and its grid as it was: the call-up has the name of the match, not «Lola».
     see(matchRow),
     see(result),
@@ -211,6 +229,7 @@ export function checkJourney(platform: flows.Platform): flows.Step[] {
     tap(matchRow),
     see(cell("Ana", "P1", "starter")),
     notSee(".*Lola.*"),
+    ...gridRows(),
     toTeam(platform, ALEVIN),
     toList(platform),
     // S5: renaming the Juan of «Cadete B» leaves the Juan of «Alevin A» as he was.
@@ -220,10 +239,11 @@ export function checkJourney(platform: flows.Platform): flows.Step[] {
     type("Pablo"),
     tap(es.common.save),
     see(row("Pablo")),
+    see(teamRow("7", "Pablo")),
     notSee(row("Juan")),
     toList(platform),
     team(ALEVIN),
-    see(numbered("7", "Juan")),
+    see(teamRow("7", "Juan")),
     notSee(row("Pablo")),
     // S3: another player is deactivated and one is created, and both are saved after a restart.
     tap(row("Fran")),
@@ -231,16 +251,21 @@ export function checkJourney(platform: flows.Platform): flows.Step[] {
     see(deactivateQuestion("Fran")),
     flows.tapsOn(es.player.deactivate),
     deactivatedTwice,
+    see(teamRow("6", "Fran", true)),
     tap(es.players.new),
     type("Gema"),
     type("9"),
     tap(es.common.save),
     see(row("Gema")),
+    see(teamRow("9", "Gema")),
     "- stopApp",
     "- launchApp",
     see(es.teams.new),
     team(ALEVIN),
     deactivatedTwice,
-    see(row("Gema")),
+    see(teamRow("00", "Luis", true)),
+    see(teamRow("6", "Fran", true)),
+    flows.scrollTo(row("Gema")),
+    see(teamRow("9", "Gema")),
   ];
 }

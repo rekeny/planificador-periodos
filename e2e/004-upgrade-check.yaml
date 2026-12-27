@@ -6,7 +6,10 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 # start after the install is the one that migrates. It asserts what the seed made (a clean install fails at its
 # first assertion), starts the app a second time to see that nothing migrates again, and only then changes data:
 # it renames one of the two Juan 7, creates a player and deactivates another. Run it again only after the seed.
-# On iOS a row is one element with its texts merged («7, Juan»), on Android its texts are separate.
+# A player is always checked by number and name together. On the team screen the row is one element, «7, Juan», on iOS
+# and on Android (Android shows its texts as separate elements too, so a pattern that accepts the number or the name
+# alone checks only that half). In the grid number and name are loose texts: the number is looked for below the top of
+# the player's P1 cell, whose label has the name, and above the top of the next row's.
 - stopApp
 - launchApp
 - extendedWaitUntil:
@@ -38,8 +41,8 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - extendedWaitUntil:
     visible: "Nuevo jugador"
     timeout: 60000
-- assertVisible: "7|.*7, Juan.*"
-- assertVisible: "5|.*5, Carla.*"
+- assertVisible: "7, Juan"
+- assertVisible: "5, Carla"
 - assertNotVisible: "Ana|.*, Ana.*"
 - assertNotVisible: "Lola|.*, Lola.*"
 - assertNotVisible: "Luis|.*, Luis.*"
@@ -62,15 +65,13 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - extendedWaitUntil:
     visible: "Nuevo jugador"
     timeout: 60000
-- assertVisible: "7|.*7, Juan.*"
-- assertVisible: "Lola|.*, Lola.*"
-- assertVisible: "3|.*3, Lola.*"
+- assertVisible: "7, Juan"
+- assertVisible: "3, Lola"
 - assertNotVisible: "Ana|.*, Ana.*"
-- assertVisible: "Bea|.*, Bea.*"
-- assertVisible: "Eva|.*, Eva.*"
-- assertVisible: "Fran|.*, Fran.*"
-- assertVisible: "00|.*00, Luis.*"
-- assertVisible: "0|.*0, Eva.*"
+- assertVisible: "4, Bea"
+- assertVisible: "00, Luis, Desactivado"
+- assertVisible: "0, Eva"
+- assertVisible: "6, Fran"
 - assertVisible: ".*Desactivado.*"
 - tapOn: "Luis|.*, Luis.*"
 - extendedWaitUntil:
@@ -82,11 +83,14 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
       platform: Android
     commands:
       - back
+# On iOS the player's screen is a sheet without a Back button: it is swiped down.
 - runFlow:
     when:
       platform: iOS
     commands:
-      - tapOn: "Alevin A"
+      - swipe:
+          start: 50%, 12%
+          end: 50%, 90%
 - extendedWaitUntil:
     visible: "Nuevo jugador"
     timeout: 60000
@@ -109,7 +113,30 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - assertVisible: "Ana, P2: X, titular"
 - assertVisible: "Bea, P2: casilla vacía"
 - assertNotVisible: ".*Lola.*"
-- assertVisible: "00|.*00, Luis.*"
+- assertVisible:
+    text: "0"
+    below: "Eva, P1: X, titular"
+    above: "Luis, P1: X, titular"
+- assertVisible:
+    text: "00"
+    below: "Luis, P1: X, titular"
+    above: "Ana, P1: X, titular"
+- assertVisible:
+    text: "3"
+    below: "Ana, P1: X, titular"
+    above: "Bea, P1: X, titular"
+- assertVisible:
+    text: "4"
+    below: "Bea, P1: X, titular"
+    above: "Fran, P1: X con círculo, entró de cambio"
+- assertVisible:
+    text: "6"
+    below: "Fran, P1: X con círculo, entró de cambio"
+    above: "Juan, P1: X, titular"
+- assertVisible:
+    text: "7"
+    below: "Juan, P1: X, titular"
+    above: "Deshacer"
 - swipe:
     start: 90%, 50%
     end: 30%, 50%
@@ -151,15 +178,13 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - extendedWaitUntil:
     visible: "Nuevo jugador"
     timeout: 60000
-- assertVisible: "7|.*7, Juan.*"
-- assertVisible: "Lola|.*, Lola.*"
-- assertVisible: "3|.*3, Lola.*"
+- assertVisible: "7, Juan"
+- assertVisible: "3, Lola"
 - assertNotVisible: "Ana|.*, Ana.*"
-- assertVisible: "Bea|.*, Bea.*"
-- assertVisible: "Eva|.*, Eva.*"
-- assertVisible: "Fran|.*, Fran.*"
-- assertVisible: "00|.*00, Luis.*"
-- assertVisible: "0|.*0, Eva.*"
+- assertVisible: "4, Bea"
+- assertVisible: "00, Luis, Desactivado"
+- assertVisible: "0, Eva"
+- assertVisible: "6, Fran"
 - assertVisible: ".*Desactivado.*"
 - scrollUntilVisible:
     element:
@@ -169,6 +194,30 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
     visible: "Ana, P1: X, titular"
     timeout: 20000
 - assertNotVisible: ".*Lola.*"
+- assertVisible:
+    text: "0"
+    below: "Eva, P1: X, titular"
+    above: "Luis, P1: X, titular"
+- assertVisible:
+    text: "00"
+    below: "Luis, P1: X, titular"
+    above: "Ana, P1: X, titular"
+- assertVisible:
+    text: "3"
+    below: "Ana, P1: X, titular"
+    above: "Bea, P1: X, titular"
+- assertVisible:
+    text: "4"
+    below: "Bea, P1: X, titular"
+    above: "Fran, P1: X con círculo, entró de cambio"
+- assertVisible:
+    text: "6"
+    below: "Fran, P1: X con círculo, entró de cambio"
+    above: "Juan, P1: X, titular"
+- assertVisible:
+    text: "7"
+    below: "Juan, P1: X, titular"
+    above: "Deshacer"
 - runFlow:
     when:
       platform: Android
@@ -214,6 +263,7 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - extendedWaitUntil:
     visible: "Pablo|.*, Pablo.*"
     timeout: 60000
+- assertVisible: "7, Pablo"
 - assertNotVisible: "Juan|.*, Juan.*"
 - runFlow:
     when:
@@ -232,7 +282,7 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - extendedWaitUntil:
     visible: "Nuevo jugador"
     timeout: 60000
-- assertVisible: "7|.*7, Juan.*"
+- assertVisible: "7, Juan"
 - assertNotVisible: "Pablo|.*, Pablo.*"
 - tapOn: "Fran|.*, Fran.*"
 - extendedWaitUntil:
@@ -252,6 +302,7 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - assertVisible:
     text: ".*Desactivado.*"
     index: 1
+- assertVisible: "6, Fran, Desactivado"
 - tapOn: "Nuevo jugador"
 - tapOn:
     text: "Nombre"
@@ -272,7 +323,7 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - scrollUntilVisible:
     element:
       text: "Gema|.*, Gema.*"
-- assertVisible: "Gema|.*, Gema.*"
+- assertVisible: "9, Gema"
 - stopApp
 - launchApp
 - extendedWaitUntil:
@@ -288,7 +339,9 @@ name: "RF-145 E-122 after the update every team, player and match is as before, 
 - assertVisible:
     text: ".*Desactivado.*"
     index: 1
+- assertVisible: "00, Luis, Desactivado"
+- assertVisible: "6, Fran, Desactivado"
 - scrollUntilVisible:
     element:
       text: "Gema|.*, Gema.*"
-- assertVisible: "Gema|.*, Gema.*"
+- assertVisible: "9, Gema"

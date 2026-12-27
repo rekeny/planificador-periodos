@@ -126,14 +126,16 @@ describe("T011 S10 Maestro flows of the upgrade: well formed", () => {
           (m) => m[1] ?? "",
         ),
       ];
-      // «7|.*7, Juan.*»: a number and a name that the flow typed.
+      // «7, Juan» and «00, Luis, Desactivado»: a number and a name that the flows typed.
       const numberedRow = (v: string): boolean => {
-        const [, n, name] = /^(\d+)\|\.\*\1, ([^|,.*]+)\.\*$/.exec(v) ?? [];
+        const [, n, name, state] =
+          /^(\d+), ([^|,.*]+?)(?:, ([^|,.*]+))?$/.exec(v) ?? [];
         return (
           n !== undefined &&
           name !== undefined &&
           typed.includes(n) &&
-          typed.includes(name)
+          typed.includes(name) &&
+          (state === undefined || state === es.player.deactivated)
         );
       };
       expect(
